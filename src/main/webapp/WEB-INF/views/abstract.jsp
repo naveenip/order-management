@@ -1,0 +1,2396 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+    pageEncoding="ISO-8859-1"%>
+ <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %> 
+ <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+ <%@ page import="com.fasterxml.jackson.databind.ObjectMapper" %>    
+ <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>  
+ <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+ 
+    
+<!DOCTYPE html>
+<html>
+<head>
+<meta>
+<title>Order Management</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="icon" href="${pageContext.request.contextPath}/resources/images/logo.png" type="image/icon type">
+
+<style>
+
+      .table-borderless td,
+      .table-borderless th {
+          padding: 0.25rem;
+      }
+
+      .table-bordered th, .table-bordered td, .table-bordered tr {
+          border: 3px solid black; /* Change the thickness and color as needed */
+      }
+      
+      .modal-body {
+        max-height: 500px;
+        overflow-y: auto;
+      }
+      
+</style>
+</head>
+<body>
+   <%@ include file="/WEB-INF/includes/header.jsp" %>
+   
+   <div class="container mt-1">
+       	<a href="javascript:history.back()">Back</a>
+        <ul class="nav nav-tabs bg-warning mt-3" id="abstractTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="run-sheet-tab" data-bs-toggle="tab" data-bs-target="#run-sheet"
+                    type="button" role="tab" aria-controls="run-sheet" aria-selected="true">Run Sheet</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="work-sheet-tab" data-bs-toggle="tab" data-bs-target="#work-sheet"
+                    type="button" role="tab" aria-controls="work-sheet" aria-selected="false">Work Sheet</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="property-info-tab" data-bs-toggle="tab" data-bs-target="#property-info"
+                    type="button" role="tab" aria-controls="property-info" aria-selected="false">Property Info</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="dead-mortgage-legal-tab" data-bs-toggle="tab" data-bs-target="#dead-mortgage-legal"
+                    type="button" role="tab" aria-controls="dead-mortgage-legal" aria-selected="false">Deed/Mortgage/Legal</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="chain-of-title-tab" data-bs-toggle="tab" data-bs-target="#chain-of-title"
+                    type="button" role="tab" aria-controls="chain-of-title" aria-selected="false">Chain of Title</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="judge-lines-tab" data-bs-toggle="tab" data-bs-target="#judge-lines"
+                 type="button" role="tab" aria-controls="judge-lines" aria-selected="false">Judge/Liens</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="cr-additional-data-tab" data-bs-toggle="tab" data-bs-target="#cr-additional-data"
+                    type="button" role="tab" aria-controls="cr-additional-data" aria-selected="false">CRs/Additional Data</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="taxes-tab" data-bs-toggle="tab" data-bs-target="#taxes"
+                    role="tab" aria-controls="taxes" aria-selected="false">Taxes</button>
+            </li>
+             <li class="nav-item" role="presentation">
+                <button class="nav-link" id="abstract-download-tab" data-bs-toggle="tab" data-bs-target="#abstract-download-data"
+                    role="tab" aria-controls="download" aria-selected="false">Download</button>
+            </li>
+        </ul>
+
+        <!-- Tab Contents -->
+        <div class="tab-content mt-4" id="abstractTabContent">
+        
+            <!-- Run Sheet Tab -->
+			<div class="border border-dark p-3 tab-pane fade show active" id="run-sheet" role="tabpanel">
+			    <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
+			        <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
+			            <div>
+			                Created By: <b>${order.createdBy}</b> Date: <b><fmt:formatDate value="${order.createdTs}"  pattern="MM/dd/yyyy HH:mm:ss"/> </b>
+			                <span>, Last Modified By: <b>${order.modifiedBy}</b> Date <b><fmt:formatDate value="${order.modifiedTs}"  pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
+			                <input  type="hidden" id="orderId"  value="${order.id}" >
+			            </div>
+			        </div>
+			        <div class="border border-dark mt-1">
+			            <div class="row">
+			                <div class="col-md-3">
+			                    <p>Our Ref No: <b>${order.orderRefNo}</b></p>
+			                </div>
+			                <div class="col-md-3">
+			                    <p>Owner Name:<b></b></p>
+			                </div>
+			                <div class="col-md-3">
+			                    <p>Buyer Name: <b>${order.buyerName}</b></p>
+			                </div>
+			                <div class="col-md-3">
+			                    <p>Order Type:<b>${order.orderType}</b></p>
+			                </div>
+			            </div>
+			            <div class="row">
+			                <div class="col-md-3">
+			                    <p>State:<b>${order.state}</b></p>
+			                </div>
+			                <div class="col-md-3">
+			                    <p>County:<b>${order.county}</b></p>
+			                </div>
+			                <div class="col-md-3">
+			                    <p>Address Given: <b>${order.address}</b></p>
+			                </div>
+			            </div>
+			        </div>
+			        <div class="border border-dark p-2 mt-1">
+			            <%-- Address Changed: <form:checkbox class="form-check-input" path="addrChanged"/> --%>
+			            <form:hidden value="true" path="verified" />
+			        </div>
+			        
+			        <div class="card mt-2">
+			            <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+			                <strong>NAMES RUN</strong>
+			                <c:if test="${order.orderRunSheet.size()> 0}">
+				                <c:if test="${order.orderRunSheet[0].verified}">
+						            <span>(Verified by: <b>${order.orderRunSheet[0].verifiedBy}</b>)</span>
+								</c:if>
+								<span>Last Saved By: <b>${order.orderRunSheet[0].modifiedBy}</b></span>
+							</c:if>
+			                <div>
+				                <c:if test="${order.orderRunSheet.size()> 0}">
+				                	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfRunSheetModal"
+				                	   data-verified="${order.orderRunSheet[0].verified}" id="verifyRunSheet">Verify</button>
+				                </c:if>
+				                <button type="button" class="btn btn-sm btn-success" id="addRunSheet" data-bs-toggle="modal" data-bs-target="#editRunSheetModal"
+				                	   data-size="${order.orderRunSheet.size()}">Add</button>
+			                </div>
+			            </div>
+			            <c:if test="${not empty order.orderRunSheet.isEmpty()}">
+			            	 <div class="card-body">
+				                <table class="table table-striped table-bordered">
+				                    <thead class="thead-dark">
+				                        <tr>
+				                            <th>Sl.No</th>
+				                            <th>LAST NAME</th>
+				                            <th>MIDDLE NAME</th>
+				                            <th>FIRST NAME</th>
+				                            <th>Occupy Year Estate</th>
+				                            <th>JDG</th>
+				                            <th>Verify</th>
+				                            <th>Edit</th>
+				                            <th>Delete</th>
+				                        </tr>
+				                    </thead>
+				                    <tbody>
+				                        <c:forEach var="runSheet" items="${order.orderRunSheet}" varStatus="status">
+				                            <tr>
+				                                <td>${status.index + 1}</td>
+				                                <td>${runSheet.lastName}</td>
+				                                <td>${runSheet.middleName}</td>
+				                                <td>${runSheet.firstName}</td>
+				                                <td>${runSheet.year}</td>
+				                                <td>${runSheet.judg}</td>
+				                                <td>${runSheet.verified}</td>
+				                                <td>
+				                                    <button type="button" id="editRunSheet" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
+				                                        data-lastname="${runSheet.lastName}" 
+				                                        data-middlename="${runSheet.middleName}" 
+				                                        data-firstname="${runSheet.firstName}" 
+				                                        data-year="${runSheet.year}" 
+				                                        data-judg="${runSheet.judg}" 
+				                                        data-verified="${runSheet.verified}"
+				                                        data-id="${runSheet.id}"
+				                                        data-index="${status.index}">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+				                                    </button>
+				                                </td>
+				                                <td>
+				                                    <button type="button" id="delRunSheetEntry" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
+				                                        data-id="${runSheet.id}"
+				                                        data-index="${status.index}">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="18" height="18">
+				                                    </button>
+				                                </td>
+				                            </tr>
+				                        </c:forEach>
+				                    </tbody>
+				                </table>
+				            </div>
+			            </c:if>
+					</div>
+					</form:form>
+					
+					 <!-- Verification Confirmation Modal -->
+					 <div class="modal fade" id="verfRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+					  <div class="modal-dialog">
+					     <form:form action="/order-management/orders/abstract/${order.id}/verifyOrderRunSheet" method="post" modelAttribute="orderRunSheet">
+						    <div class="modal-content">
+						      <div class="modal-header">
+						        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						      </div>
+						      <div class="modal-body">
+						      	 	<div class="col-md-4 mb-3">
+										<form:checkbox id="verifyRunSheetId" class="form-check-input" path="verified"/>
+										<label> Verify</label>
+									</div>
+						       		<strong>Are you sure you want to verify/Non-verify the RunSheet!</strong> 
+						      </div>
+						      <div class="modal-footer">
+						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-sm btn-danger">Save</button>
+						      </div>
+						    </div>
+					      </form:form>
+					  </div>
+					 </div>
+			
+			        <!-- Run Sheet Modal - for editing -->
+			        <div class="modal modal-lg fade" id="editRunSheetModal" tabindex="-1" aria-hidden="true">
+			            <div class="modal-dialog">
+			               <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
+			                <div class="modal-content">
+			                    <div class="modal-header">
+			                        <h5 class="modal-title" id="editModalLabel">Add Names</h5>
+			                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			                    </div>
+			                    <div class="modal-body">
+			                        <div class="row">
+			                            <div class="col-3">
+			                                <label class="form-label">Last Name*</label>
+			                                <form:input id="lastNameInput" class="form-control form-control-sm" path="lastName" required="true"/>
+			                                <form:hidden id="runSheetIdInput"  path="id"/>
+			                            </div>
+			                            <div class="col-3">
+			                                <label class="form-label">Middle Name</label>
+			                                <form:input type="text" id="middleNameInput" class="form-control form-control-sm" path="middleName"/>
+			                            </div>
+			                            <div class="col-3">
+			                                <label class="form-label">First Name*</label>
+			                                <form:input type="text" id="firstNameInput" class="form-control form-control-sm" path="firstName" required="true"/>
+			                            </div>
+			                            <div class="col-3">
+			                                <label class="form-label">Occupy Year Estate*</label>
+				                            <form:select class="form-select form-select-sm" path="year" required="true">
+											    <option value="2024">2024</option>
+											    <c:forEach var="y" begin="2000" end="2100">
+											        <option value="${y}">${y}</option>
+											    </c:forEach>
+											</form:select>
+			                            </div>
+			                        </div>
+			                        <div class="row">
+			                            <div class="col-3">
+			                                <label class="form-label">Judgment</label>
+			                                <form:select class="form-select form-select-sm" id="judgInput" path="judg">
+			                                    <option value="N">No</option>
+			                                    <option value="Y">Yes</option>
+			                                </form:select>
+			                            </div>
+			                            <%-- <div class="col-3">
+			                                <label class="form-label">Verify</label>
+			                                <form:select class="form-select form-select-sm" id="verifiedInput" path="verified">
+			                                    <option value="N">No</option>
+			                                    <option value="Y">Yes</option>
+			                                </form:select>
+			                            </div> --%>
+			                        </div>
+			                    </div>
+			                    <div class="modal-footer">
+			                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+			                        <button class="btn btn-sm btn-primary" id="runSheetSave">Save</button>
+			                    </div>
+			                </div>
+			            </form:form>
+			         </div>
+			    </div>
+			     
+			    <!-- Delete Confirmation Modal -->
+				<div class="modal fade" id="runSheetDelConfModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/deleteOrderRunSheet" method="post" modelAttribute="orderRunSheet">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Deletion</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					        Are you sure you want to delete this item? This action cannot be undone.
+					        <form:hidden id="delRunSheetIdInput"  path="id"/>
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Delete</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+		
+			</div>
+            	    
+
+            <!-- Work Sheet Tab -->
+            <div class="tab-pane fade" id="work-sheet" role="tabpanel" aria-labelledby="work-sheet-tab">
+                <div class="">
+                  <form:form action="updateOrderWorkSheet" method="post" modelAttribute="order">
+			        <form:hidden path="id" />
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                        	<tr class="table-secondary table-opacity-25">
+                            	<td colspan="3">
+				                	<p class="fw-bold text-primary">Below Questionnaire to be filled by PROCESSORS</p>
+				            	</td>	
+                            </tr>
+                            <tr>
+                                <td>1.</td>
+                                <td>
+                                    <b>Previously Done</b>
+                                    <p>Enter previous file numbers</p>
+                                    <form:textarea class="form-control-sm table-sm" path="orderWorkSheet.prevFileNo" rows="2" />
+                                </td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.prevDone"/>
+                                        <label class="form-check-label" for="previousFileYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><b>New Deed of Record/Property changed hands to that of old order</b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                         <form:checkbox class="form-check-input" path="orderWorkSheet.deedOfRecord"/>
+                                        <label class="form-check-label" for="propertyChangedYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><b>If the property has changed hands, Has previously reported Lien Releases checked </b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.lienRelease"/>
+                                        <label class="form-check-label" for="lienReleasesCheckedYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2.</td>
+                                <td><b>Mortgage Found</b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.mortgageFound"/>
+                                        <label class="form-check-label" for="openMortgageYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><b>Did the search return with full value DOT/Mort/ForeColosure DOTs</b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.fullVal"/>
+                                        <label class="form-check-label" for="mortgageYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><b>Have you merged the copies of the open Mortgages/DOTs</b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.mergedCopies"/>
+                                        <label class="form-check-label" for="mortgageDotsYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3.</td>
+                                <td>Plat Map Provided</td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.platMap"/>
+                                        <label class="form-check-label" for="platMapProvidedYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4.</td>
+                                <td>The legal description is to be typed from Current Deed</td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.legalDesc"/>
+                                        <label class="form-check-label" for="legalDescYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>5.</td>
+                                <td><b>Judgment/Lien/UCC Search Done (By Processors)</b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.searchByProcessor"/>
+                                        <label class="form-check-label" for="searchDoneYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>6.</td>
+                                <td><b>I'VE VERIFIED THE FOLDER/SEARCH NOTEPAD  <br>
+                                    AND DID NOT FIND ANY J/L OR MTG/DOT OR ASSOCIATED DOCUMENTS<br>
+                                    LEFT ALONE IN THE FOLDER AND NOT MERGED OR REPORTED
+                                </b></td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <form:checkbox class="form-check-input" path="orderWorkSheet.searchVerified"/>
+                                        <label class="form-check-label" for="searchDoneYes">Yes/No</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                            	<td colspan="3" class="text-end">
+				                	<button class="btn btn-sm btn-success">Save</button>
+				            	</td>	
+                            </tr>
+                        </tbody>
+                    </table>
+                  </form:form>  
+                </div>
+            </div>
+
+            <!-- Property Info Tab -->
+           <div class="tab-pane fade border border-dark p-3" id="property-info" role="tabpanel">
+           	
+           	 <!-- Verification Confirmation Modal -->
+			 <div class="modal fade" id="verfPropInfoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+			  <div class="modal-dialog">
+			     <form:form action="/order-management/orders/abstract/${order.id}/verifyPropertyInfo" method="post" modelAttribute="propInfo">
+				    <div class="modal-content">
+				      <div class="modal-header">
+				        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+				        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				      </div>
+				      <div class="modal-body">
+				        <div class="col-md-4 mb-3">
+							<form:checkbox id="verifyPropInfoId" class="form-check-input" path="verified"/>
+							<label> Verify</label>
+						</div>
+			       		<strong>Are you sure you want to verify/Non-verify the Property Information!</strong> 
+				      </div>
+				      <div class="modal-footer">
+				        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				        <button class="btn btn-sm btn-danger">Verify</button>
+				      </div>
+				    </div>
+			      </form:form>
+			  </div>
+			 </div>
+           	
+              <form:form action="updateOrderPropertyInfo" method="post" modelAttribute="order">
+			    <form:hidden path="id" />
+			    <c:if test="${not empty order.orderPropertyInfo}">
+                <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+                	<c:if test="${order.orderPropertyInfo.verified}">
+				        <span>
+				            <strong>Property Information</strong>
+				            <span>(Verified by: <b>${order.orderPropertyInfo.verifiedBy}</b>)</span>
+				        </span>
+			        </c:if>
+			        <span>Last Saved: ${order.orderPropertyInfo.modifiedBy} | <b><fmt:formatDate value="${order.orderPropertyInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
+			        <div>
+			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfPropInfoModal">Verify</button>
+			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">Edit</button>
+			        </div>
+			    </div>
+			
+			    <div class="bg-light p-2">
+			        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
+			       <!--  <span class="ms-4">Search Date: <b>?</b></span>
+			        <span class="ms-4">Land Records Certified/Good Through Date: <b>?</b></span> -->
+			    </div>
+			
+			    <table class="table table-striped table-bordered mt-2">
+			        <tbody>
+			            <tr>
+			                <td>Owner Name Searched:</td>
+			                <td><strong>${order.borrowerName}</strong></td>
+			                <td>Property Type:</td>
+			                <td><strong>${order.propertyType}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>Buyer Name Searched:</td>
+			                <td><strong>${order.buyerName}</strong></td>
+			                <td>Address Searched:</td>
+			                <td><strong>${order.address}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>State:</td>
+			                <td><strong>${order.state}</strong></td>
+			                <td>County:</td>
+			                <td><strong>${order.county}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>Section:</td>
+			                <td><strong>${order.orderPropertyInfo.section}</strong></td>
+			                <td>Block:</td>
+			                <td><strong>${order.orderPropertyInfo.block}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>Parcel ID:</td>
+			                <td><strong>${order.parcelId}</strong></td>
+			                <td>Lot:</td>
+			                <td><strong>${order.orderPropertyInfo.lot}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>PrimaryRes:</td>
+			                <td><strong>${order.orderPropertyInfo.primaryRes}</strong></td>
+			                <td>Municipality:</td>
+			                <td><strong>${order.orderPropertyInfo.municipality}</strong></td>
+			            </tr>
+			            <tr>
+			                <td>Flat:</td>
+			                <td><strong>${order.orderPropertyInfo.plat}</strong></td>
+			                <td>Sub Division:</td>
+			                <td><strong>${order.orderPropertyInfo.subDiv}</strong></td>
+			            </tr>
+			            <tr>
+			                <td colspan="4">
+			                    PU/HOA/PUD Information: <strong>${order.orderPropertyInfo.puHoa}</strong>
+			                </td>
+			            </tr>
+			        </tbody>
+			    </table>
+			    </c:if>
+			    <c:if test="${empty order.orderPropertyInfo}">
+	                <div class="bg-secondary bg-secondary bg-opacity-25">
+					    <div class="d-flex justify-content-end">
+					        <button type="button" class="btn btn-sm btn-success m-2" 
+					        					  data-bs-toggle="modal" data-bs-target="#addPropertyModal">Add Property</button>
+					    </div>
+					</div>
+			    </c:if>
+	            <!-- Property Info : Add Modal -->
+				<div class="modal fade" id="addPropertyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-lg">
+				        <div class="modal-content">
+			                <div class="modal-header">
+			                    <h5 class="modal-title w-100 text-center">Add Property</h5>
+			                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			                </div>
+			                <div class="modal-body">
+			                    <div class="row">
+			                        <div class="col-4">
+			                            Parcel Id:<input type="text" class="form-control form-control-sm" value="${order.parcelId}" readonly="readonly" />
+			                        </div>
+			                        <div class="col-4">
+			                            <!-- <select class="form-select">
+			                                <option selected>Unit no</option>
+			                                <option value="1">Deed</option>
+			                            </select> -->
+			                            Unit No:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.unitNo" />
+			                        </div>
+			                        <div class="col-4">
+			                            Other Units:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.otherUnits" />
+			                        </div>
+			                    </div>
+			                    <div class="row">
+			                        <div class="col-4">
+			                            Block/Square:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.block"  />
+			                        </div>
+			                        <div class="col-4">
+			                            Section: <form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.section"  />
+			                        </div>
+			                        <div class="col-4">
+			                            Sub Division:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.subDiv"  />
+			                        </div>
+			                    </div>
+			                    <div class="row">
+			                        <div class="col-4">
+			                            Flat:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.plat"  />
+			                        </div>
+			                        <div class="col-4">
+			                            Municipality: <form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.municipality"  />
+			                        </div>
+			                        <div class="col-4">
+			                            Acres:*<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.acres" required="true" />
+			                        </div>
+			                    </div>
+			                    <div class="row">
+			                        <div class="col-4">
+			                            Primary Res:
+			                            <form:select class="form-select" path="orderPropertyInfo.acres" >
+			                                <option selected>No</option>
+			                                <option>Yes</option>
+			                            </form:select>
+			                        </div>
+			                        <div class="col-4">
+			                            PUD/HOA:<form:textarea class="form-control form-control-sm" path="orderPropertyInfo.puHoa"  />
+			                        </div>
+			                        <%-- <div class="col-md-4 mt-4">
+										<form:checkbox class="form-check-input" path="orderPropertyInfo.verified"/>
+										<label> Verify</label>
+									</div> --%>
+			                    </div>
+			                </div>
+			                <div class="modal-footer">
+			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-primary" data-bs-dismiss="modal">Save</button>
+			                </div>
+				        </div>
+				    </div>
+				</div>		
+			    </form:form>
+            </div>
+            
+
+            <!-- Dead/Mortgage/Legal tab -->
+            <div class="tab-pane fade border border-dark p-2" id="dead-mortgage-legal" role="tabpanel">
+            	 <!-- Verification Confirmation Modal -->
+				<div class="modal fade" id="verfConfDeedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyDeed" method="post" modelAttribute="deedInfo">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+							    <div class="col-md-4 mb-3">
+									<form:checkbox id="verifyDeedId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the Deed!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+				
+            	<!-- Dead -->
+           	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-end align-items-center border border-dark p-1">
+			        <div>
+			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <c:if test="${order.orderDeedInfo.size() > 0}">
+			           		<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfConfDeedModal"
+			           							  data-verified="${order.orderDeedInfo[0].verified}">Verify</button>
+			           	</c:if>
+			            <button type="button" class="btn btn-sm btn-success" id="currentDeadAddBtn" data-bs-toggle="modal"
+			            		 data-bs-target="#currentDeedModal">Add Deed</button>
+			        </div>
+			    </div>
+			    <c:if test="${order.orderDeedInfo.size() > 0}">
+				    <c:forEach var="deed" items="${order.orderDeedInfo}" varStatus="status">
+				        <div class="border border-dark">
+				            <div class="bg-light mt-1 p-2">
+				                <span>Part of Parcel/Out Sale: <b>${deed.outSale}</b></span>
+				            </div>
+				            <table class="table table-striped table-bordered mt-2">
+				                <tbody>
+				                    <tr>
+				                        <td colspan="4">
+				                        	<span><strong>Current Deed Information</strong> </span>
+				                            <c:if test="${deed.verified}">
+				                                <span>(Verified by: <b>${deed.verifiedBy}</b>)</span>
+				                            </c:if>
+				                            <span>Last Saved: ${deed.createdBy} | <b>${deed.createdTs }</b></span>
+				                            <button type="button" id="editDeed" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+				                                data-bs-target="#currentDeedModal"
+				                                data-id="${deed.id}"
+				                                data-outsale="${deed.outSale}"
+				                                data-deedtype="${deed.deedType}"
+				                                data-grantee="${deed.grantee}" 
+				                                data-grantor="${deed.grantor}"
+				                                data-vestee="${deed.vestee}" 
+				                                data-blank="${deed.blank}" 
+				                                data-deedAttached="${deed.deedAttached}" 
+				                                data-consideration="${deed.consideration}" 
+				                                data-armsLength="${deed.armsLength}"
+				                                data-notArmsLength="${deed.notArmsLength}" 
+				                                data-bk="${deed.bk}" 
+				                                data-pg="${deed.pg}" 
+				                                data-dt="${deed.dt}"
+				                                data-rec="${deed.rec}" 
+				                                data-comments="${deed.comments}"
+				                                data-verified="${deed.verified}"
+				                                >
+				                                <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+				                            </button>
+				                        </td>
+				                    </tr>
+				                    <tr>
+				                        <td>Deed Type:</td>
+				                        <td><strong>${deed.deedType}</strong></td>
+				                        <td>Consideration:</td>
+				                        <td><strong>${deed.consideration}</strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td>Grantee:</td>
+				                        <td><strong>${deed.grantee}</strong></td>
+				                        <td>Date:</td>
+				                        <td><strong>${deed.dt}</strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td>Grantor:</td>
+				                        <td><strong>${deed.grantor}</strong></td>
+				                        <td>Rec:</td>
+				                        <td><strong>${deed.rec}</strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td>Vestee:</td>
+				                        <td><strong>${deed.vestee}</strong></td>
+				                        <td>GroundRent:</td>
+				                        <td><strong></strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td>Deed Attached:</td>
+				                        <td><strong>${deed.deedAttached}</strong></td>
+				                        <td>Due Dates:</td>
+				                        <td><strong></strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td>Book/Page: BK:</td>
+				                        <td><strong>${deed.bk} / ${deed.pg}</strong></td>
+				                        <td>Pg: DocID:</td>
+				                        <td><strong></strong></td>
+				                    </tr>
+				                    <tr>
+				                        <td colspan="4">
+						                    Comments: <strong>${deed.comments}</strong>
+						                </td>
+				                    </tr>
+				                </tbody>
+				            </table>
+				        </div>
+				    </c:forEach>
+				</c:if>
+			    
+			    <!-- Deed Modal for Add/Edit -->
+			    <div class="modal fade" id="currentDeedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+			        <div class="modal-dialog modal-lg border border-dark">
+			        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderDeedInfo"
+			                    															 method="post" modelAttribute="deedInfo">
+			            <div class="modal-content">
+			                <div class="modal-header">
+			                    <h5 class="modal-title">Current Deed Information</h5>
+			                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			                </div>
+			                <div class="modal-body">
+		                        <div class="row mb-2">
+		                        	<div class="col-md-4">
+										<form:checkbox class="form-check-input"  path="outSale" />
+										<label> Part of Parcel/Out Sale</label>
+									</div>
+									<div class="col-md-4">
+										<form:hidden id="deedId" path="id" />
+									</div>
+								</div>
+								 <div class="row mb-2">
+								 	<div class="col-md-4">
+										Deed Type:
+										<form:select class="form-select form-select-sm" id="currDeedType" path="deedType" required="true">
+											<form:option value="0">Select Deed Type</form:option>
+											<form:option value="Deed">Deed</form:option>
+								        </form:select>
+									</div>
+									<div class="col-md-4">
+										<label>Grantee:</label>
+										<form:textarea class="form-control form-control-sm" path="grantee" />
+									</div>
+									<div class="col-md-4">
+										<label>Grantor:</label>
+										<form:textarea class="form-control form-control-sm" path="grantor" />
+									</div>
+								 </div>
+								<div class="row mb-2">
+									<div class="col-md-4">
+										<label>Vesting:</label>
+										<form:textarea type="text" class="form-control form-control-sm" path="vestee"/>
+									</div>
+									<div class="col-md-4 mt-4">
+										<form:checkbox class="form-check-input" path="blank"/>
+										<label> Blank</label>
+									</div>
+								</div>
+								<div class="row mt-2">
+									<div class="col-md-4">
+										Deed attached:
+										<form:select class="form-select form-select-sm" path="deedAttached" required="true">
+											<form:option value="1">Yes</form:option>
+											<form:option value="0">No</form:option>
+										</form:select>
+									</div>
+									<div class="col-md-4">
+										Consideration:
+										<form:input type="number" class="form-control form-control-sm" step="1" path="consideration" />
+									</div>
+									<div class="col-md-2  mt-4">
+										<form:checkbox class="form-check-input"  path="armsLength" />
+								        Arms Length
+									</div>
+									<div class="col-md-2  mt-4">
+										<form:checkbox class="form-check-input"  path="notArmsLength" />
+										Not Arms Length
+									</div>
+								</div>	
+								<div class="row mb-3 mt-3">
+									<div class="col-md-3">
+										BK:<form:input type="number" class="form-control form-control-sm" path="bk" />
+									</div>
+									<div class="col-md-3">
+										PG:<form:input type="number" class="form-control form-control-sm" path="pg" />
+									</div>
+									<div class="col-md-3">
+										Date:<form:input type="date" class="form-control form-control-sm" path="dt" />
+									</div>			
+									<div class="col-md-3">
+										Rec:<form:input type="date" class="form-control form-control-sm" path="rec" />
+									</div>
+								</div>
+								<div class="row mb-1">
+									<div class="col-9">
+										Comments:<form:textarea class="form-control form-control-sm" path="comments" />
+									</div>
+									<div class="col-3 mt-4">
+										<form:checkbox class="form-check-input" path="deleted"/>
+										<label class="text-danger"> Delete</label>
+									</div>
+								</div>
+			                </div>
+			                <div class="modal-footer">
+			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-primary">Save</button>
+			                </div>
+			            </div>
+			            </form:form>
+			        </div>
+			    </div>
+			    
+			    <!-- Mortgage -->
+           	    <div class="border border-dark mt-1 p-1">
+           	    	<!-- Verify Confirmation Mortgage Modal -->
+					<div class="modal fade" id="verfConfMortgageModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+					  <div class="modal-dialog">
+					     <form:form action="/order-management/orders/abstract/${order.id}/verifyMortgage" method="post" modelAttribute="mortgageInfo">
+						    <div class="modal-content">
+						      <div class="modal-header">
+						        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						      </div>
+						      <div class="modal-body">
+							    <div class="col-md-4 mb-3">
+									<form:checkbox id="verifyMortgageId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the Mortgage!</strong> 
+						      </div>
+						      <div class="modal-footer">
+						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-sm btn-danger">Save</button>
+						      </div>
+						    </div>
+					      </form:form>
+					  </div>
+					</div>
+					
+           	    	<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-end align-items-center border border-dark p-1">
+				        <div>
+				        	<c:if test="${order.orderMortgageInfo.size() > 0}">
+				        		<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfConfMortgageModal"
+				        								data-verified="${order.orderMortgageInfo[0].verified}">Verify</button>
+				            </c:if>
+				            <button type="button" class="btn btn-sm btn-success" id="mortgageAddBtn" data-bs-toggle="modal"
+				            		 data-bs-target="#addMortgageModal">Add Mortgage</button>
+				        </div>
+				    </div>
+			   		<c:if test="${order.orderMortgageInfo.size() > 0}">
+			   			<c:forEach var="mortgage" items="${order.orderMortgageInfo}" varStatus="status">
+			   				<table class="table table-striped table-bordered mt-2">
+						        <tbody>
+						        	<tr>
+						        		<td colspan="4">
+						        			<c:if test="${mortgage.verified}">
+											    <span><strong>Mortgage Information</strong> </span>
+									            <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
+											</c:if>
+									        <span>Last Saved: ${mortgage.createdBy} | <b>${mortgage.createdTs }</b></span>
+						        			<button type="button" id="editMortgage" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+					        						data-bs-target="#addMortgageModal" 
+				                                    data-id="${mortgage.id}"
+				                                    data-mgType="${mortgage.mortgageType}"
+				                                    data-mortagagor="${mortgage.mortagagor}"
+				                                    data-trustee="${mortgage.trustee}"
+				                                    data-mortagee="${mortgage.mortagee}"
+				                                    data-blank="${mortgage.blank}"
+				                                    data-amount="${mortgage.amount}"
+				                                    data-open="${mortgage.open}"
+				                                    data-close="${mortgage.close}"
+				                                    data-bk="${mortgage.bk}"
+				                                    data-pg="${mortgage.pg}"
+				                                    data-dt="${mortgage.dt}"
+				                                    data-rec="${mortgage.rec}" 
+				                                    data-maturityDt="${mortgage.maturityDt}"
+				                                    data-comments="${mortgage.comments}"
+				                                    data-verified="${mortgage.verified}" 
+				                                    >
+				                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+				                            </button>
+						        		</td>
+						        	</tr>
+						            <tr>
+						                <td>Mortgagor Type:</td>
+						                <td><strong>${mortgage.mortgageType}</strong></td>
+						                <td>Amount:</td>
+						                <td><strong>${mortgage.amount}</strong></td>
+						            </tr>
+						            <tr>
+						                <td>Mortgagor(s):</td>
+						                <td><strong>${mortgage.mortagagor}</strong></td>
+						                <td>Date:</td>
+						                <td><strong>${mortgage.dt}</strong></td>
+						            </tr>
+						            <tr>
+						                <td>Trustee:</td>
+						                <td><strong>${mortgage.trustee}</strong></td>
+						                <td>Rec:</td>
+						                <td><strong>${mortgage.rec}</strong></td>
+						            </tr>
+						            <tr>
+						                <td>Mortgagee(s):</td>
+						                <td><strong>${mortgage.mortagee}</strong></td>
+						                <td>OpenEnd:</td>
+						                <td><strong>${mortgage.open}</strong> | <span class="ms-4">Maturity Date:<strong>${mortgage.maturityDt}</strong></span></td>
+						            </tr>
+						            <tr>
+						                <td>Book/Page: BK:</td>
+						                <td><strong>${mortgage.bk}</strong></td>
+						                <td>Pg: DocID:</td>
+						                <td><strong>${mortgage.pg}</strong></td>
+						            </tr>
+						            <tr>
+						                <td colspan="4">
+						                    Comments: <strong>${mortgage.comments}</strong>
+						                </td>
+						            </tr>
+						        </tbody>
+						    </table>
+			   			</c:forEach>
+			   		</c:if>
+				    
+				</div>
+				
+				<!-- Mortgage Modal to add and edit -->
+			    <div class="modal fade" id="addMortgageModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+			        <div class="modal-dialog modal-lg border border-dark">
+			        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderMortgageInfo"
+			                    															 method="post" modelAttribute="mortgageInfo">
+			            <div class="modal-content">
+			                <div class="modal-header">
+			                    <h5 class="modal-title">Mortgage Schedule/Deed of trust information</h5>
+			                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			                </div>
+			                <div class="modal-body">
+		                        <div class="row mb-2">
+									<div class="col-md-4">
+										Mortgage Type:
+										<form:select id="mgType" class="form-select form-select-sm" path="mortgageType" required="true">
+											<form:option value="">Select Mortgage Type</form:option>
+											<form:option value="Deed of Trust">Deed of Trust</form:option>
+											<form:option value="Assignment">Assignment</form:option>
+								        </form:select>
+								        <form:hidden id="mgId" path="id" />
+									</div>
+									<div class="col-md-4">
+									</div>
+								</div>
+								<div class="row mb-2">
+									<div class="col-md-4">
+										<label>Mortgagor:</label>
+										<form:textarea id="mgMortgagor" class="form-control form-control-sm" path="mortagagor" />
+									</div>
+									<div class="col-md-4">
+										<label>Trustee:</label>
+										<form:textarea id="mgTrustee" class="form-control form-control-sm" path="trustee" />
+									</div>
+									<div class="col-md-4">
+										<label>Mortagee:</label>
+										<form:textarea id="mgMortagee" type="text" class="form-control form-control-sm" path="mortagee"/>
+									</div>
+								</div>
+								<div class="row mb-3 mt-1">
+									<div class="col-md-2">
+										BK:<form:input id="mgBk" type="number" class="form-control form-control-sm" path="bk" />
+									</div>
+									<div class="col-md-2">
+										PG:<form:input id="mgPg" type="number" class="form-control form-control-sm" path="pg" />
+									</div>
+									<div class="col-md-2">
+										Date:<form:input id="mgDt" type="date" class="form-control form-control-sm" path="dt" />
+									</div>			
+									<div class="col-md-2">
+										Rec:<form:input id="mgRec" type="date" class="form-control form-control-sm" path="rec" />
+									</div>
+									<div class="col-md-2">
+										<label>Maturity Date:</label>
+										<form:input id="mgMaturityDt" type="date" class="form-control form-control-sm" path="maturityDt" />
+									</div>
+									<div class="col-md-2">
+										<label>Amount:</label>
+										<form:input id="mgAmount" type="number" class="form-control form-control-sm" step="1" path="amount" />
+									</div>
+								</div>
+								<div class="row mt-3">
+									<div class="col-md-2">
+										<form:checkbox id="mgBlank" class="form-check-input" path="blank"/>
+										<label>Blank</label>
+									</div>
+									<div class="col-md-2">
+										<form:checkbox id="mgOpen" class="form-check-input"  path="open" />
+								        <label>Open</label>
+									</div>
+									<div class="col-md-2">
+										<form:checkbox id="mgClose" class="form-check-input"  path="close" />
+										<label>Close</label>
+									</div>
+								</div>	
+								<div class="row mb-1 mt-2">
+									<div class="col-12">
+										<label>Comments:</label>
+										<form:textarea id="mgComments" class="form-control form-control-sm" path="comments" />
+									</div>
+								</div>
+								<div class="row mt-1">
+									<div class="col-3 mt-4">
+										<form:checkbox class="form-check-input" path="deleted"/>
+										<label class="text-danger"> Delete</label>
+									</div>
+								</div>
+			                </div>
+			                <div class="modal-footer">
+			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-primary">Save</button>
+			                </div>
+			            </div>
+			            </form:form>
+			        </div>
+			    </div>
+            </div>
+            
+            
+            <!-- Chain Of Title Tab -->
+            <div class="tab-pane fade border border-dark p-2" id="chain-of-title" role="tabpanel">
+            
+           		<!-- Verify Confirmation Modal -->
+				<div class="modal fade" id="verfChainOfTitleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyChainOfTitle" method="post" modelAttribute="title">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					        	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyTitleId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the Title!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Verify</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+					
+				<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+				    <strong>Chain of Title</strong>
+				    <div>
+				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				        <c:if test="${order.orderChainOfTitle.size() > 0}">
+				        	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfChainOfTitleModal"
+				        							data-verified="${order.orderChainOfTitle[0].verified}">Verify</button>
+				        </c:if>
+				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#chainOfTitleModal">Add</button>
+				    </div>
+				</div>
+				<c:if test="${order.orderChainOfTitle.size() > 0}">
+				   <c:forEach var="title" items="${order.orderChainOfTitle}" varStatus="status">
+					<table class="table table-striped table-bordered mt-2">
+					    <tbody>
+					    	<tr>
+				        		<td colspan="4">
+				        			<div class="justify-content-between align-items-center">
+				        				<strong>${title.deedType} Information</strong>
+					        			<c:if test="${title.verified}">
+								            <span>(Verified by: <b>${title.verifiedBy}</b>)</span>
+										</c:if>
+										<span>Last Saved By: <b>${title.modifiedBy}</b></span>
+					        			<button type="button" id="editTitle" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+				        						data-bs-target="#chainOfTitleModal" 
+			                                    data-id="${title.id}"
+			                                    data-deedType="${title.deedType}"
+			                                    data-grantee="${title.grantee}"
+			                                    data-grantor="${title.grantor}"
+			                                    data-vestee="${title.vestee}"
+			                                    data-deedAttached="${title.deedAttached}"
+			                                    data-consideration="${title.consideration}"
+			                                    data-armsLength="${title.armsLength}"
+			                                    data-notArmsLength="${title.notArmsLength}"
+			                                    data-bk="${title.bk}"
+			                                    data-pg="${title.pg}"
+			                                    data-dt="${title.dt}"
+			                                    data-rec="${title.rec}" 
+			                                    data-docId="${title.docId}"
+			                                    data-comments="${title.comments}"
+			                                    data-verified="${title.verified}" 
+			                                    >
+			                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+			                            </button>
+		                            </div>
+				        		</td>
+				        	</tr>
+					        <tr>
+					            <td>Deed Type:</td>
+					            <td><strong>${title.deedType}</strong></td>
+					            <td>Consideration:</td>
+					            <td><strong>${title.consideration}</strong></td>
+					        </tr>
+					        <tr>
+					            <td>Grantee:</td>
+					            <td><strong>${title.grantee}</strong></td>
+					            <td>Date:</td>
+					            <td><strong>${title.dt}</strong></td>
+					        </tr>
+					        <tr>
+					            <td>Grantor:</td>
+					            <td><strong>${title.grantor}</strong></td>
+					            <td>Rec:</td>
+					            <td><strong>${title.rec}</strong></td>
+					        </tr>
+					        <tr>
+					            <td>Vesting:</td>
+					            <td><strong>${title.vestee}</strong></td>
+					            <td>Book/Page: BK:</td>
+					            <td><strong>${title.bk} / ${title.pg}</strong></td>
+					        </tr>
+					        <tr>
+					            <td>Deed Attached:</td>
+					            <td><strong>${title.deedAttached}</strong></td>
+					            <td>Pg: DocID:</td>
+					            <td><strong>${title.docId}</strong></td>
+					        </tr>
+					        <tr>
+					            <td colspan="4">
+					                Comments:${title.comments}
+					            </td>
+					        </tr>
+					    </tbody>
+					</table>
+				</c:forEach>
+				</c:if>
+            </div>
+            
+            <!-- Modal to Add Chain of Title Structure -->
+		    <div class="modal fade" id="chainOfTitleModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+		        <div class="modal-dialog modal-lg">
+		        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderChainOfTitle" method="post" modelAttribute="title">
+		            <div class="modal-content">
+		                <div class="modal-header">
+		                    <h5 class="modal-title">Add/Update Title</h5>
+		                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		                </div>
+		                <div class="modal-body">
+	                        <div class="row mb-2">
+								<div class="col-md-6">
+									Deed Type:
+									<form:select class="form-select form-select-sm" id="titleDeedType" path="deedType" required="true">
+										<option value="" selected>Select Deed Type</option>
+										<option value="CURRENT DEED">DEED</option>
+										<option value="DEED IN LIEU OF FORECLOSURE">DEED IN LIEU OF FORECLOSURE</option>
+							        </form:select>
+							        <form:hidden id="titleId" path="id" /> 
+								</div>
+								<div class="col-md-6">
+									Vesting
+									<form:select class="form-select" id="titleVestee" path="vestee">
+										<option selected>Select Vesting</option>
+										<option value="1">As Sole Owner</option>
+									</form:select>
+								</div>
+							</div>
+							<div class="row mb-2">
+								<div class="col-md-6">
+									Grantee:<form:textarea class="form-control" id="titleGrantee" path="grantee" />
+								</div>
+								<div class="col-md-6">
+									Grantor:<form:textarea class="form-control" id="titleGrnator" path="grantor" />
+								</div>
+							</div>
+							<div class="row mt-2">
+								<div class="col-md-3">
+									Deed attached:
+									<form:select class="form-select" id="titleDeedAttached" path="deedAttached">
+										<option value="YES">Yes</option>
+										<option value="NO">No</option>
+									</form:select>
+								</div>
+								<div class="col-md-3">
+									Consideration:
+									<form:input type="text" class="form-control" id="titleConsideration" path="consideration" />
+								</div>
+								<div class="col-md-3 mt-4">
+									<form:checkbox class="form-check-input" id="titleArmsLength"  path="armsLength" />
+							        Arms Length
+								</div>
+								<div class="col-md-3 mt-4">
+									<form:checkbox class="form-check-input" id="titleNotArmsLength"  path="notArmsLength" />
+									Not Arms Length
+								</div>
+							</div>	
+							<div class="row mb-3 mt-1">
+								<div class="col-md-2">
+									BK:<form:input type="number" class="form-control" id="titleBk"  path="bk" />
+								</div>
+								<div class="col-md-2">
+									PG:<form:input type="number" class="form-control" id="titlePg"  path="pg" />
+								</div>
+								<div class="col-md-2">
+									Inst No:<form:input type="number" class="form-control" id="titleDocId"  path="docId" />
+								</div>
+								<div class="col-md-3">
+									Date: <form:input type="date" class="form-control" id="titleDt"  path="dt" />
+								</div>			
+								<div class="col-md-3">
+									Rec: <form:input type="date" class="form-control" id="titleRec"  path="rec" />
+								</div>
+							</div>
+							<div class="row mb-1">
+								<div class="col-md-6">
+									Comments: <form:textarea class="form-control" id="titleComments"  path="comments" />
+								</div>
+								<div class="col-3 mt-4">
+									<form:checkbox class="form-check-input" path="deleted"/>
+									<label class="text-danger"> Delete</label>
+								</div>
+							</div>
+		                </div>
+		                <div class="modal-footer">
+		                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+		                    <button class="btn btn-primary" >Save</button>
+		                </div>
+		            </div>
+		            </form:form>
+		        </div>
+		    </div>
+            
+            <!-- Judge/Liens Tab -->
+            <div class="tab-pane fade border border-dark p-2" id="judge-lines" role="tabpanel">
+            
+            	<!-- Verify Confirmation Modal -->
+				<div class="modal fade" id="verfJudgModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyJudgment" method="post" modelAttribute="judg">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					        	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyJudgId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the Judgment!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+				
+           	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1 mb-1">
+           	    	<strong>Judgments and Liens</strong>
+			        <div>
+				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				        <c:if test="${order.orderJudgLiens.size() > 0}">
+				        	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfJudgModal"
+				        							data-verified="${order.orderJudgLiens[0].verified}">Verify</button>
+				        </c:if>
+				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#judgModal">Add</button>
+			        </div>
+			    </div>
+			    
+			    <c:if test="${order.orderJudgLiens.size() > 0}">
+				  <c:forEach var="judg" items="${order.orderJudgLiens}" varStatus="status">
+				    <div class="card">
+					    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+					    	<span>
+					            <strong>JUDGMENTS, LIENS, LST PENDENTS Etc</strong>
+					        </span>
+					    	<c:if test="${judg.verified}">
+						        <span>(Verified by: <b>${judg.verifiedBy}</b>)</span>
+						        <span>Last Saved: ${judg.modifiedBy} | <b>${judg.modifiedTs}</b></span>
+					        </c:if>
+					        <button type="button" id="editTitle" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+	        						data-bs-target="#judgModal" 
+                                    data-id="${judg.id}"
+                                    data-namesrun="${judg.namesRun}"
+                                    data-namescomments="${judg.namesComments}"
+                                    data-bankruptcy="${judg.bankruptcy}"
+                                    data-bankruptcyres="${judg.bankruptcyRes}"
+                                    data-estatefound="${judg.estateFound}"
+                                    data-estateres="${judg.estateRes}"
+                                    data-estatecomments="${judg.estateComments}"
+                                    data-jud="${judg.jud}"
+                                    data-ftl="${judg.ftl}"
+                                    data-stl="${judg.stl}"
+                                    data-liens="${judg.liens}" 
+                                    data-lis="${judg.lis}"
+                                    data-ucc="${judg.ucc}"
+                                    data-other="${judg.other}"
+                                    data-casenos="${judg.caseNos}"
+                                    data-blocklot="${judg.blockLot}"
+                                    data-picjsc="${judg.piCjScComments}"
+                                    data-comments="${judg.comments}"
+                                    data-verified="${judg.verified}"
+                                    data-judgcases='${fn:escapeXml(judgCasesJson)}'
+                                    data-action="edit">
+                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+                            </button>
+					    </div>
+					    <div class="card-body">
+					    	<div class="bg-light p-2">
+					        <span>Names Run: <b>${judg.namesRun}</b></span>
+					        <span class="ms-4">Bankruptcy: SSN <b>${judg.bankruptcy}</b> 
+					        	<span class="ms-2">Bankruptcy Result: <b>${judg.bankruptcyRes}</b></span>
+					        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b></span>
+					        </span>
+					    </div>
+					    <table class="table table-striped table-bordered mt-2">
+					        <tbody>
+					            <tr>
+					                <td>JUDG:<strong>${judg.jud}</strong></td>
+					                <td>FTL:<strong>${judg.ftl}</strong></td>
+					                <td>STL:<strong>${judg.stl}</strong></td>
+					                <td>LIENS:<strong>${judg.liens}</strong></td>
+					                <td>LIS:<strong>${judg.lis}</strong></td>
+					                <td>UCC:<strong>${judg.ucc}</strong></td>
+					                <td>OTHER:<strong>${judg.other}</strong></td>
+					            </tr>
+					            <tr>
+					                <td colspan="7">
+					                    Case Numbers:
+					                    <c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
+					                    	${jCase.caseNo} &nbsp;
+					                    </c:forEach>
+					                </td>
+					            </tr>
+					        </tbody>
+					    </table>
+					    </div>
+				    </div>
+			    </c:forEach>
+			    </c:if>
+			    
+			    <!--  Modal to to add/edit Judg -->
+			    <div class="modal fade" id="judgModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-dialog-scrollable modal-xl">
+				      <form:form  action="/order-management/orders/abstract/${orderId}/updateOrderJudgment" method="post" modelAttribute="judg">
+				        <div class="modal-content">
+				            <div class="modal-header">
+				                <h5 class="modal-title">JUDGMENT LIENS LIS, PENDENS Etc</h5>
+				                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				            </div>
+				            <div class="modal-body">
+				            	<div class="border border-dark p-2">
+				                    <div class="row mb-2">
+				                        <div class="col-md-6">
+				                            <label>Names Run:</label>
+				                            <form:textarea class="form-control form-control-sm" id="namesRun" path="namesRun" required="true" />
+				                            <form:hidden id="judgId" path="id" />
+				                        </div>
+				                        <div class="col-md-6">
+				                            <label>Name Comments:</label> 
+				                            <form:textarea class="form-control form-control-sm" id="namesComm" path="namesComments" />
+				                        </div>
+				                    </div>
+				                    <div class="row mb-2">
+				                        <div class="col-md-6">
+				                            <label>Bankruptcy:</label> 
+				                            <form:select class="form-select form-select-sm" id="bankruptcy" path="bankruptcy">
+				                                <option value="" selected>Select</option>
+				                                <option value="SSN Not Available">SSN Not Available</option>
+				                            </form:select>
+				                        </div>
+				                        <div class="col-md-6">
+				                            <label>Bankruptcy Result:</label>
+				                            <form:textarea class="form-control form-control-sm" id="bankruptcyRes" path="bankruptcyRes" />
+				                        </div>
+				                    </div>
+				                    <div class="row mb-2">
+				                        <div class="col-md-2 mt-2">
+				                            <form:checkbox class="form-check-input" id="estateFound" path="estateFound" />
+				                            <label>Estate Found</label> 
+				                        </div>
+				                        <div class="col-md-4 mt-6">
+				                            <label>Estate Result:</label>
+				                            <form:textarea class="form-control form-control-sm" id="estateRes" path="estateRes" />
+				                        </div>
+				                        <div class="col-md-6">
+				                            <label>Estate Comments:</label> 
+				                            <form:textarea class="form-control form-control-sm" id="estateComments" path="estateComments" />
+				                        </div>
+				                    </div>
+			                    </div>
+			                    <div class="border border-dark p-2 mt-2" id="judgCaseDiv">
+			                    	<div class="row mb-2 mt-1">
+				                        <div class="col-md-1">
+				                            <label>JUDG</label>
+				                            <form:input type="text" class="form-control form-control-sm" id="jud" path="jud" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>FTL</label>
+				                            <form:input class="form-control form-control-sm" id="ftl" path="ftl" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>STL</label>
+				                            <form:input class="form-control form-control-sm" id="stl" path="stl" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>LIENS</label>
+				                            <form:input class="form-control form-control-sm" id="liens" path="liens" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>LIS</label>
+				                            <form:input class="form-control form-control-sm" id="lis" path="lis" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>UCC</label>
+				                            <form:input class="form-control form-control-sm" id="ucc" path="ucc" />
+				                        </div>
+				                        <div class="col-md-1">
+				                            <label>OTHER</label>
+				                            <form:input class="form-control form-control-sm" id="other" path="other" />
+				                        </div>
+				                        <div class="col-md-2 mt-3">
+				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-sm mt-2">Add</button>
+				                        </div>
+				                    </div>
+				                    <div class="case-row-section mb-1 border border-dark p-2">
+				                        <!-- Dynamic content will be added here  -->
+				                    </div>
+			                    </div>
+			                    <div class="border border-dark p-2 mt-2">
+				                    <div class="row mb-1">
+				                        <div class="col-md-6">
+				                            <label>LIEN AGAINST BLOCK & LOT</label>
+				                            <form:input type="text" class="form-control form-control-sm" id="blockLot" path="blockLot" />
+				                        </div>
+				                        <div class="col-md-6">
+				                            PI/CJ/SC Comments:
+				                            <form:textarea class="form-select form-select-sm" id="piCjScComments" path="piCjScComments" />
+				                        </div>
+				                    </div>
+				                    <div class="row">
+				                        <div class="col-md-6">
+				                            Comments:
+				                            <form:textarea class="form-select form-select-sm" id="judgComments" path="comments" />
+				                        </div>
+				                    </div>
+			                    </div>
+				            </div>
+				            <div class="modal-footer">
+				                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+				                <button class="btn btn-sm btn-primary judg-liens-submit">Save</button>
+				            </div>
+				        </div>
+				        </form:form>
+				    </div>
+				</div>  <!-- end of modal -->
+            </div>
+            
+            
+            <!-- CRs/Additional Data Tab -->
+            <div class="tab-pane fade border border-dark p-2" id="cr-additional-data" role="tabpanel">
+            
+            	<!-- Verify Confirmation Modal -->
+				<div class="modal fade" id="verfCRsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyCrs" method="post" modelAttribute="crs">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					         	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyCRId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the CR!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+            
+               	<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+               		<span><strong>(CC&R's, Easements, ROW, etc)</strong></span>
+               		<c:if test="${order.orderCRs.size() > 0}">
+				        <span><c:if test="${order.orderCRs[0].verified}">(Verified by: ${order.orderCRs[0].verifiedBy}) </c:if></span>
+				        <span><c:if test="${order.orderCRs[0].modifiedBy != null}">Last Saved: ${order.orderCRs[0].modifiedBy} | <b>${order.orderCRs[0].modifiedTs}</b></c:if></span>
+			        </c:if>
+			        <div>
+			           <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			           <c:if test="${order.orderCRs.size() > 0}">
+			           		<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsModal"
+			           								data-verified="${order.orderCRs[0].verified}">Verify</button>
+			           </c:if>
+			           <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#crEasementModal">Add</button>
+			        </div>
+			    </div>
+			    <c:if test="${order.orderCRs.size() > 0}">
+	                <table class="table table-bordered table-sm mt-2">
+	                	<c:forEach var="cr" items="${order.orderCRs}" varStatus="status">
+		                    <tr>
+		                        <td>${status.index + 1}</td>
+		                        <td><strong>${cr.crRow}</strong></td>
+		                        <td>${cr.createdBy}</td>
+		                        <td><button type="button" id="editCr" class="btn btn-sm btn-success" data-bs-toggle="modal"
+				        						data-bs-target="#crEasementModal" 
+			                                    data-crrowdata="${cr.crRow}"
+			                                    data-id="${cr.id}" 
+			                                    data-verified="${cr.verified}" >
+			                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+			                            </button>
+			                    </td>
+		                    </tr>
+	                    </c:forEach>
+	                </table>
+                </c:if>
+                
+			    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark mt-2 p-1">
+			    	<!-- Verify Confirmation Modal -->
+					<div class="modal fade" id="verfCRsAddlModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+					  <div class="modal-dialog">
+					     <form:form action="/order-management/orders/abstract/${order.id}/verifyAddlData" method="post" modelAttribute="addlInfo">
+						    <div class="modal-content">
+						      <div class="modal-header">
+						        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						      </div>
+						      <div class="modal-body">
+					         	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyCRAddlId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the Additional Information!</strong> 
+						      </div>
+						      <div class="modal-footer">
+						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-sm btn-danger">Save</button>
+						      </div>
+						    </div>
+					      </form:form>
+					  </div>
+					</div>
+			    
+			        <span>  <strong>Additional Information <c:if test="${addlInfo.verified}"> (Verified by: ${addlInfo.verifiedBy}) </c:if> </strong>  </span>
+			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${addlInfo.modifiedBy} | <b>${addlInfo.modifiedTs}</b></c:if></span>
+			        <div>
+			        	<c:if test="${addlInfo != null}">
+			        		<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsAddlModal"
+			        								data-verified="${order.orderAddlInfo.verified}">Verify</button>
+			        	</c:if>
+			        	<!-- <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
+			        	<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
+			        </div>
+                </div>
+                <c:if test="${addlInfo.addlInfo != null}">
+	                <div class="bg-primary bg-opacity-10 border border-dark p-1">
+	                   ${addlInfo.addlInfo }
+	                </div>
+                </c:if>
+                
+                <!-- Add/Edit CR -->
+                <div class="modal fade" id="crEasementModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-lg">
+				    	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderCRs" method="post" modelAttribute="crs">
+					        <div class="modal-content">
+					            <div class="modal-header">
+					                <h5 class="modal-title">CC&R's, Easements, ROW, etc</h5>
+					                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					            </div>
+					            <div class="modal-body">
+					                <div class="row mb-2">
+					                    <div class="col-md-10">
+					                        Easement Row:
+					                        <form:textarea rows="4" class="form-control form-control-sm" id="crR" path="crRow" required="true"/>
+					                        <form:hidden id="crId" path="id"/>
+					                    </div>
+						                <div class="col-2 mt-4">
+											<form:checkbox class="form-check-input" path="deleted"/>
+											<label class="text-danger"> Delete</label>
+										</div>
+					                </div>
+					            </div>
+					            <div class="modal-footer">
+					                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					                <button class="btn btn-primary">Save</button>
+					            </div>
+					        </div>
+				        </form:form>
+				    </div>
+				</div>
+				
+				 <!-- Add/Edit Additional Information -->
+                <div class="modal fade" id="addlInfoModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+				    	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderAddlData" method="post" modelAttribute="order">
+					        <div class="modal-content">
+					            <div class="modal-header">
+					                <h5 class="modal-title">Additional Information</h5>
+					                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					            </div>
+					            <div class="modal-body">
+					                <div class="row mb-2">
+					                    <div class="col-md-10">
+					                        Additional Info:
+					                        <form:textarea rows="4" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true"/>
+					                        <form:hidden id="addlId" path="orderAddlInfo.id"/>
+					                    </div>
+					                    <%-- <div class="col-md-2 mt-4">
+					                        <form:checkbox class="form-check-input" id="verifyAddlInfo" path="orderAddlInfo.verified"/>
+					                        <label>Verify</label>
+					                    </div> --%>
+					                </div>
+					            </div>
+					             <div class="modal-footer">
+					                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					                <button class="btn btn-primary">Save</button>
+					            </div>
+					        </div>
+				        </form:form>
+				    </div>
+				</div>
+
+            </div>
+            
+            <!-- Taxes Tab -->
+            <div class="tab-pane fade border border-dark p-2" id="taxes" role="tabpanel">
+            	<!-- Verify Confirmation Modal -->
+				<div class="modal fade" id="verfTaxModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyTaxAssessment" method="post" modelAttribute="taxAssesment">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					      		<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyTaxId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+				       			<strong>Are you sure you want to verify/Non-verify the TAX Assessment!</strong>
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-sm btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+            	
+            	<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+            		<span>
+				        <strong>Taxes and Assessment</strong>
+				    </span>
+			        <div>
+			            <button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <c:if test="${order.orderTaxAssesments.size() > 0}">
+			            	<button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#verfTaxModal"
+			            							data-verified="${order.orderTaxAssesments[0].verified}">Verify</button>
+			           	</c:if>
+			            <button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#taxAssesmentModal">Add</button>
+			        </div>
+			    </div>
+			    <c:if test="${order.orderTaxAssesments.size() > 0}">
+				  <c:forEach var="tax" items="${order.orderTaxAssesments}" varStatus="status">
+				    <div class="card">
+					    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark mt-1 p-1">
+					        <span>
+					            <strong><c:if test="${tax.verified}">(Verified by: ${tax.verifiedBy })</c:if></strong>
+					        </span>
+					        <span>Last Saved: ${tax.modifiedBy} | <b>${tax.modifiedTs} </b></span>
+					        <button type="button" id="editTaxAssessment" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+		                           data-bs-target="#taxAssesmentModal"
+						           data-id="${tax.id}"
+						           data-parcelid="${tax.parcelId}"
+						           data-taxesfound="${tax.taxesFound}"
+						           data-assessyear="${tax.assessYear}"
+						           data-land="${tax.land}" 
+						           data-building="${tax.building}"
+						           data-value="${tax.assessVal}" 
+						           data-exemption="${tax.exemption}" 
+						           data-amount="${tax.amount}" 
+						           data-wschg="${tax.waterSewerChg}" 
+						           data-sschg="${tax.stroamSewerChg}"
+						           data-taxadded="${tax.addlTaxAdded}" 
+						           data-comments="${tax.comments}"
+						           data-verified="${tax.verified}">
+		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+	                       </button>
+					    </div>
+					    <div class="card-body">
+						    <div class="border border-dark p-1">
+						    	<div class="d-flex justify-content-between align-items-center">
+				                    <span>Parcel ID#: <strong>${tax.parcelId}</strong></span>
+			                	</div>
+			                	<p> <strong>Assessment Information</strong> </p>
+			                	<div class="row">
+			                		<div class="col-md-1">
+			                			Year: <strong>${tax.assessYear}</strong>
+			                		</div>
+			                		<div class="col-md-2">
+			                			Land: <strong>${tax.land}$</strong>
+			                		</div>
+			                		<div class="col-md-2">
+			                			Building: <strong>${tax.building}$</strong>
+			                		</div>
+			                		<div class="col-md-2">
+			                			Value: <strong>${tax.assessVal}$</strong>
+			                		</div>
+			                		<div class="col-md-2">
+			                			Exemption Applied: <strong>${tax.exemption}</strong>
+			                		</div>
+			                		<div class="col-md-3">
+			                			Exemption Amount: <strong>${tax.amount}$</strong>
+			                		</div>
+			                	</div>
+						    </div>
+			                <div class="border border-dark p-1 mt-1">
+			                	<div class="row">
+			                		<div class="col-md-6">
+			                			Water Sewer Charges: <strong>${tax.waterSewerChg}$</strong>
+			                		</div>
+			                		<div class="col-md-6">
+			                			Stroam Sewer Charges: <strong>${tax.stroamSewerChg}$</strong>
+			                		</div>
+			                	</div>
+			                	<div>
+			                		Comments: <strong>${tax.comments}</strong>
+			                	</div>
+			                    <div class="my-2">Additional Tax Attached Info (Yes/No):
+			                    	<strong>
+					                    <c:choose>
+										    <c:when test="${tax.addlTaxAdded}"> Yes </c:when>
+										    <c:otherwise> No </c:otherwise>
+										</c:choose>
+									</strong>
+								</div>
+			                </div>
+		                </div>
+                	</div>
+                  </c:forEach>
+                </c:if>
+                
+                <!--  Modal to to add/edit Tax/Assessments -->
+			    <div class="modal fade" id="taxAssesmentModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+				      <form:form  action="/order-management/orders/abstract/${order.id}/updateOrderTaxAssessment" method="post" modelAttribute="taxAssesment">
+				        <div class="modal-content">
+				            <div class="modal-header">
+				                <h5 class="modal-title">Taxes and Assessment Information</h5>
+				                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				            </div>
+				            <div class="modal-body">
+			                    <div class="row mb-2">
+			                        <div class="col-md-6">
+			                            <label>Parcel ID#:</label>
+			                            <form:input class="form-control form-control-sm" id="taxParcelId" path="parcelId"/>
+			                            <form:hidden id="taxId" path="id" />
+			                        </div>
+			                        <div class="col-md-6 mt-4">
+			                            <form:checkbox class="form-check-input" id="taxesFound" path="taxesFound"/>
+			                            <label>Taxes Found</label>
+			                        </div>
+			                    </div>
+			                    
+							    <p> Assessment Information </p>
+			                    <div class="row mb-2">
+			                        <div class="col-md-2">
+			                            <label>Year:</label>
+			                            <form:select class="form-select form-select-sm" path="assessYear">
+										    <option value="2024">2024</option>
+										    <c:forEach var="y" begin="2000" end="2100">
+										        <option value="${y}">${y}</option>
+										    </c:forEach>
+										</form:select>
+			                        </div>
+			                        <div class="col-md-2">
+			                            <label>Land:</label>
+			                            <form:input type="number" class="form-control form-control-sm" id="taxLand" step="1" path="land" required="true" />
+			                        </div>
+									<div class="col-md-2">
+			                            <label>Building:</label>
+			                            <form:input type="number" class="form-control form-control-sm" id="taxBuilding" step="1" path="building" />
+			                        </div>
+									<div class="col-md-2">
+			                            <label>Value:</label>
+			                            <form:input type="number" class="form-control form-control-sm" id="taxValue" step="1" path="assessVal" />
+			                        </div>
+									<div class="col-md-2">
+			                            <label>Exemptions:</label>
+			                            <form:select class="form-select form-select-sm" id="taxExe" path="exemption">
+			                                <option value="NO">No</option>
+			                                <option value="YES">Yes</option>
+			                            </form:select>
+			                        </div>
+									<div class="col-md-2">
+			                            <label>Amount:</label>
+			                            <form:input type="number" class="form-control form-control-sm" id="taxAmount" step="1" path="amount" />
+			                        </div>
+			                    </div>
+			                    <div class="row mb-1">
+			                        <div class="col-md-5">
+			                            <label>Water Sewer Charges:</label>
+			                            <form:textarea class="form-control form-control-sm" id="taxWsChg" path="waterSewerChg"/>
+			                        </div>
+			                        <div class="col-md-5">
+			                            <label>Stroam Sewer Charges:</label>
+			                            <form:textarea class="form-control form-control-sm" id="taxSsChg" path="stroamSewerChg"/>
+			                        </div>
+									<div class="col-md-2 mt-4">
+			                            <form:checkbox class="form-check-input" id="taxTaxAdded" path="addlTaxAdded"/>
+			                            <label>Additional Tax Info Added</label>
+			                        </div>
+			                    </div>
+			                    <div class="row">
+			                        <div class="col-md-10">
+			                            Comments:
+			                            <form:textarea class="form-select form-select-sm" id="taxComments" path="comments"/>
+			                        </div>
+			                      	<div class="col-2 mt-4">
+										<form:checkbox class="form-check-input" path="deleted"/>
+										<label class="text-danger"> Delete</label>
+									</div>
+			                    </div>
+				            </div>
+				            <div class="modal-footer">
+				                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+				                <button class="btn btn-primary">Save</button>
+				            </div>
+				        </div>
+				     </form:form>
+				  </div>
+				</div>  <!-- end of modal -->
+            </div> <!--  end of taxes tab -->
+            
+            <div class="tab-pane fade border border-dark p-2" id="abstract-download-data" role="tabpanel">
+            	<c:if test="${isAbstractDownload}">
+            		<a href="${pageContext.request.contextPath}/orders/abstract/${orderId}/download" class="btn btn-sm btn-success m-1">Download</a>
+            	</c:if>
+            </div>
+         
+        </div> <!-- end of all tabs div -->
+        
+        <!-- Requirements Modal-- it will be referenced in the every tab -->
+		<div class="modal fade" id="requirementsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+	        <div class="modal-dialog modal-lg">
+	            <div class="modal-content">
+	                <div class="modal-header">
+	                    <h5 class="modal-title w-100">Requirements for the order</h5>
+	                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+	                </div>
+	                <div class="modal-body">
+	                  <div class="container-fluid">
+	                    <div class="row">
+	                        <!-- Left side: Tab navigation -->
+	                        <div class="col-md-3">
+	                            <ul class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link active" id="tab1-tab" data-bs-toggle="pill" href="#tab1" role="tab" aria-controls="tab1" aria-selected="true">
+	                                    DEED WITH 24 MONTH COT</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" id="tab2-tab" data-bs-toggle="pill" href="#tab2" role="tab" aria-controls="tab2" aria-selected="false">
+	                                    DOT/MORTGAGE & ASSOC. DOCS</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" id="tab3-tab" data-bs-toggle="pill" href="#tab3" role="tab" aria-controls="tab3" aria-selected="false">
+	                                    JUDGMENTS</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab4" role="tab" aria-controls="tab4" aria-selected="false">
+	                                    ESTATE SEARCH</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab5" role="tab" aria-controls="tab5" aria-selected="false">
+	                                    TAXES</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab6" role="tab" aria-controls="tab6" aria-selected="false">
+	                                    PLAT MAP</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab7" role="tab" aria-controls="tab7" aria-selected="false">
+	                                    C&R ROW</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab8" role="tab" aria-controls="tab8" aria-selected="false">
+	                                    PUD/HOA</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab9" role="tab" aria-controls="tab9" aria-selected="false">
+	                                    BANKRUPTCY</a>
+	                                </li>
+	                                <li class="nav-item" role="presentation">
+	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab10" role="tab" aria-controls="tab10" aria-selected="false">
+	                                    PATRIOT</a>
+	                                </li>
+	                            </ul>
+	                        </div>
+	                        
+	                        <!-- Right side: Tab content -->
+	                        <div class="col-md-9">
+	                            <div class="tab-content" id="v-pills-tabContent">
+	                                <div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="tab1-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.deed24MonthCot}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab2" role="tabpanel" aria-labelledby="tab2-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.mortgageAssocDocs}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab3" role="tabpanel" aria-labelledby="tab3-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.judgments}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab4" role="tabpanel" aria-labelledby="tab4-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.estateSearch}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab5" role="tabpanel" aria-labelledby="tab5-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.taxes}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab6" role="tabpanel" aria-labelledby="tab6-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.platMap}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab7" role="tabpanel" aria-labelledby="tab7-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.crRow}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab8" role="tabpanel" aria-labelledby="tab8-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.pudHoa}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab9" role="tabpanel" aria-labelledby="tab9-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.bankruptcy}</textarea>
+	                                </div>
+	                                <div class="tab-pane fade" id="tab10" role="tabpanel" aria-labelledby="tab10-tab">
+	                                    <textarea rows="10" cols="70">${order.orderRequirements.patriot}</textarea>
+	                                </div>
+	                            </div>
+	                        </div>
+	                    </div>
+	                  </div>
+	                </div>
+	            </div>
+	        </div>
+	    </div> <!-- End of the requirements modal -->
+	    
+		<div id="warningAlert"class="alert alert-warning alert-dismissible fade" role="alert">
+            <strong>Warning!</strong> Are you sure to delete it.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>        
+    </div> <!-- end of container div -->
+    
+    
+    
+<%@ include file="/WEB-INF/includes/footer.jsp" %>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+   document.addEventListener("DOMContentLoaded", function() {
+        $('#editRunSheetModal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+
+            var lastName = button.data('lastname') || '';
+            var middleName = button.data('middlename') || '';
+            var firstName = button.data('firstname') || '';
+            var year = button.data('year') || '';
+            var judg = button.data('judg') || 'N';
+            var verified = button.data('verified') || 'N';
+            var runSheetId = button.data('id') !== undefined ? button.data('id') : 0; // Default to 0 if undefined
+
+            $('#lastNameInput').val(lastName);
+            $('#middleNameInput').val(middleName);
+            $('#firstNameInput').val(firstName);
+            $('#yearInput').val(year);
+            $('#judgInput').val(judg);
+            $('#verifiedInput').val(verified);
+            $('#runSheetIdInput').val(runSheetId);
+        });
+        
+        $('#runSheetDelConfModal').on('show.bs.modal', function(event) {
+        	var button = $(event.relatedTarget);
+        	
+        	var runSheetId = button.data('id') !== undefined ? button.data('id') : 0;
+        	$('#delRunSheetIdInput').val(runSheetId);
+        });
+        
+        $('#addMortgageModal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+         
+      	    document.querySelector("#addMortgageModal select[name='mortgageType']").value = button.data('mgtype') || '';
+      		document.querySelector("#addMortgageModal input[name='deleted']").checked = false;
+      	    document.querySelector("#addMortgageModal textarea[name='mortagagor']").value = button.data('mortagagor') || '';
+      	    document.querySelector("#addMortgageModal textarea[name='trustee']").value = button.data('trustee') || '';
+      	    document.querySelector("#addMortgageModal textarea[name='mortagee']").value = button.data('mortagee') || '';
+      	    document.querySelector("#addMortgageModal input[name='bk']").value = button.data('bk') || '';
+      	    document.querySelector("#addMortgageModal input[name='pg']").value = button.data('pg') || '';
+      	    document.querySelector("#addMortgageModal input[name='dt']").value = button.data('dt')|| '';
+      	    document.querySelector("#addMortgageModal input[name='rec']").value = button.data('rec') || '';
+      	    document.querySelector("#addMortgageModal input[name='maturityDt']").value = button.data('maturitydt') || '';
+      	    document.querySelector("#addMortgageModal input[name='amount']").value = button.data('amount') || '';
+      	    document.querySelector("#addMortgageModal input[name='blank']").checked = button.data('blank') || false;
+      	    document.querySelector("#addMortgageModal input[name='open']").checked = button.data('open') || false;
+      	    document.querySelector("#addMortgageModal input[name='close']").checked = button.data('close') || false;
+      	    document.querySelector("#addMortgageModal textarea[name='comments']").value = button.data('comments') || '';
+      	  	var mgId = button.data('id') !== undefined ? button.data('id') : 0;
+      	    $('#mgId').val(mgId);
+        });
+        
+        $('#currentDeedModal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+      
+            document.querySelector("#currentDeedModal input[name='outSale']").checked = button.data('outsale') || false;
+      	    document.querySelector("#currentDeedModal select[name='deedType']").value = button.data('deedtype') || '';
+      		document.querySelector("#currentDeedModal input[name='deleted']").checked = false;
+      	    document.querySelector("#currentDeedModal textarea[name='grantee']").value = button.data('grantee') || '';
+      	    document.querySelector("#currentDeedModal textarea[name='vestee']").value = button.data('vestee') || '';
+      	    document.querySelector("#currentDeedModal textarea[name='grantor']").value = button.data('grantor') || '';
+      	    document.querySelector("#currentDeedModal input[name='bk']").value = button.data('bk') || '';
+      	    document.querySelector("#currentDeedModal input[name='pg']").value = button.data('pg') || '';
+      	    document.querySelector("#currentDeedModal input[name='dt']").value = button.data('dt')|| '';
+      	    document.querySelector("#currentDeedModal input[name='rec']").value = button.data('rec') || '';
+      	    document.querySelector("#currentDeedModal select[name='deedAttached']").value = button.data('deedattached') || '';
+      	    document.querySelector("#currentDeedModal input[name='consideration']").value = button.data('consideration') || '';
+      	    document.querySelector("#currentDeedModal input[name='armsLength']").checked = button.data('armslength') || false;
+      	    document.querySelector("#currentDeedModal input[name='notArmsLength']").checked = button.data('notarmslength') || false;
+      	    document.querySelector("#currentDeedModal textarea[name='comments']").value = button.data('comments') || '';
+      	    var deedId = button.data('id') !== undefined ? button.data('id') : 0;
+      	    $('#deedId').val(deedId);
+        });
+        
+       $('#chainOfTitleModal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+      	    $('#titleId').val(button.data('id') !== undefined ? button.data('id') : 0);
+            $('#titleDeedType').val(button.data('deedtype'));
+            $('#titleGrantee').val(button.data('grantee'));
+            $('#titleGrnator').val(button.data('grantor'));
+            $('#titleVestee').val(button.data('vestee'));
+            $('#titleDeedAttached').val(button.data('deedattached'));
+            $('#titleConsideration').val(button.data('consideration'));
+          
+            $('#titleArmsLength').prop('checked', button.data('armslength') === true);
+            $('#titleNotArmsLength').prop('checked', button.data('notarmslength') === true);
+          
+            $('#titleBk').val(button.data('bk'));
+            $('#titlePg').val(button.data('pg'));
+            $('#titleDt').val(button.data('dt'));
+            $('#titleRec').val(button.data('rec'));
+            $('#titleDocId').val(button.data('docid'));
+            $('#titleComments').val(button.data('comments'));
+            $('#titleVerified').prop('checked', button.data('verified') === true);
+        }); 
+        
+       $('#crEasementModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+     	   $('#crId').val(button.data('id') !== undefined ? button.data('id') : 0);
+           $('#crR').val(button.data('crrowdata'));
+           $('#crVerified').prop('checked', button.data('verified') === true);
+       }); 
+       
+       $('#taxAssesmentModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           
+     	   $('#taxId').val(button.data('id') !== undefined ? button.data('id') : 0);
+           $('#taxParcelId').val(button.data('parcelid'));
+           $('#taxYear').val(button.data('assessyear'));
+           $('#taxesFound').prop('checked', button.data('taxesfound') === true);
+           $('#taxLand').val(button.data('land'));
+           $('#taxBuilding').val(button.data('building'));
+           $('#taxValue').val(button.data('value'));
+           $('#taxExe').val(button.data('exemption'));
+           $('#taxAmount').val(button.data('amount'));
+           $('#taxWsChg').val(button.data('wschg'));
+           $('#taxSsChg').val(button.data('sschg'));
+           $('#taxTaxAdded').prop('checked', button.data('taxadded') === true);
+           $('#taxComments').val(button.data('comments'));
+           $('#taxVerified').prop('checked', button.data('verified') === true);
+       }); 
+       
+       
+       $('#judgModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+          
+           var judgId = button.data('id');
+     	   $('#judgId').val(judgId !== undefined ? judgId : 0);
+           $('#namesRun').val(button.data('namesrun'));
+           $('#namesComm').val(button.data('namescomments'));
+           $('#estateFound').prop('checked', button.data('estatefound') === true);
+           $('#bankruptcy').val(button.data('bankruptcy'));
+           $('#bankruptcyRes').val(button.data('bankruptcyres'));
+           $('#estateRes').val(button.data('estateres'));
+           $('#estateComments').val(button.data('estatecomments'));
+           $('#jud').val(button.data('jud'));
+           $('#ftl').val(button.data('ftl'));
+           $('#stl').val(button.data('stl'));
+           $('#lis').val(button.data('lis'));
+           $('#liens').val(button.data('liens'));
+           $('#other').val(button.data('other'));
+           $('#ucc').val(button.data('ucc'));
+           $('#caseNos').val(button.data('casenos'));
+           $('#blockLot').val(button.data('blocklot'));
+           $('#piCjScComments').val(button.data('picjsc'));
+           $('#judgComments').val(button.data('comments'));
+           $('#judgVerified').prop('checked', button.data('verified') === true);
+           
+           var judgCasesJson = button.data('judgcases');
+           var isEdit = button.data('action');
+           console.log("judgId"+judgId +" -"+ isEdit);
+           if (judgCasesJson && isEdit === 'edit') {
+               var caseRowSection = $('.case-row-section');
+               caseRowSection.empty();
+               
+               var count=0;
+               judgCasesJson.forEach(function(judgCase, index) {
+            	   console.log("judgCase.judgLienId-"+judgCase.judgLienId);
+            	   if(judgCase.judgLienId === judgId) {
+            		   var caseRowDiv = document.createElement("div");
+                  	   caseRowDiv.className = "case-row border border-dark mb-1 p-1";
+                       var row1 = document.createElement("div");
+   				    row1.className = "row mb-1";
+   				    var fields = [
+   				    	{ name: "caseType", label: "Case Type", value: judgCase.caseType || "" },
+   				        { name: "caseNo", label: "Case No", value: judgCase.caseNo || "" },
+   				        { name: "recordedDt", label: "Recorded Date", value: judgCase.recordedDt || "" },
+   				        { name: "pgBkInstNo", label: "Pg/Bk Inst No", value: judgCase.pgBkInstNo || "" },
+   				        { name: "amount", label: "Amount", value: judgCase.amount || "" },
+   				        { name: "plaintiff", label: "Plaintiff", value: judgCase.plaintiff || "" }
+   				    ];
+   				    
+   				    fields.forEach((field) => {
+   				        var colDiv = document.createElement("div");
+   				        colDiv.className = "col-md-2";
+   				
+   				        var label = document.createElement("label");
+   				        label.textContent = field.label;
+   				        var input = document.createElement("input");
+   				        input.type = "text";
+   				        input.className = "form-control form-control-sm";
+   				        input.name = "judgCases["+count+"]."+field.name;
+   				        input.value = field.value;
+   				
+   				        colDiv.appendChild(label);
+   				        colDiv.appendChild(input);
+   				        row1.appendChild(colDiv);
+   				    });
+   				    caseRowDiv.appendChild(row1);
+   				    
+   				    var row2 = document.createElement("div");
+   				    row2.className = "row mb-1";
+   				    var fields = [
+   				        { label: "Dependent", name: "dependent", value: judgCase.dependent || "" },
+   				        { label: "Comments", name: "comments", value: judgCase.comments || "" }
+   				    ];
+   				
+   				    fields.forEach((field) => {
+   				        var colDiv = document.createElement("div");
+   				        colDiv.className = "col-md-2";
+   				
+   				        var label = document.createElement("label");
+   				        label.textContent = field.label;
+   				        
+   				        var input = document.createElement("input");
+   				        if(field.name === "comments"){
+   				        	colDiv.className = "col-md-6";
+   				        	input = document.createElement("textarea");
+   				        } else {
+   				        	input.type = "text";
+   				        }
+   				       	 
+   				        input.className = "form-control form-control-sm";
+   				        input.name = "judgCases["+count+"]."+field.name;
+   				        input.value = field.value;
+   				
+   				        colDiv.appendChild(label);
+   				        colDiv.appendChild(input);
+   				        
+   				        row2.appendChild(colDiv);
+   				    });
+	   				    var hiddenInput = document.createElement("input");
+	   				    hiddenInput.type = "hidden";
+	   				    hiddenInput.name = "judgCases["+count+"].id";
+	   				    hiddenInput.value = judgCase.id || "";
+	   				    row2.appendChild(hiddenInput);
+	   				    caseRowDiv.appendChild(row2);
+	                    caseRowSection.append(caseRowDiv);
+	                    count++;
+	                    console.log(count);
+            	   }
+            	    
+               });
+           } 
+           else {
+        	   /* console.log('else part'); */
+        	   var caseRowSection = $('.case-row-section');
+        	   caseRowSection.empty();
+           }
+       }); 
+       
+       $('#verfRunSheetModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyRunSheetId').prop('checked', button.data('verified') === true);
+       }); 
+       
+       $('#verfConfDeedModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyDeedId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfConfMortgageModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyMortgageId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfChainOfTitleModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyTitleId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfJudgModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyJudgId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfCRsModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyCRId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfCRsAddlModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyCRAddlId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfTaxModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyTaxId').prop('checked', button.data('verified') === true);
+       });
+       
+    });
+   
+   	const loggedInUser = document.getElementById('loggedInUser').value;
+    $(document).ready(function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+      
+        if (tab) {
+        	 const tabId = "#" + tab;
+             if ($(tabId).length) {
+                 const tabElement = new bootstrap.Tab(tabId);
+                 tabElement.show();
+             }
+        }
+        
+        
+        $("#addCaseRow").click(function () {
+        	let index =  $('.case-row').length;;
+        	var caseRowDiv = document.createElement("div");
+        	caseRowDiv.className = "case-row border border-dark mb-1 p-1";
+        	var row1 = document.createElement("div");
+		    row1.className = "row mb-1";
+		    var fields = [
+		    	{ name: "caseType", label: "Case Type" },
+		        { name: "caseNo", label: "Case No" },
+		        { name: "recordedDt", label: "Recorded Date"},
+		        { name: "pgBkInstNo", label: "Pg/Bk Inst No" },
+		        { name: "amount", label: "Amount" },
+		        { name: "plaintiff", label: "Plaintiff"}
+		    ];
+		    
+		    fields.forEach((field) => {
+		        var colDiv = document.createElement("div");
+		        colDiv.className = "col-md-2";
+		
+		        var label = document.createElement("label");
+		        label.textContent = field.label;
+		        
+		        var input = document.createElement("input");
+		       /*  if(field.name === "recordedDt"){
+		        	input.type = "date";
+		        	input.className =".recordedDt"
+		        } else {
+		        	input.type = "text";
+		        } */
+		        input.type = "text";
+		        input.className = "form-control form-control-sm";
+		        input.name = "judgCases["+index+"]."+field.name;
+		
+		        colDiv.appendChild(label);
+		        colDiv.appendChild(input);
+		        
+		        row1.appendChild(colDiv);
+		    });
+		    caseRowDiv.appendChild(row1);
+		    
+		    var row2 = document.createElement("div");
+		    row2.className = "row mb-1";
+		    var fields = [
+		        { label: "Dependent", name: "dependent" },
+		        { label: "Comments", name: "comments" }
+		    ];
+		
+		    fields.forEach((field) => {
+		        var colDiv = document.createElement("div");
+		        colDiv.className = "col-md-2";
+		
+		        var label = document.createElement("label");
+		        label.textContent = field.label;
+		        
+		        var input = document.createElement("input");
+		        if(field.name === "comments"){
+		        	input = document.createElement("textarea");
+		        	colDiv.className = "col-md-6";
+		        } else {
+		        	input.type = "text";
+		        }
+		       	 
+		        input.className = "form-control form-control-sm";
+		        input.name = "judgCases["+index+"]."+field.name;
+		
+		        colDiv.appendChild(label);
+		        colDiv.appendChild(input);
+		        
+		        row2.appendChild(colDiv);
+		    });
+		    caseRowDiv.appendChild(row2);
+		      
+		    var removeBtnCol = document.createElement("div");
+		    removeBtnCol.className = "col-md-2 mt-4";
+		    var removeBtn = document.createElement("button");
+		    removeBtn.type = "button";
+		    removeBtn.className = "btn btn-danger btn-sm remove-row";
+		    removeBtn.textContent = "Remove Case";
+		    removeBtnCol.appendChild(removeBtn);
+		    row2.appendChild(removeBtnCol);
+		    
+		   var caseRowSection = $('.case-row-section');  
+           caseRowSection.append(caseRowDiv);
+        });
+        
+
+        // Remove row on clicking "X" button
+        $(document).on("click", ".remove-row", function () {
+            $(this).closest(".case-row").remove();
+        });
+    });
+    
+   
+</script>    
+    
+</body>
+</html>
