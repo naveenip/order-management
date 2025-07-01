@@ -90,6 +90,12 @@ public class OrderGeneralChk {
 	@Column(name="borrower_not_in_title")
 	private boolean borrowerNotInTitle;
 	
+	@Column(name="eta_delay")
+	private boolean etaDelay;
+	
+	@Column(name="final_stage_completion")
+	private boolean finalStageCompletion;
+	
 	public int getId() {
 		return id;
 	}
@@ -274,5 +280,20 @@ public class OrderGeneralChk {
 		this.order = order;
 	}
 
-	
+	public boolean isEtaDelay() {
+		return etaDelay;
+	}
+
+	public boolean isFinalStageCompletion() {
+		return finalStageCompletion;
+	}
+
+	public void setEtaDelay(boolean etaDelay) {
+		this.etaDelay = etaDelay;
+	}
+
+	public void setFinalStageCompletion(boolean finalStageCompletion) {
+		this.finalStageCompletion = finalStageCompletion;
+	}
+
 }

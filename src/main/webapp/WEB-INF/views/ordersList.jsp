@@ -12,22 +12,23 @@
  <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="icon" href="${pageContext.request.contextPath}/resources/images/logo.png" type="image/icon type">
-    
-<style>
-	.table-bordered th, .table-bordered td, .table-bordered tr {
-            border: 3px solid black; /* Change the thickness and color as needed */
-        }
-</style>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/gnstyles.css">
 </head>
 
 <body>
-	<%@ include file="/WEB-INF/includes/header.jsp" %>
+	<%-- <%@ include file="/WEB-INF/includes/header.jsp" %> --%>
 	
-	 <div class="container my-2">
+	<%--  <div class="container my-2">
 	 	<a href="${pageContext.request.contextPath}/orders/orderManagement">Back</a>
-	 </div>
-   <div class="container mt-3">
-       <div class="card">
+	 </div> --%>
+	<div class="container-fluid mt-3">
+		<div class="d-flex justify-content-end mt-2">
+			<div class="btn-group">
+				<a href="${pageContext.request.contextPath}/orders/search" class="btn btn-warning btn-xs me-2">Order Search</a>
+				<a href="${pageContext.request.contextPath}/orders/orderManagement" class="btn btn-warning btn-xs me-2">Order Main</a>
+			</div>
+		</div>
+       <div class="card mt-1">
            <div class="card-header bg-primary text-white text-center">
                Rush Orders
            </div>
@@ -36,7 +37,9 @@
                    <thead>
                        <tr>
                            <th>Sl. No</th>
+                           <th>Client ID</th>
                            <th>Cust ID</th>
+                           <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
                            <th>Order Type</th>
@@ -53,10 +56,10 @@
                        <c:forEach var="order" items="${rushOrders}">
                           <tr>
                         	<td>${counter}</td>
+                        	<td>${order.clientId}</td>
 					        <td>${order.custId}</td>
-					        <td> <a href="${pageContext.request.contextPath}/orders/${order.id}">
-					        	${order.custRefNo} </a>
-					        </td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
+					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
 					        <td>${order.state}</td>
@@ -76,7 +79,7 @@
         </div>
     </div>
 	<!-- Panel 2: Closing Update Orders -->
-   <div class="container">
+   <div class="container-fluid">
        <div class="card">
            <div class="card-header bg-primary text-white text-center">
                Closing Update Orders
@@ -86,7 +89,9 @@
                    <thead>
                        <tr>
                            <th>Sl. No</th>
+                           <th>Client ID</th>
                            <th>Cust ID</th>
+                           <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
                            <th>Order Type</th>
@@ -103,10 +108,10 @@
                        <c:forEach var="order" items="${closingUpdateOrders}">
                           <tr>
                         	<td>${counter}</td>
+					        <td>${order.clientId}</td>
 					        <td>${order.custId}</td>
-					        <td> <a href="${pageContext.request.contextPath}/orders/${order.id}">
-					        	${order.custRefNo} </a>
-					        </td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
+					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
 					        <td>${order.state}</td>
@@ -125,7 +130,7 @@
    </div>
 
     <!-- Panel 3: General Orders -->
-   <div class="container">
+   <div class="container-fluid">
        <div class="card">
            <div class="card-header bg-primary text-white text-center">
                General Orders
@@ -135,7 +140,9 @@
                    <thead>
                        <tr>
                            <th>Sl. No</th>
+                           <th>Client ID</th>
                            <th>Cust ID</th>
+                           <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
                            <th>Order Type</th>
@@ -152,10 +159,10 @@
                        <c:forEach var="order" items="${generalOrders}">
                           <tr>
                         	<td>${counter}</td>
+					        <td>${order.clientId}</td>
 					        <td>${order.custId}</td>
-					        <td> <a href="${pageContext.request.contextPath}/orders/${order.id}">
-					        	${order.custRefNo} </a>
-					        </td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
+					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
 					        <td>${order.state}</td>

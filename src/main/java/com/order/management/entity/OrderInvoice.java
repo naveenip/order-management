@@ -57,6 +57,12 @@ public class OrderInvoice {
 	@Column (name="tot_chg")
 	private BigDecimal totChg;
 	
+	@Column (name="verified")
+	private boolean verified;
+	
+	@Column (name="verified_by")
+	private String verifiedBy;
+	
 	@Column (name="created_by")
 	private String createBy;
 	
@@ -72,7 +78,7 @@ public class OrderInvoice {
 	private Date modifiedTs;
 	
 	@LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceComments> invoiceComments =  new ArrayList<>();
 	
 	public void addInvoiceComments(InvoiceComments comment) {
@@ -80,9 +86,10 @@ public class OrderInvoice {
 		comment.setInvoice(this);
 	}
 	
-	public void removeInvoiceComments(InvoiceComments comment) {
-		invoiceComments.remove(comment);
+	public boolean removeInvoiceComments(InvoiceComments comment) {
+		boolean b = invoiceComments.remove(comment);
 		comment.setInvoice(null);
+		return b;
 	}
 
 	public int getId() {
@@ -204,7 +211,21 @@ public class OrderInvoice {
 	public void setCreateBy(String createBy) {
 		this.createBy = createBy;
 	}
-	
-	
+
+	public boolean isVerified() {
+		return verified;
+	}
+
+	public String getVerifiedBy() {
+		return verifiedBy;
+	}
+
+	public void setVerified(boolean verified) {
+		this.verified = verified;
+	}
+
+	public void setVerifiedBy(String verifiedBy) {
+		this.verifiedBy = verifiedBy;
+	}
 	
 }

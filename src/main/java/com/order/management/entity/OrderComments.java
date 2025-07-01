@@ -4,6 +4,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -22,12 +23,15 @@ public class OrderComments {
     @Column(name = "id")
 	private int id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="order_id")
 	private Order order;
 	
 	@Column (name="comments")
 	private String comments;
+	
+	@Column (name="action_type")
+	private String actionType;
 	
 	@Column (name="created_by")
 	private String createdBy;
@@ -76,4 +80,12 @@ public class OrderComments {
 		this.createdTs = createdTs;
 	}
 
+	public String getActionType() {
+		return actionType;
+	}
+
+	public void setActionType(String actionType) {
+		this.actionType = actionType;
+	}
+	
 }

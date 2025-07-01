@@ -39,6 +39,12 @@ public class OrderPIPDtls implements Serializable{
 	@Column (name="status")
 	private String status;
 	
+	@Column (name="client_msg", length=2000)
+	private String msgFromClient;
+	
+	@Column (name="closing_comments", length=2000)
+	private String closingComments;
+	
 	@Column (name="created_by")
 	private String createdBy;
 	
@@ -125,4 +131,21 @@ public class OrderPIPDtls implements Serializable{
 		this.modifiedTs = modifiedTs;
 	}
 
+	public String getMsgFromClient() {
+		return msgFromClient;
+	}
+
+	public String getClosingComments() {
+		return closingComments;
+	}
+
+	public void setMsgFromClient(String msgFromClient) {
+		this.msgFromClient = msgFromClient;
+	}
+
+	public void setClosingComments(String closingComments) {
+		this.closingComments = closingComments;
+	}
+
+	
 }

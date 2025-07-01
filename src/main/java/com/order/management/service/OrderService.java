@@ -3,41 +3,57 @@ package com.order.management.service;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-
+import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.Order;
+import com.order.management.entity.OrderAdditionalCosts;
 import com.order.management.entity.OrderAdditionalInfo;
 import com.order.management.entity.OrderCEDtls;
 import com.order.management.entity.OrderCRs;
 import com.order.management.entity.OrderChainOfTitle;
+import com.order.management.entity.OrderComments;
 import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJudgLiens;
 import com.order.management.entity.OrderMortgageInfo;
+import com.order.management.entity.OrderPIPDtls;
+import com.order.management.entity.OrderQueryInvDtls;
 import com.order.management.entity.OrderRunSheet;
+import com.order.management.entity.OrderSearchLinks;
+import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
+import com.order.management.entity.SpecialRequirement;
+import com.order.management.model.OrderModal;
 
 public interface OrderService {
 
 	public Map<String, List<Order>> getOrders();
 
 	public void saveOrder(Order order);
+	public void updateSplRequirements(int orderId, SpecialRequirement req);
+	public void deleteSplRequirement(int orderId, SpecialRequirement req);
+	public void updatePipDtls(int orderId, OrderPIPDtls pip);
+	public void deletePipDtls(int orderId, OrderPIPDtls pip);
+	public void updateTaskDtls(int orderId, OrderTaskDtls task);
+	public void deleteTaskDtls(int orderId, OrderTaskDtls task);
+	public void updateQueryInvDtls(int orderId, OrderQueryInvDtls pip);
+	public void deleteQueryInvDtls(int orderId, OrderQueryInvDtls pip);
+	public void updateAddlCostDtls(int orderId, OrderAdditionalCosts pip);
+	public void deleteAddlCostDtls(int orderId, OrderAdditionalCosts pip);
 	
 	public void updateOrder(Order order);
-	
+	public void updateOrderSearchLink(int orderId, OrderSearchLinks link);
+	public void deleteOrderSearchLink(int orderId, OrderSearchLinks link);
 	public void updateWorkSheet(Order order);
-	
 	public void updateRunSheet(int orderId, OrderRunSheet order);
 	public void deleteRunSheet(int orderId, OrderRunSheet order);
-	
 	public void updatePropertyInfo(Order order);
 	public void updateOrderInvoice(int orderId, OrderInvoice invoice);
 	public void updateCEDtls(int orderId, OrderCEDtls ceDtls);
 
 	public Order getOrderDetails(int orderId);
 
-	public Map<String, List<Order>> searchMatchingOrders(Order order);
+	public Map<String, List<Order>> searchMatchingOrders(OrderModal order);
 	
 	public Map<String, List<String>> loadStatesAndCounty();
 	
@@ -57,12 +73,22 @@ public interface OrderService {
 	public void verifyOrderAdditionalInfo(int orderId, boolean verifyFlag);
 	public void updateOrderTax(int orderId, OrderTaxAssesment tax);
 	public void verifyOrderTax(int orderId, boolean verifyFlag);
+	public void verifyOrderInvoice(Order order);
 	
 	public void saveUserAction(int orderId, OrderUserActions userAction);
 	public List<Order> getUserWorkStatus(String user);
 	
+	public boolean verifyAbstractDownloadCriteria(Order order);
 	public void downloadOrderAbstractReport(int orderId, String filePath);
 	public void downloadOrderInvoice(int orderId, String filePath);
 
-	public boolean verifyAbstractDownloadCriteria(Order order);
+	public List<Order> searchRushOrder(OrderModal order);
+	public Map<String, List<Order>> getStatusWiseOrders();
+	
+	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
+	public void deleteOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
+	
+	public void updateOrderComments(int orderId, OrderComments orderComments);
+	public void deleteOrderComments(int orderId, OrderComments orderComments);
+	
 }

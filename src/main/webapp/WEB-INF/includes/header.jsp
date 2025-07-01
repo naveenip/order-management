@@ -30,8 +30,7 @@
 	            <input type="hidden" id="loggedInUser" value="${sessionScope.username}" />
             </li>
             <li class="nav-item ms-2">
-               <button class="btn btn-danger" onclick="confirmLogout(event)">
-               Logout</button>
+               <button class="btn btn-sm btn-success" onclick="confirmLogout(event)"> Logout</button>
             </li>
           </ul>
         </div>

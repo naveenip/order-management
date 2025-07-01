@@ -40,21 +40,32 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.order.management.dao.OrderDAO;
+import com.order.management.dao.SearchOrderDao;
+import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
+import com.order.management.entity.OrderAdditionalCosts;
 import com.order.management.entity.OrderAdditionalInfo;
 import com.order.management.entity.OrderCEDtls;
 import com.order.management.entity.OrderCRs;
 import com.order.management.entity.OrderChainOfTitle;
+import com.order.management.entity.OrderComments;
 import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJudgLiens;
 import com.order.management.entity.OrderMortgageInfo;
+import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.OrderPropertyInfo;
+import com.order.management.entity.OrderQueryInvDtls;
 import com.order.management.entity.OrderRunSheet;
+import com.order.management.entity.OrderSearchLinks;
+import com.order.management.entity.OrderStatusHistory;
+import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
+import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.States;
+import com.order.management.model.OrderModal;
 
 @Transactional
 @Service
@@ -65,6 +76,8 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	private OrderDAO orderDao;
 
+	@Autowired
+	private SearchOrderDao searchOrderDao;
 	
 	@Override
 	public Map<String, List<Order>> getOrders() {
@@ -93,7 +106,34 @@ public class OrderServiceImpl implements OrderService {
 		newOrder.setModifiedBy(loggedInUser);
 		newOrder.setModifiedTs(timeNow);
 		
+		logger.info("Adding the initial order status history details");
+		OrderStatusHistory statusHis = new OrderStatusHistory();
+		statusHis.setCreatedBy(loggedInUser);
+		statusHis.setCreatedTs(timeNow);
+		statusHis.setFromStatus(newOrder.getStatus());
+		statusHis.setToStatus(newOrder.getStatus());
+		newOrder.addStatusHistory(statusHis);
+		
+		logger.info("Adding the pre defined list of tasks to order");
+		newOrder.addTaskDtls(createNewTask(timeNow, "Tax Calling"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Tax Proof"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Search Proof"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Jud Proof"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Abstract"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Abstract Proof"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Estate Search Proof"));
+		newOrder.addTaskDtls(createNewTask(timeNow, "Copies"));
+		
 		orderDao.saveOrder(newOrder);
+	}
+
+	private OrderTaskDtls createNewTask(Date timeNow, String taskDesc) {
+		OrderTaskDtls task = new OrderTaskDtls();
+		task.setCreatedBy("System");
+		task.setCreatedTs(timeNow);
+		task.setStatus("Open");
+		task.setTaskDesc(taskDesc);
+		return task;
 	}
 	
 	@Override
@@ -107,11 +147,11 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public Map<String, List<Order>> searchMatchingOrders(Order order) {
+	public Map<String, List<Order>> searchMatchingOrders(OrderModal order) {
 		// orderRefNo, custRefNo, address, state, country, borrowerName, parcelId, BuyerName
-		List<Order> orders =  orderDao.searchMatchingOrders(order.getOrderRefNo(), order.getCustRefNo(),
+		List<Order> orders =  searchOrderDao.searchMatchingOrders(order.getOrderRefNo(), order.getCustRefNo(),
 				order.getAddress(), order.getState(), order.getCounty(),
-				order.getBorrowerName(), order.getParcelId(), order.getParcelId());
+				order.getBorrowerName(), order.getParcelId(), order.getBuyerName(), order.getCreatedTs(), order.getToDt());
 
 
 		return orders.stream().collect(Collectors.groupingBy(Order::getOrderCategory));
@@ -163,7 +203,7 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public void updateOrderInvoice(int orderId, OrderInvoice invoice) {
-		orderDao.updateOrderInvoce(orderId, invoice);
+		orderDao.updateOrderInvoice(orderId, invoice);
 	}
 
 	@Override
@@ -273,7 +313,7 @@ public class OrderServiceImpl implements OrderService {
 			logoAndHeading.setAlignment(ParagraphAlignment.LEFT);
 
 			XWPFRun logoRun = logoAndHeading.createRun();
-			String imagePath = "/reports/logo.png";
+			String imagePath = "/opt/reports/logo.png";
 			FileInputStream imageStream = new FileInputStream(imagePath);
 			try {
 				logoRun.addPicture(imageStream,
@@ -939,4 +979,110 @@ public class OrderServiceImpl implements OrderService {
 		return isEligible;
 	}
 
+	@Override
+	public List<Order> searchRushOrder(OrderModal order) {
+		return searchOrderDao.searchRushOrder(order);
+	}
+
+	@Override
+	public void updateOrderSearchLink(int orderId, OrderSearchLinks link) {
+		 orderDao.updateOrderSearchLink(orderId, link);
+	}
+
+	@Override
+	public void deleteOrderSearchLink(int orderId, OrderSearchLinks link) {
+		orderDao.deleteOrderSearchLink(orderId, link);
+	}
+
+	@Override
+	public void updateSplRequirements(int orderId, SpecialRequirement req) {
+		orderDao.updateSplRequirements(orderId, req);
+	}
+
+	@Override
+	public void deleteSplRequirement(int orderId, SpecialRequirement req) {
+		orderDao.deleteSplRequirement(orderId, req);
+	}
+
+	@Override
+	public void updatePipDtls(int orderId, OrderPIPDtls pip) {
+		orderDao.updatePipDtls(orderId, pip);
+	}
+
+	@Override
+	public void deletePipDtls(int orderId, OrderPIPDtls pip) {
+		orderDao.deletePipDtls(orderId, pip);
+	}
+
+	@Override
+	public void updateTaskDtls(int orderId, OrderTaskDtls task) {
+		orderDao.updateTaskDtls(orderId, task);
+	}
+
+	@Override
+	public void deleteTaskDtls(int orderId, OrderTaskDtls task) {
+		orderDao.deleteTaskDtls(orderId, task);
+	}
+
+	@Override
+	public void updateQueryInvDtls(int orderId, OrderQueryInvDtls query) {
+		orderDao.updateQueryInvDtls(orderId, query);
+	}
+
+	@Override
+	public void deleteQueryInvDtls(int orderId, OrderQueryInvDtls query) {
+		orderDao.deleteQueryInvDtls(orderId, query);
+	}
+
+	@Override
+	public void updateAddlCostDtls(int orderId, OrderAdditionalCosts cost) {
+		orderDao.updateAddlCostDtls(orderId, cost);
+	}
+
+	@Override
+	public void deleteAddlCostDtls(int orderId, OrderAdditionalCosts cost) {
+		orderDao.deleteAddlCostDtls(orderId, cost);
+	}
+
+	@Override
+	public void verifyOrderInvoice(Order order) {
+		orderDao.verifyOrderInvoice(order);
+	}
+
+	@Override
+	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments) {
+		orderDao.updateOrderInvoiceComments(orderId, invoiceComments);
+		
+	}
+
+	@Override
+	public void updateOrderComments(int orderId, OrderComments orderComments) {
+		orderDao.updateOrderComments(orderId, orderComments);
+	}
+
+	@Override
+	public Map<String, List<Order>> getStatusWiseOrders() {
+		List<Order> orders =  orderDao.getAllOrders();
+		orders.forEach(o -> {
+			o.getOrderStatusHistory().forEach(s -> {
+				long qTime = new Date().getTime() - s.getCreatedTs().getTime();
+				long days = TimeUnit.MILLISECONDS.toDays(qTime);
+		        long hours = TimeUnit.MILLISECONDS.toHours(qTime) % 24;
+		        String qTimeStr = days+"days "+hours +"hr";
+		        logger.info("Calculated qtime: "+ qTimeStr);
+		        s.setqTime(qTimeStr);
+			});
+		});
+		return orders.stream().collect(Collectors.groupingBy(Order::getStatus));
+	}
+
+	@Override
+	public void deleteOrderInvoiceComments(int orderId, InvoiceComments invoiceComments) {
+		orderDao.deleteOrderInvoiceComments(orderId, invoiceComments);
+	}
+
+	@Override
+	public void deleteOrderComments(int orderId, OrderComments orderComments) {
+		orderDao.deleteOrderComments(orderId, orderComments);
+	}
 }

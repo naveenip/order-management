@@ -14,6 +14,7 @@ import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
@@ -34,6 +35,9 @@ public class Order {
     @Column(name = "client_id")
 	private String clientId;
     
+    @Column(name = "client_email")
+   	private String clientEmailId;
+    
     @Column(name= "cust_id")
     private String custId;
     
@@ -45,6 +49,12 @@ public class Order {
     
     @Column(name = "status")
     private String status;
+    
+    @Column(name= "move_to_status")
+    private String moveToStatus;
+    
+    @Column(name= "move_after_push_staus")
+    private String moveAfterPushStatus;
     
     @Column(name = "borrower_name")
     private String borrowerName;
@@ -121,6 +131,18 @@ public class Order {
     @Column(name = "modified_ts")
     private Date modifiedTs;
     
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Transient
+    private Date toDt;
+
+    public Date getToDt() {
+        return toDt;
+    }
+
+    public void setToDt(Date toDt) {
+        this.toDt = toDt;
+    }
+    
     @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
     private OrderGeneralChk orderGeneralChecks;
     
@@ -146,27 +168,27 @@ public class Order {
     private OrderAdditionalInfo orderAddlInfo;
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderAdditionalCosts> orderAddlCosts = new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderPIPDtls> orderPIPDtls = new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderQueryInvDtls> orderQueryInvDtls = new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderTaskDtls> orderTaskDtls =  new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderComments> orderComments =  new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderCEDtls> orderCeDtls =  new ArrayList<>();
     
     @LazyCollection(LazyCollectionOption.FALSE)
@@ -205,14 +227,45 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderStatusHistory> orderStatusHistory =  new ArrayList<>();
     
+    @LazyCollection(LazyCollectionOption.FALSE)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderSearchLinks> orderSearchLinks =  new ArrayList<>();
+    
+    @LazyCollection(LazyCollectionOption.FALSE)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SpecialRequirement> orderSplRequirements =  new ArrayList<>();
+    
+    public void addSplRequirement(SpecialRequirement req) {
+    	orderSplRequirements.add(req);
+        req.setOrder(this);
+    }
+
+    public boolean removeSplRequirement(SpecialRequirement req) {
+    	boolean b = orderSplRequirements.remove(req);
+        req.setOrder(null);
+        return b;
+    }
+    
+    public void addSearchLinks(OrderSearchLinks link) {
+    	orderSearchLinks.add(link);
+        link.setOrder(this);
+    }
+
+    public boolean removeSearchLinks(OrderSearchLinks link) {
+    	boolean b = orderSearchLinks.remove(link);
+        link.setOrder(null);
+        return b;
+    }
+    
     public void addAdditionalCost(OrderAdditionalCosts cost) {
     	orderAddlCosts.add(cost);
         cost.setOrder(this);
     }
 
-    public void removeAdditionalCost(OrderAdditionalCosts cost) {
-    	orderAddlCosts.remove(cost);
+    public boolean removeAdditionalCost(OrderAdditionalCosts cost) {
+    	boolean b = orderAddlCosts.remove(cost);
         cost.setOrder(null);
+        return b;
     }
     
     public void addPipDtls(OrderPIPDtls pipDtls) {
@@ -220,9 +273,10 @@ public class Order {
     	pipDtls.setOrder(this);
     }
     
-    public void removePipDtls(OrderPIPDtls pipDtls) {
-    	orderPIPDtls.remove(pipDtls);
+    public boolean removePipDtls(OrderPIPDtls pipDtls) {
+    	boolean b = orderPIPDtls.remove(pipDtls);
     	pipDtls.setOrder(null);
+    	return b;
     }
     
     public void addQueryInvDtls(OrderQueryInvDtls queryInvDtls) {
@@ -230,9 +284,10 @@ public class Order {
     	queryInvDtls.setOrder(this);
     }
     
-    public void removeQueryInvDtls(OrderQueryInvDtls queryInvDtls) {
-    	orderQueryInvDtls.remove(queryInvDtls);
+    public boolean removeQueryInvDtls(OrderQueryInvDtls queryInvDtls) {
+    	boolean b = orderQueryInvDtls.remove(queryInvDtls);
     	queryInvDtls.setOrder(null);
+    	return b;
     }
     
     public void addTaskDtls(OrderTaskDtls task) {
@@ -240,9 +295,10 @@ public class Order {
     	task.setOrder(this);
     }
     
-    public void removeTaskDtls(OrderTaskDtls task) {
-    	orderTaskDtls.remove(task);
+    public boolean removeTaskDtls(OrderTaskDtls task) {
+    	boolean b = orderTaskDtls.remove(task);
     	task.setOrder(null);
+    	return b;
     }
     
     public void addComments(OrderComments comment) {
@@ -250,9 +306,10 @@ public class Order {
     	comment.setOrder(this);
     }
     
-    public void removeComments(OrderComments comment) {
-    	orderComments.remove(comment);
+    public boolean removeComments(OrderComments comment) {
+    	boolean b = orderComments.remove(comment);
     	comment.setOrder(null);
+    	return b;
     }
     
     public void addCEDtls(OrderCEDtls ceDtls) {
@@ -811,5 +868,46 @@ public class Order {
 	public void setOrderStatusHistory(List<OrderStatusHistory> orderStatusHistory) {
 		this.orderStatusHistory = orderStatusHistory;
 	}
+
+	public List<OrderSearchLinks> getOrderSearchLinks() {
+		return orderSearchLinks;
+	}
+
+	public void setOrderSearchLinks(List<OrderSearchLinks> orderSearchLinks) {
+		this.orderSearchLinks = orderSearchLinks;
+	}
+
+	public String getMoveToStatus() {
+		return moveToStatus;
+	}
+
+	public String getMoveAfterPushStatus() {
+		return moveAfterPushStatus;
+	}
+
+	public List<SpecialRequirement> getOrderSplRequirements() {
+		return orderSplRequirements;
+	}
+
+	public void setMoveToStatus(String moveToStatus) {
+		this.moveToStatus = moveToStatus;
+	}
+
+	public void setMoveAfterPushStatus(String moveAfterPushStatus) {
+		this.moveAfterPushStatus = moveAfterPushStatus;
+	}
+
+	public void setOrderSplRequirements(List<SpecialRequirement> orderSplRequirements) {
+		this.orderSplRequirements = orderSplRequirements;
+	}
+
+	public String getClientEmailId() {
+		return clientEmailId;
+	}
+
+	public void setClientEmailId(String clientEmailId) {
+		this.clientEmailId = clientEmailId;
+	}
+	
 	
 }

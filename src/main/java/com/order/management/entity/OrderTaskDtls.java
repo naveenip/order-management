@@ -33,8 +33,11 @@ public class OrderTaskDtls {
 	@Column (name="status")
 	private String status;
 	
-	@Column (name="task_desc")
+	@Column (name="task_desc", length=1000)
 	private String taskDesc;
+	
+	@Column (name="completed_desc", length=1000)
+	private String completedDesc;
 	
 	@Column (name="created_by")
 	private String createdBy;
@@ -121,5 +124,14 @@ public class OrderTaskDtls {
 	public void setOrder(Order order) {
 		this.order = order;
 	}
+
+	public String getCompletedDesc() {
+		return completedDesc;
+	}
+
+	public void setCompletedDesc(String completedDesc) {
+		this.completedDesc = completedDesc;
+	}
+	
 	
 }

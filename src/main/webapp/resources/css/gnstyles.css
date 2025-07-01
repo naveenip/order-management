@@ -1,0 +1,91 @@
+@charset "ISO-8859-1";
+
+/* Apply a light blue background color to the body */
+body {
+    background-color: #e7f3ff;
+    font-family: Arial, sans-serif;
+    font-size: 11px; /* Standard readable text size */
+    line-height: 1.5; /* Improve readability */
+    color: #333; /* Standard text color */
+    margin: 0;
+    padding: 0;
+}
+
+.card {
+	background-color: #e7f3ff;
+}
+
+a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.table-borderless td, .table-borderless th {
+	padding: 0.25rem;
+}
+
+.table-bordered th, .table-bordered td, .table-bordered tr {
+	border: 1px solid black; /* Change the thickness and color as needed */
+}
+
+.btn-xs {
+    font-size: 0.60rem; /* Smaller font size */
+    padding: 0.25rem 0.5rem; /* Smaller padding */
+    line-height: 1.5; /* Adjust line height */
+    border-radius: 0.2rem; /* Optional: smaller border radius */
+}
+
+.modal-body {
+	max-height: 500px;
+	overflow-y: auto;
+}
+
+.fixed-top-buttons {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1030; /* Ensure it stays above other elements */
+    background-color: #f8f9fa; /* Optional: Background color to match the page */
+    padding: 10px; /* Optional: Add padding for spacing */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better visibility */
+    width: 100%; /* Optional: Make it span the full width */
+}
+
+.content {
+    padding-top: 60px; /* Adjust this value to match the height of the fixed element */
+}
+
+.nav-tabs .nav-link.tab-verified {
+    background-color: #d4edda; /* light green */
+    color: #332D2D !important; /* dark text */
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(40, 167, 69, 0.4);
+}
+
+.nav-tabs .nav-link.tab-verified.active {
+    background-color: #fffbe6;
+    color: #332D2D !important; /* dark  text */
+    box-shadow: 0 0 8px rgba(40, 167, 69, 0.4);
+}
+
+input.form-control,
+select.form-select {
+    height: 28px;
+    font-size: 11px;
+    padding: 1px 3px;
+}
+
+
+textarea.form-control{
+    height: 48px;
+    font-size: 11px;
+    padding: 1px 3px;
+}
+
+.bg-light-secondary {
+    background-color: #f2f2f2;  /* Or use the exact Bootstrap variable */
+}

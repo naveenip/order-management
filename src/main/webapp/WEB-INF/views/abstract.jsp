@@ -7,6 +7,7 @@
  <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>  
  <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
  
+ 
     
 <!DOCTYPE html>
 <html>
@@ -15,74 +16,182 @@
 <title>Order Management</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 <link rel="icon" href="${pageContext.request.contextPath}/resources/images/logo.png" type="image/icon type">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/gnstyles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-<style>
-
-      .table-borderless td,
-      .table-borderless th {
-          padding: 0.25rem;
-      }
-
-      .table-bordered th, .table-bordered td, .table-bordered tr {
-          border: 3px solid black; /* Change the thickness and color as needed */
-      }
-      
-      .modal-body {
-        max-height: 500px;
-        overflow-y: auto;
-      }
-      
-</style>
 </head>
 <body>
-   <%@ include file="/WEB-INF/includes/header.jsp" %>
+   <%-- <%@ include file="/WEB-INF/includes/header.jsp" %> --%>
    
-   <div class="container mt-1">
+   <div class="container-fluid mt-1">
        	<a href="javascript:history.back()">Back</a>
-        <ul class="nav nav-tabs bg-warning mt-3" id="abstractTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="run-sheet-tab" data-bs-toggle="tab" data-bs-target="#run-sheet"
-                    type="button" role="tab" aria-controls="run-sheet" aria-selected="true">Run Sheet</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="work-sheet-tab" data-bs-toggle="tab" data-bs-target="#work-sheet"
-                    type="button" role="tab" aria-controls="work-sheet" aria-selected="false">Work Sheet</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="property-info-tab" data-bs-toggle="tab" data-bs-target="#property-info"
-                    type="button" role="tab" aria-controls="property-info" aria-selected="false">Property Info</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="dead-mortgage-legal-tab" data-bs-toggle="tab" data-bs-target="#dead-mortgage-legal"
-                    type="button" role="tab" aria-controls="dead-mortgage-legal" aria-selected="false">Deed/Mortgage/Legal</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="chain-of-title-tab" data-bs-toggle="tab" data-bs-target="#chain-of-title"
-                    type="button" role="tab" aria-controls="chain-of-title" aria-selected="false">Chain of Title</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="judge-lines-tab" data-bs-toggle="tab" data-bs-target="#judge-lines"
-                 type="button" role="tab" aria-controls="judge-lines" aria-selected="false">Judge/Liens</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="cr-additional-data-tab" data-bs-toggle="tab" data-bs-target="#cr-additional-data"
-                    type="button" role="tab" aria-controls="cr-additional-data" aria-selected="false">CRs/Additional Data</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="taxes-tab" data-bs-toggle="tab" data-bs-target="#taxes"
-                    role="tab" aria-controls="taxes" aria-selected="false">Taxes</button>
-            </li>
-             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="abstract-download-tab" data-bs-toggle="tab" data-bs-target="#abstract-download-data"
-                    role="tab" aria-controls="download" aria-selected="false">Download</button>
-            </li>
-        </ul>
+        
+        <ul class="nav nav-tabs bg-light mt-3 small" id="abstractTabs" role="tablist">
+        
+		    <!-- Run Sheet -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderRunSheet.size() > 0 && order.orderRunSheet[0].verified}">
+		                <button class="nav-link active tab-verified" id="run-sheet-tab"
+		                    data-bs-toggle="tab" data-bs-target="#run-sheet"
+		                    type="button" role="tab" aria-controls="run-sheet" aria-selected="true">
+		                    Run Sheet <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link active" id="run-sheet-tab"
+		                    data-bs-toggle="tab" data-bs-target="#run-sheet"
+		                    type="button" role="tab" aria-controls="run-sheet" aria-selected="true">
+		                    Run Sheet
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Work Sheet -->
+		    <li class="nav-item" role="presentation">
+		        <button class="nav-link tab-verified" id="work-sheet-tab"
+		                    data-bs-toggle="tab" data-bs-target="#work-sheet"
+		                    type="button" role="tab" aria-controls="work-sheet" aria-selected="false">
+		                    Work Sheet <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		        </button>
+		    </li>
+		
+		    <!-- Property Info -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${not empty order.orderPropertyInfo && order.orderPropertyInfo.verified}">
+		                <button class="nav-link tab-verified" id="property-info-tab"
+		                    data-bs-toggle="tab" data-bs-target="#property-info"
+		                    type="button" role="tab" aria-controls="property-info" aria-selected="false">
+		                    Property Info <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="property-info-tab"
+		                    data-bs-toggle="tab" data-bs-target="#property-info"
+		                    type="button" role="tab" aria-controls="property-info" aria-selected="false">
+		                    Property Info
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Deed/Mortgage/Legal -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderDeedInfo.size() > 0 && order.orderDeedInfo[0].verified}">
+		                <button class="nav-link tab-verified" id="dead-mortgage-legal-tab"
+		                    data-bs-toggle="tab" data-bs-target="#dead-mortgage-legal"
+		                    type="button" role="tab" aria-controls="dead-mortgage-legal" aria-selected="false">
+		                    Deed/Mortgage/Legal <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="dead-mortgage-legal-tab"
+		                    data-bs-toggle="tab" data-bs-target="#dead-mortgage-legal"
+		                    type="button" role="tab" aria-controls="dead-mortgage-legal" aria-selected="false">
+		                    Deed/Mortgage/Legal
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Chain of Title -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderChainOfTitle.size() > 0 && order.orderChainOfTitle[0].verified}">
+		                <button class="nav-link tab-verified" id="chain-of-title-tab"
+		                    data-bs-toggle="tab" data-bs-target="#chain-of-title"
+		                    type="button" role="tab" aria-controls="chain-of-title" aria-selected="false">
+		                    Chain of Title <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="chain-of-title-tab"
+		                    data-bs-toggle="tab" data-bs-target="#chain-of-title"
+		                    type="button" role="tab" aria-controls="chain-of-title" aria-selected="false">
+		                    Chain of Title
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Judge/Liens -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderJudgLiens.size() > 0 && order.orderJudgLiens[0].verified}">
+		                <button class="nav-link tab-verified" id="judge-lines-tab"
+		                    data-bs-toggle="tab" data-bs-target="#judge-lines"
+		                    type="button" role="tab" aria-controls="judge-lines" aria-selected="false">
+		                    Judge/Liens <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="judge-lines-tab"
+		                    data-bs-toggle="tab" data-bs-target="#judge-lines"
+		                    type="button" role="tab" aria-controls="judge-lines" aria-selected="false">
+		                    Judge/Liens
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- CRs/Additional Data -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderCRs.size() > 0 && order.orderCRs[0].verified}">
+		                <button class="nav-link tab-verified" id="cr-additional-data-tab"
+		                    data-bs-toggle="tab" data-bs-target="#cr-additional-data"
+		                    type="button" role="tab" aria-controls="cr-additional-data" aria-selected="false">
+		                    CRs/Additional Data <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="cr-additional-data-tab"
+		                    data-bs-toggle="tab" data-bs-target="#cr-additional-data"
+		                    type="button" role="tab" aria-controls="cr-additional-data" aria-selected="false">
+		                    CRs/Additional Data
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Taxes -->
+		    <li class="nav-item" role="presentation">
+		        <c:choose>
+		            <c:when test="${order.orderTaxAssesments.size() > 0 && order.orderTaxAssesments[0].verified}">
+		                <button class="nav-link tab-verified" id="taxes-tab"
+		                    data-bs-toggle="tab" data-bs-target="#taxes"
+		                    type="button" role="tab" aria-controls="taxes" aria-selected="false">
+		                    Taxes <i class="bi bi-check-circle-fill text-success ms-1"></i>
+		                </button>
+		            </c:when>
+		            <c:otherwise>
+		                <button class="nav-link" id="taxes-tab" data-bs-toggle="tab" data-bs-target="#taxes"
+		                    type="button" role="tab" aria-controls="taxes" aria-selected="false">
+		                    Taxes
+		                </button>
+		            </c:otherwise>
+		        </c:choose>
+		    </li>
+		
+		    <!-- Download -->
+		    <li class="nav-item" role="presentation">
+		        <button class="nav-link" id="abstract-download-tab"
+		            data-bs-toggle="tab" data-bs-target="#abstract-download-data"
+		            type="button" role="tab" aria-controls="download" aria-selected="false">
+		            Download
+		        </button>
+		    </li>
+		</ul>
+        
 
         <!-- Tab Contents -->
         <div class="tab-content mt-4" id="abstractTabContent">
         
             <!-- Run Sheet Tab -->
-			<div class="border border-dark p-3 tab-pane fade show active" id="run-sheet" role="tabpanel">
+			<div class="border border-dark p-3 tab-pane fade" id="run-sheet" role="tabpanel" aria-labelledby="run-sheet-tab">
 			    <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
 			        <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
 			            <div>
@@ -97,7 +206,7 @@
 			                    <p>Our Ref No: <b>${order.orderRefNo}</b></p>
 			                </div>
 			                <div class="col-md-3">
-			                    <p>Owner Name:<b></b></p>
+			                    <p>Owner Name:<b>${order.borrowerName}</b></p>
 			                </div>
 			                <div class="col-md-3">
 			                    <p>Buyer Name: <b>${order.buyerName}</b></p>
@@ -134,10 +243,10 @@
 							</c:if>
 			                <div>
 				                <c:if test="${order.orderRunSheet.size()> 0}">
-				                	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfRunSheetModal"
+				                	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfRunSheetModal"
 				                	   data-verified="${order.orderRunSheet[0].verified}" id="verifyRunSheet">Verify</button>
 				                </c:if>
-				                <button type="button" class="btn btn-sm btn-success" id="addRunSheet" data-bs-toggle="modal" data-bs-target="#editRunSheetModal"
+				                <button type="button" class="btn btn-xs btn-success" id="addRunSheet" data-bs-toggle="modal" data-bs-target="#editRunSheetModal"
 				                	   data-size="${order.orderRunSheet.size()}">Add</button>
 			                </div>
 			            </div>
@@ -166,9 +275,9 @@
 				                                <td>${runSheet.firstName}</td>
 				                                <td>${runSheet.year}</td>
 				                                <td>${runSheet.judg}</td>
-				                                <td>${runSheet.verified}</td>
+				                                <td>${runSheet.verified ? 'Yes' : 'No'}</td>
 				                                <td>
-				                                    <button type="button" id="editRunSheet" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
+				                                    <button type="button" id="editRunSheet" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
 				                                        data-lastname="${runSheet.lastName}" 
 				                                        data-middlename="${runSheet.middleName}" 
 				                                        data-firstname="${runSheet.firstName}" 
@@ -176,15 +285,16 @@
 				                                        data-judg="${runSheet.judg}" 
 				                                        data-verified="${runSheet.verified}"
 				                                        data-id="${runSheet.id}"
+				                                        data-estate="${runSheet.estate}"
 				                                        data-index="${status.index}">
-				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
 				                                    </button>
 				                                </td>
 				                                <td>
-				                                    <button type="button" id="delRunSheetEntry" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
+				                                    <button type="button" id="delRunSheetEntry" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
 				                                        data-id="${runSheet.id}"
 				                                        data-index="${status.index}">
-				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="18" height="18">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
 				                                    </button>
 				                                </td>
 				                            </tr>
@@ -213,8 +323,8 @@
 						       		<strong>Are you sure you want to verify/Non-verify the RunSheet!</strong> 
 						      </div>
 						      <div class="modal-footer">
-						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						        <button class="btn btn-sm btn-danger">Save</button>
+						        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-xs btn-danger">Save</button>
 						      </div>
 						    </div>
 					      </form:form>
@@ -222,7 +332,7 @@
 					 </div>
 			
 			        <!-- Run Sheet Modal - for editing -->
-			        <div class="modal modal-lg fade" id="editRunSheetModal" tabindex="-1" aria-hidden="true">
+			        <div class="modal modal-xl fade" id="editRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 			            <div class="modal-dialog">
 			               <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
 			                <div class="modal-content">
@@ -263,18 +373,15 @@
 			                                    <option value="Y">Yes</option>
 			                                </form:select>
 			                            </div>
-			                            <%-- <div class="col-3">
-			                                <label class="form-label">Verify</label>
-			                                <form:select class="form-select form-select-sm" id="verifiedInput" path="verified">
-			                                    <option value="N">No</option>
-			                                    <option value="Y">Yes</option>
-			                                </form:select>
-			                            </div> --%>
+			                            <div class="col-3">
+			                                <label class="form-label">Estate</label>
+			                                <form:input type="text" id="estateInput" class="form-control form-control-sm" path="estate"/>
+			                            </div>
 			                        </div>
 			                    </div>
 			                    <div class="modal-footer">
-			                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
-			                        <button class="btn btn-sm btn-primary" id="runSheetSave">Save</button>
+			                        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+			                        <button class="btn btn-xs btn-primary" id="runSheetSave">Save</button>
 			                    </div>
 			                </div>
 			            </form:form>
@@ -295,8 +402,8 @@
 					        <form:hidden id="delRunSheetIdInput"  path="id"/>
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Delete</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Delete</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -427,7 +534,7 @@
                             </tr>
                             <tr>
                             	<td colspan="3" class="text-end">
-				                	<button class="btn btn-sm btn-success">Save</button>
+				                	<button class="btn btn-xs btn-success">Save</button>
 				            	</td>	
                             </tr>
                         </tbody>
@@ -456,8 +563,8 @@
 			       		<strong>Are you sure you want to verify/Non-verify the Property Information!</strong> 
 				      </div>
 				      <div class="modal-footer">
-				        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-				        <button class="btn btn-sm btn-danger">Verify</button>
+				        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				        <button class="btn btn-xs btn-danger">Verify</button>
 				      </div>
 				    </div>
 			      </form:form>
@@ -476,9 +583,9 @@
 			        </c:if>
 			        <span>Last Saved: ${order.orderPropertyInfo.modifiedBy} | <b><fmt:formatDate value="${order.orderPropertyInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
 			        <div>
-			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
-			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfPropInfoModal">Verify</button>
-			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">Edit</button>
+			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfPropInfoModal">Verify</button>
+			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">Edit</button>
 			        </div>
 			    </div>
 			
@@ -522,7 +629,7 @@
 			            </tr>
 			            <tr>
 			                <td>PrimaryRes:</td>
-			                <td><strong>${order.orderPropertyInfo.primaryRes}</strong></td>
+			                <td><strong>${order.orderPropertyInfo.primaryRes ? 'Yes' : 'No'} </strong></td>
 			                <td>Municipality:</td>
 			                <td><strong>${order.orderPropertyInfo.municipality}</strong></td>
 			            </tr>
@@ -543,14 +650,15 @@
 			    <c:if test="${empty order.orderPropertyInfo}">
 	                <div class="bg-secondary bg-secondary bg-opacity-25">
 					    <div class="d-flex justify-content-end">
-					        <button type="button" class="btn btn-sm btn-success m-2" 
+					        <button type="button" class="btn btn-xs btn-success m-2" 
 					        					  data-bs-toggle="modal" data-bs-target="#addPropertyModal">Add Property</button>
 					    </div>
 					</div>
 			    </c:if>
+			    
 	            <!-- Property Info : Add Modal -->
-				<div class="modal fade" id="addPropertyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-				    <div class="modal-dialog modal-lg">
+				<div class="modal modal-xl fade" id="addPropertyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog">
 				        <div class="modal-content">
 			                <div class="modal-header">
 			                    <h5 class="modal-title w-100 text-center">Add Property</h5>
@@ -562,10 +670,6 @@
 			                            Parcel Id:<input type="text" class="form-control form-control-sm" value="${order.parcelId}" readonly="readonly" />
 			                        </div>
 			                        <div class="col-4">
-			                            <!-- <select class="form-select">
-			                                <option selected>Unit no</option>
-			                                <option value="1">Deed</option>
-			                            </select> -->
 			                            Unit No:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.unitNo" />
 			                        </div>
 			                        <div class="col-4">
@@ -595,6 +699,9 @@
 			                        </div>
 			                    </div>
 			                    <div class="row">
+			                    	<div class="col-4">
+			                            Lot:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.lot" required="true" />
+			                        </div>
 			                        <div class="col-4">
 			                            Primary Res:
 			                            <form:select class="form-select" path="orderPropertyInfo.acres" >
@@ -602,13 +709,11 @@
 			                                <option>Yes</option>
 			                            </form:select>
 			                        </div>
-			                        <div class="col-4">
+			                    </div>
+			                    <div class="row">
+			                        <div class="col-12">
 			                            PUD/HOA:<form:textarea class="form-control form-control-sm" path="orderPropertyInfo.puHoa"  />
 			                        </div>
-			                        <%-- <div class="col-md-4 mt-4">
-										<form:checkbox class="form-check-input" path="orderPropertyInfo.verified"/>
-										<label> Verify</label>
-									</div> --%>
 			                    </div>
 			                </div>
 			                <div class="modal-footer">
@@ -641,8 +746,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the Deed!</strong> 
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Save</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -652,12 +757,12 @@
             	<!-- Dead -->
            	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-end align-items-center border border-dark p-1">
 			        <div>
-			            <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 			            <c:if test="${order.orderDeedInfo.size() > 0}">
-			           		<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfConfDeedModal"
+			           		<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfConfDeedModal"
 			           							  data-verified="${order.orderDeedInfo[0].verified}">Verify</button>
 			           	</c:if>
-			            <button type="button" class="btn btn-sm btn-success" id="currentDeadAddBtn" data-bs-toggle="modal"
+			            <button type="button" class="btn btn-xs btn-success" id="currentDeadAddBtn" data-bs-toggle="modal"
 			            		 data-bs-target="#currentDeedModal">Add Deed</button>
 			        </div>
 			    </div>
@@ -665,7 +770,7 @@
 				    <c:forEach var="deed" items="${order.orderDeedInfo}" varStatus="status">
 				        <div class="border border-dark">
 				            <div class="bg-light mt-1 p-2">
-				                <span>Part of Parcel/Out Sale: <b>${deed.outSale}</b></span>
+				                <span>Part of Parcel/Out Sale: <b>${deed.outSale ? 'Yes' : 'No'}</b></span>
 				            </div>
 				            <table class="table table-striped table-bordered mt-2">
 				                <tbody>
@@ -675,8 +780,8 @@
 				                            <c:if test="${deed.verified}">
 				                                <span>(Verified by: <b>${deed.verifiedBy}</b>)</span>
 				                            </c:if>
-				                            <span>Last Saved: ${deed.createdBy} | <b>${deed.createdTs }</b></span>
-				                            <button type="button" id="editDeed" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+				                            <span>Last Saved: ${deed.createdBy} | <b><fmt:formatDate value="${deed.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
+				                            <button type="button" id="editDeed" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
 				                                data-bs-target="#currentDeedModal"
 				                                data-id="${deed.id}"
 				                                data-outsale="${deed.outSale}"
@@ -710,13 +815,13 @@
 				                        <td>Grantee:</td>
 				                        <td><strong>${deed.grantee}</strong></td>
 				                        <td>Date:</td>
-				                        <td><strong>${deed.dt}</strong></td>
+				                        <td><strong><fmt:formatDate value="${deed.dt}" pattern="MM/dd/yyyy"/></strong></td>
 				                    </tr>
 				                    <tr>
 				                        <td>Grantor:</td>
 				                        <td><strong>${deed.grantor}</strong></td>
 				                        <td>Rec:</td>
-				                        <td><strong>${deed.rec}</strong></td>
+				                        <td><strong><fmt:formatDate value="${deed.rec}" pattern="MM/dd/yyyy"/></strong></td>
 				                    </tr>
 				                    <tr>
 				                        <td>Vestee:</td>
@@ -726,7 +831,7 @@
 				                    </tr>
 				                    <tr>
 				                        <td>Deed Attached:</td>
-				                        <td><strong>${deed.deedAttached}</strong></td>
+				                        <td><strong>${deed.deedAttached ? 'Yes' : 'No'}</strong></td>
 				                        <td>Due Dates:</td>
 				                        <td><strong></strong></td>
 				                    </tr>
@@ -748,8 +853,8 @@
 				</c:if>
 			    
 			    <!-- Deed Modal for Add/Edit -->
-			    <div class="modal fade" id="currentDeedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-			        <div class="modal-dialog modal-lg border border-dark">
+			    <div class="modal modal-xl fade" id="currentDeedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+			        <div class="modal-dialog border border-dark">
 			        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderDeedInfo"
 			                    															 method="post" modelAttribute="deedInfo">
 			            <div class="modal-content">
@@ -867,8 +972,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the Mortgage!</strong> 
 						      </div>
 						      <div class="modal-footer">
-						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						        <button class="btn btn-sm btn-danger">Save</button>
+						        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-xs btn-danger">Save</button>
 						      </div>
 						    </div>
 					      </form:form>
@@ -878,10 +983,10 @@
            	    	<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-end align-items-center border border-dark p-1">
 				        <div>
 				        	<c:if test="${order.orderMortgageInfo.size() > 0}">
-				        		<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfConfMortgageModal"
+				        		<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfConfMortgageModal"
 				        								data-verified="${order.orderMortgageInfo[0].verified}">Verify</button>
 				            </c:if>
-				            <button type="button" class="btn btn-sm btn-success" id="mortgageAddBtn" data-bs-toggle="modal"
+				            <button type="button" class="btn btn-xs btn-success" id="mortgageAddBtn" data-bs-toggle="modal"
 				            		 data-bs-target="#addMortgageModal">Add Mortgage</button>
 				        </div>
 				    </div>
@@ -895,8 +1000,8 @@
 											    <span><strong>Mortgage Information</strong> </span>
 									            <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
 											</c:if>
-									        <span>Last Saved: ${mortgage.createdBy} | <b>${mortgage.createdTs }</b></span>
-						        			<button type="button" id="editMortgage" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+									        <span>Last Saved: ${mortgage.createdBy} | <b><fmt:formatDate value="${mortgage.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
+						        			<button type="button" id="editMortgage" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
 					        						data-bs-target="#addMortgageModal" 
 				                                    data-id="${mortgage.id}"
 				                                    data-mgType="${mortgage.mortgageType}"
@@ -929,19 +1034,20 @@
 						                <td>Mortgagor(s):</td>
 						                <td><strong>${mortgage.mortagagor}</strong></td>
 						                <td>Date:</td>
-						                <td><strong>${mortgage.dt}</strong></td>
+						                <td><strong><fmt:formatDate value="${mortgage.dt}" pattern="MM/dd/yyyy"/></strong></td>
 						            </tr>
 						            <tr>
 						                <td>Trustee:</td>
 						                <td><strong>${mortgage.trustee}</strong></td>
 						                <td>Rec:</td>
-						                <td><strong>${mortgage.rec}</strong></td>
+						                <td><strong><fmt:formatDate value="${mortgage.rec}" pattern="MM/dd/yyyy"/></strong></td>
 						            </tr>
 						            <tr>
 						                <td>Mortgagee(s):</td>
 						                <td><strong>${mortgage.mortagee}</strong></td>
 						                <td>OpenEnd:</td>
-						                <td><strong>${mortgage.open}</strong> | <span class="ms-4">Maturity Date:<strong>${mortgage.maturityDt}</strong></span></td>
+						                <td><strong>${mortgage.open ? 'Yes' : 'No'}</strong> 
+						                			| <span class="ms-4">Maturity Date:<strong><fmt:formatDate value="${mortgage.maturityDt}" pattern="MM/dd/yyyy"/> </strong></span></td>
 						            </tr>
 						            <tr>
 						                <td>Book/Page: BK:</td>
@@ -962,8 +1068,8 @@
 				</div>
 				
 				<!-- Mortgage Modal to add and edit -->
-			    <div class="modal fade" id="addMortgageModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-			        <div class="modal-dialog modal-lg border border-dark">
+			    <div class="modal modal-xl fade" id="addMortgageModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+			        <div class="modal-dialog border border-dark">
 			        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderMortgageInfo"
 			                    															 method="post" modelAttribute="mortgageInfo">
 			            <div class="modal-content">
@@ -1079,8 +1185,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the Title!</strong> 
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Verify</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Verify</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -1090,12 +1196,12 @@
 				<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
 				    <strong>Chain of Title</strong>
 				    <div>
-				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 				        <c:if test="${order.orderChainOfTitle.size() > 0}">
-				        	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfChainOfTitleModal"
+				        	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfChainOfTitleModal"
 				        							data-verified="${order.orderChainOfTitle[0].verified}">Verify</button>
 				        </c:if>
-				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#chainOfTitleModal">Add</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#chainOfTitleModal">Add</button>
 				    </div>
 				</div>
 				<c:if test="${order.orderChainOfTitle.size() > 0}">
@@ -1110,7 +1216,7 @@
 								            <span>(Verified by: <b>${title.verifiedBy}</b>)</span>
 										</c:if>
 										<span>Last Saved By: <b>${title.modifiedBy}</b></span>
-					        			<button type="button" id="editTitle" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+					        			<button type="button" id="editTitle" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
 				        						data-bs-target="#chainOfTitleModal" 
 			                                    data-id="${title.id}"
 			                                    data-deedType="${title.deedType}"
@@ -1144,13 +1250,13 @@
 					            <td>Grantee:</td>
 					            <td><strong>${title.grantee}</strong></td>
 					            <td>Date:</td>
-					            <td><strong>${title.dt}</strong></td>
+					            <td><strong><fmt:formatDate value="${title.dt}" pattern="MM/dd/yyyy"/></strong></td>
 					        </tr>
 					        <tr>
 					            <td>Grantor:</td>
 					            <td><strong>${title.grantor}</strong></td>
 					            <td>Rec:</td>
-					            <td><strong>${title.rec}</strong></td>
+					            <td><strong><fmt:formatDate value="${title.rec}" pattern="MM/dd/yyyy"/></strong></td>
 					        </tr>
 					        <tr>
 					            <td>Vesting:</td>
@@ -1176,8 +1282,8 @@
             </div>
             
             <!-- Modal to Add Chain of Title Structure -->
-		    <div class="modal fade" id="chainOfTitleModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-		        <div class="modal-dialog modal-lg">
+		    <div class="modal modal-xl fade" id="chainOfTitleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+		        <div class="modal-dialog">
 		        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderChainOfTitle" method="post" modelAttribute="title">
 		            <div class="modal-content">
 		                <div class="modal-header">
@@ -1288,8 +1394,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the Judgment!</strong> 
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Save</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -1299,12 +1405,12 @@
            	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1 mb-1">
            	    	<strong>Judgments and Liens</strong>
 			        <div>
-				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 				        <c:if test="${order.orderJudgLiens.size() > 0}">
-				        	<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#verfJudgModal"
+				        	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfJudgModal"
 				        							data-verified="${order.orderJudgLiens[0].verified}">Verify</button>
 				        </c:if>
-				        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#judgModal">Add</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#judgModal">Add</button>
 			        </div>
 			    </div>
 			    
@@ -1317,9 +1423,9 @@
 					        </span>
 					    	<c:if test="${judg.verified}">
 						        <span>(Verified by: <b>${judg.verifiedBy}</b>)</span>
-						        <span>Last Saved: ${judg.modifiedBy} | <b>${judg.modifiedTs}</b></span>
+						        <span>Last Saved: ${judg.modifiedBy} | <b><fmt:formatDate value="${judg.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
 					        </c:if>
-					        <button type="button" id="editTitle" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+					        <button type="button" id="editTitle" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
 	        						data-bs-target="#judgModal" 
                                     data-id="${judg.id}"
                                     data-namesrun="${judg.namesRun}"
@@ -1339,7 +1445,7 @@
                                     data-casenos="${judg.caseNos}"
                                     data-blocklot="${judg.blockLot}"
                                     data-picjsc="${judg.piCjScComments}"
-                                    data-comments="${judg.comments}"
+                                    <%-- data-comments="${judg.comments}" --%>
                                     data-verified="${judg.verified}"
                                     data-judgcases='${fn:escapeXml(judgCasesJson)}'
                                     data-action="edit">
@@ -1348,36 +1454,73 @@
 					    </div>
 					    <div class="card-body">
 					    	<div class="bg-light p-2">
-					        <span>Names Run: <b>${judg.namesRun}</b></span>
-					        <span class="ms-4">Bankruptcy: SSN <b>${judg.bankruptcy}</b> 
-					        	<span class="ms-2">Bankruptcy Result: <b>${judg.bankruptcyRes}</b></span>
-					        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b></span>
-					        </span>
-					    </div>
-					    <table class="table table-striped table-bordered mt-2">
-					        <tbody>
-					            <tr>
-					                <td>JUDG:<strong>${judg.jud}</strong></td>
-					                <td>FTL:<strong>${judg.ftl}</strong></td>
-					                <td>STL:<strong>${judg.stl}</strong></td>
-					                <td>LIENS:<strong>${judg.liens}</strong></td>
-					                <td>LIS:<strong>${judg.lis}</strong></td>
-					                <td>UCC:<strong>${judg.ucc}</strong></td>
-					                <td>OTHER:<strong>${judg.other}</strong></td>
-					            </tr>
-					            <tr>
-					                <td colspan="7">
-					                    Case Numbers:
-					                    <c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
-					                    	${jCase.caseNo} &nbsp;
-					                    </c:forEach>
-					                </td>
-					            </tr>
-					        </tbody>
-					    </table>
-					    </div>
+						        <span>Names Run: <b>${judg.namesRun}</b></span>
+						        <span class="ms-4">Bankruptcy: SSN <b>${judg.bankruptcy}</b> 
+						        	<span class="ms-2">Bankruptcy Result: <b>${judg.bankruptcyRes}</b></span>
+						        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b></span>
+						        </span>
+					    	</div>
+						    <table class="table table-striped table-bordered mt-2">
+						        <tbody>
+						            <tr>
+						                <td>JUDG:<strong>${judg.jud}</strong></td>
+						                <td>FTL:<strong>${judg.ftl}</strong></td>
+						                <td>STL:<strong>${judg.stl}</strong></td>
+						                <td>LIENS:<strong>${judg.liens}</strong></td>
+						                <td>LIS:<strong>${judg.lis}</strong></td>
+						                <td>UCC:<strong>${judg.ucc}</strong></td>
+						                <td>OTHER:<strong>${judg.other}</strong></td>
+						            </tr>
+						            <tr>
+						                <td colspan="7">
+						                    Case Numbers:
+						                    <c:forEach var="jCase" items="${judg.judgCases}">
+						                    	${jCase.caseNo} &nbsp;
+						                    </c:forEach>
+						                </td>
+						            </tr>
+						        </tbody>
+						    </table>
+							<table class="table table-striped table-bordered">
+								<tbody>
+									<c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
+										<tr>
+											<th colspan="3" class="text-center">Details (${status.index + 1})</th>
+										</tr>
+										<tr>
+											<td><strong>${jCase.caseType}</strong></td>
+											<td>Docket #: <strong>${jCase.caseNo}</strong> </td>
+											<td>Recorded: <strong>${jCase.recordedDt}</strong></td>
+										</tr>
+										<tr>
+											<td>Amount: <strong>$${jCase.amount}</strong></td>
+											<td>DocId:</td>
+											<td>Book/Page bk: <strong>${jCase.pgBkInstNo}</strong> </td>
+										</tr>
+										<tr>
+											<td colspan="2">Plaintiff: <strong>${jCase.plaintiff}</strong></td>
+											<td colspan="2">Defendant: <strong>${jCase.dependent}</strong></td>
+										</tr>
+									</c:forEach>
+								</tbody>
+							</table>
+						</div>
 				    </div>
-			    </c:forEach>
+			      </c:forEach>
+				    <div class="bg-light p-2">
+				   		<form:form  action="/order-management/orders/abstract/${orderId}/updateOrderJudgment" method="post" modelAttribute="judg">
+						    <div class="row ">
+					    		<form:hidden path="id" value="${order.orderJudgLiens[0].id}" />
+		                        <div class="col-md-9">
+		                            Comments:
+		                            <form:textarea class="form-control form-control-sm" id="judgLienComments" rows="4" path="comments" />
+		                        </div>
+		                    </div>
+		                    <div class="d-flex align-items-end mt-1">
+	                           <button class="btn btn-xs btn-success">Save Comments</button>
+	                        </div>
+                        </form:form>
+			        </div>
 			    </c:if>
 			    
 			    <!--  Modal to to add/edit Judg -->
@@ -1461,7 +1604,7 @@
 				                            <form:input class="form-control form-control-sm" id="other" path="other" />
 				                        </div>
 				                        <div class="col-md-2 mt-3">
-				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-sm mt-2">Add</button>
+				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-xs mt-2">Add</button>
 				                        </div>
 				                    </div>
 				                    <div class="case-row-section mb-1 border border-dark p-2">
@@ -1479,17 +1622,11 @@
 				                            <form:textarea class="form-select form-select-sm" id="piCjScComments" path="piCjScComments" />
 				                        </div>
 				                    </div>
-				                    <div class="row">
-				                        <div class="col-md-6">
-				                            Comments:
-				                            <form:textarea class="form-select form-select-sm" id="judgComments" path="comments" />
-				                        </div>
-				                    </div>
 			                    </div>
 				            </div>
 				            <div class="modal-footer">
-				                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
-				                <button class="btn btn-sm btn-primary judg-liens-submit">Save</button>
+				                <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+				                <button class="btn btn-xs btn-primary judg-liens-submit">Save</button>
 				            </div>
 				        </div>
 				        </form:form>
@@ -1518,8 +1655,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the CR!</strong> 
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Save</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -1530,15 +1667,16 @@
                		<span><strong>(CC&R's, Easements, ROW, etc)</strong></span>
                		<c:if test="${order.orderCRs.size() > 0}">
 				        <span><c:if test="${order.orderCRs[0].verified}">(Verified by: ${order.orderCRs[0].verifiedBy}) </c:if></span>
-				        <span><c:if test="${order.orderCRs[0].modifiedBy != null}">Last Saved: ${order.orderCRs[0].modifiedBy} | <b>${order.orderCRs[0].modifiedTs}</b></c:if></span>
+				        <span><c:if test="${order.orderCRs[0].modifiedBy != null}">Last Saved: ${order.orderCRs[0].modifiedBy} |
+				        					 <b><fmt:formatDate value="${order.orderCRs[0].modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b></c:if></span>
 			        </c:if>
 			        <div>
-			           <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			           <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 			           <c:if test="${order.orderCRs.size() > 0}">
-			           		<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsModal"
+			           		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsModal"
 			           								data-verified="${order.orderCRs[0].verified}">Verify</button>
 			           </c:if>
-			           <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#crEasementModal">Add</button>
+			           <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#crEasementModal">Add</button>
 			        </div>
 			    </div>
 			    <c:if test="${order.orderCRs.size() > 0}">
@@ -1548,7 +1686,7 @@
 		                        <td>${status.index + 1}</td>
 		                        <td><strong>${cr.crRow}</strong></td>
 		                        <td>${cr.createdBy}</td>
-		                        <td><button type="button" id="editCr" class="btn btn-sm btn-success" data-bs-toggle="modal"
+		                        <td><button type="button" id="editCr" class="btn btn-xs btn-success" data-bs-toggle="modal"
 				        						data-bs-target="#crEasementModal" 
 			                                    data-crrowdata="${cr.crRow}"
 			                                    data-id="${cr.id}" 
@@ -1579,8 +1717,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the Additional Information!</strong> 
 						      </div>
 						      <div class="modal-footer">
-						        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						        <button class="btn btn-sm btn-danger">Save</button>
+						        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						        <button class="btn btn-xs btn-danger">Save</button>
 						      </div>
 						    </div>
 					      </form:form>
@@ -1588,14 +1726,15 @@
 					</div>
 			    
 			        <span>  <strong>Additional Information <c:if test="${addlInfo.verified}"> (Verified by: ${addlInfo.verifiedBy}) </c:if> </strong>  </span>
-			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${addlInfo.modifiedBy} | <b>${addlInfo.modifiedTs}</b></c:if></span>
+			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${addlInfo.modifiedBy} |
+			        			 <b><fmt:formatDate value="${addlInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if></span>
 			        <div>
 			        	<c:if test="${addlInfo != null}">
-			        		<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsAddlModal"
+			        		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsAddlModal"
 			        								data-verified="${order.orderAddlInfo.verified}">Verify</button>
 			        	</c:if>
-			        	<!-- <button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
-			        	<button type="button" class="btn btn-sm btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
+			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
+			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
 			        </div>
                 </div>
                 <c:if test="${addlInfo.addlInfo != null}">
@@ -1605,8 +1744,8 @@
                 </c:if>
                 
                 <!-- Add/Edit CR -->
-                <div class="modal fade" id="crEasementModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-				    <div class="modal-dialog modal-lg">
+                <div class="modal modal-xl fade" id="crEasementModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog">
 				    	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderCRs" method="post" modelAttribute="crs">
 					        <div class="modal-content">
 					            <div class="modal-header">
@@ -1636,8 +1775,8 @@
 				</div>
 				
 				 <!-- Add/Edit Additional Information -->
-                <div class="modal fade" id="addlInfoModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-				    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal modal-dialog-scrollable modal-xl fade" id="addlInfoModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog">
 				    	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderAddlData" method="post" modelAttribute="order">
 					        <div class="modal-content">
 					            <div class="modal-header">
@@ -1651,10 +1790,6 @@
 					                        <form:textarea rows="4" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true"/>
 					                        <form:hidden id="addlId" path="orderAddlInfo.id"/>
 					                    </div>
-					                    <%-- <div class="col-md-2 mt-4">
-					                        <form:checkbox class="form-check-input" id="verifyAddlInfo" path="orderAddlInfo.verified"/>
-					                        <label>Verify</label>
-					                    </div> --%>
 					                </div>
 					            </div>
 					             <div class="modal-footer">
@@ -1687,8 +1822,8 @@
 				       			<strong>Are you sure you want to verify/Non-verify the TAX Assessment!</strong>
 					      </div>
 					      <div class="modal-footer">
-					        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-sm btn-danger">Save</button>
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -1700,12 +1835,12 @@
 				        <strong>Taxes and Assessment</strong>
 				    </span>
 			        <div>
-			            <button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+			            <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 			            <c:if test="${order.orderTaxAssesments.size() > 0}">
-			            	<button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#verfTaxModal"
+			            	<button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#verfTaxModal"
 			            							data-verified="${order.orderTaxAssesments[0].verified}">Verify</button>
 			           	</c:if>
-			            <button type="button" class="btn btn-sm btn-success m-1" data-bs-toggle="modal" data-bs-target="#taxAssesmentModal">Add</button>
+			            <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#taxAssesmentModal">Add</button>
 			        </div>
 			    </div>
 			    <c:if test="${order.orderTaxAssesments.size() > 0}">
@@ -1715,8 +1850,8 @@
 					        <span>
 					            <strong><c:if test="${tax.verified}">(Verified by: ${tax.verifiedBy })</c:if></strong>
 					        </span>
-					        <span>Last Saved: ${tax.modifiedBy} | <b>${tax.modifiedTs} </b></span>
-					        <button type="button" id="editTaxAssessment" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+					        <span>Last Saved: ${tax.modifiedBy} | <b><fmt:formatDate value="${tax.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
+					        <button type="button" id="editTaxAssessment" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
 		                           data-bs-target="#taxAssesmentModal"
 						           data-id="${tax.id}"
 						           data-parcelid="${tax.parcelId}"
@@ -1746,29 +1881,29 @@
 			                			Year: <strong>${tax.assessYear}</strong>
 			                		</div>
 			                		<div class="col-md-2">
-			                			Land: <strong>${tax.land}$</strong>
+			                			Land: <strong>$${tax.land}</strong>
 			                		</div>
 			                		<div class="col-md-2">
-			                			Building: <strong>${tax.building}$</strong>
+			                			Building: <strong>$${tax.building}</strong>
 			                		</div>
 			                		<div class="col-md-2">
-			                			Value: <strong>${tax.assessVal}$</strong>
+			                			Value: <strong>$${tax.assessVal}</strong>
 			                		</div>
 			                		<div class="col-md-2">
 			                			Exemption Applied: <strong>${tax.exemption}</strong>
 			                		</div>
 			                		<div class="col-md-3">
-			                			Exemption Amount: <strong>${tax.amount}$</strong>
+			                			Exemption Amount: <strong>$${tax.amount}</strong>
 			                		</div>
 			                	</div>
 						    </div>
 			                <div class="border border-dark p-1 mt-1">
 			                	<div class="row">
 			                		<div class="col-md-6">
-			                			Water Sewer Charges: <strong>${tax.waterSewerChg}$</strong>
+			                			Water Sewer Charges: <strong>$${tax.waterSewerChg}</strong>
 			                		</div>
 			                		<div class="col-md-6">
-			                			Stroam Sewer Charges: <strong>${tax.stroamSewerChg}$</strong>
+			                			Stroam Sewer Charges: <strong>$${tax.stroamSewerChg}</strong>
 			                		</div>
 			                	</div>
 			                	<div>
@@ -1789,8 +1924,8 @@
                 </c:if>
                 
                 <!--  Modal to to add/edit Tax/Assessments -->
-			    <div class="modal fade" id="taxAssesmentModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-				    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+			    <div class="modal modal-dialog-scrollable modal-xl fade" id="taxAssesmentModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog">
 				      <form:form  action="/order-management/orders/abstract/${order.id}/updateOrderTaxAssessment" method="post" modelAttribute="taxAssesment">
 				        <div class="modal-content">
 				            <div class="modal-header">
@@ -1882,7 +2017,7 @@
             
             <div class="tab-pane fade border border-dark p-2" id="abstract-download-data" role="tabpanel">
             	<c:if test="${isAbstractDownload}">
-            		<a href="${pageContext.request.contextPath}/orders/abstract/${orderId}/download" class="btn btn-sm btn-success m-1">Download</a>
+            		<a href="${pageContext.request.contextPath}/orders/abstract/${orderId}/download" class="btn btn-xs btn-success m-1">Download</a>
             	</c:if>
             </div>
          
@@ -2003,6 +2138,33 @@
 
 <script>
    document.addEventListener("DOMContentLoaded", function() {
+	   
+	    const urlParams = new URLSearchParams(window.location.search);
+	    const tabId = urlParams.get("tab"); // e.g., "tax-tab"
+	    alert('tabId: '+tabId);
+
+	    if (tabId) {
+	      // Remove active class from all tabs
+	     /*  document.querySelectorAll(".nav-link").forEach(tab => {
+	    	  alert('tab:'+tab);
+		      tab.classList.remove("active");
+		      tab.classList.remove("show");
+	      }); */
+
+	      const activeTab = document.getElementById(tabId);
+	      if(activeTab) {
+	    	  /* alert('activeTab:'+activeTab);
+	          activeTab.classList.add("active");
+	          activeTab.classList.add("show"); */
+	          activeTab.click();
+	      }
+
+	      
+	     /*  const tabInstance = bootstrap.Tab.getOrCreateInstance(activeTab);
+	      alert('tabInstance: '+tabInstance);
+	      tabInstance.show(); */
+	    }
+	   
         $('#editRunSheetModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
 
@@ -2021,6 +2183,7 @@
             $('#judgInput').val(judg);
             $('#verifiedInput').val(verified);
             $('#runSheetIdInput').val(runSheetId);
+            $('#estateInput').val(button.data('estate') || '');
         });
         
         $('#runSheetDelConfModal').on('show.bs.modal', function(event) {
@@ -2122,124 +2285,155 @@
            $('#taxVerified').prop('checked', button.data('verified') === true);
        }); 
        
-       
        $('#judgModal').on('show.bs.modal', function(event) {
-           var button = $(event.relatedTarget);
-          
-           var judgId = button.data('id');
-     	   $('#judgId').val(judgId !== undefined ? judgId : 0);
-           $('#namesRun').val(button.data('namesrun'));
-           $('#namesComm').val(button.data('namescomments'));
-           $('#estateFound').prop('checked', button.data('estatefound') === true);
-           $('#bankruptcy').val(button.data('bankruptcy'));
-           $('#bankruptcyRes').val(button.data('bankruptcyres'));
-           $('#estateRes').val(button.data('estateres'));
-           $('#estateComments').val(button.data('estatecomments'));
-           $('#jud').val(button.data('jud'));
-           $('#ftl').val(button.data('ftl'));
-           $('#stl').val(button.data('stl'));
-           $('#lis').val(button.data('lis'));
-           $('#liens').val(button.data('liens'));
-           $('#other').val(button.data('other'));
-           $('#ucc').val(button.data('ucc'));
-           $('#caseNos').val(button.data('casenos'));
-           $('#blockLot').val(button.data('blocklot'));
-           $('#piCjScComments').val(button.data('picjsc'));
-           $('#judgComments').val(button.data('comments'));
-           $('#judgVerified').prop('checked', button.data('verified') === true);
-           
-           var judgCasesJson = button.data('judgcases');
-           var isEdit = button.data('action');
-           console.log("judgId"+judgId +" -"+ isEdit);
-           if (judgCasesJson && isEdit === 'edit') {
-               var caseRowSection = $('.case-row-section');
-               caseRowSection.empty();
-               
-               var count=0;
-               judgCasesJson.forEach(function(judgCase, index) {
-            	   console.log("judgCase.judgLienId-"+judgCase.judgLienId);
-            	   if(judgCase.judgLienId === judgId) {
-            		   var caseRowDiv = document.createElement("div");
-                  	   caseRowDiv.className = "case-row border border-dark mb-1 p-1";
-                       var row1 = document.createElement("div");
-   				    row1.className = "row mb-1";
-   				    var fields = [
-   				    	{ name: "caseType", label: "Case Type", value: judgCase.caseType || "" },
-   				        { name: "caseNo", label: "Case No", value: judgCase.caseNo || "" },
-   				        { name: "recordedDt", label: "Recorded Date", value: judgCase.recordedDt || "" },
-   				        { name: "pgBkInstNo", label: "Pg/Bk Inst No", value: judgCase.pgBkInstNo || "" },
-   				        { name: "amount", label: "Amount", value: judgCase.amount || "" },
-   				        { name: "plaintiff", label: "Plaintiff", value: judgCase.plaintiff || "" }
-   				    ];
-   				    
-   				    fields.forEach((field) => {
-   				        var colDiv = document.createElement("div");
-   				        colDiv.className = "col-md-2";
-   				
-   				        var label = document.createElement("label");
-   				        label.textContent = field.label;
-   				        var input = document.createElement("input");
-   				        input.type = "text";
-   				        input.className = "form-control form-control-sm";
-   				        input.name = "judgCases["+count+"]."+field.name;
-   				        input.value = field.value;
-   				
-   				        colDiv.appendChild(label);
-   				        colDiv.appendChild(input);
-   				        row1.appendChild(colDiv);
-   				    });
-   				    caseRowDiv.appendChild(row1);
-   				    
-   				    var row2 = document.createElement("div");
-   				    row2.className = "row mb-1";
-   				    var fields = [
-   				        { label: "Dependent", name: "dependent", value: judgCase.dependent || "" },
-   				        { label: "Comments", name: "comments", value: judgCase.comments || "" }
-   				    ];
-   				
-   				    fields.forEach((field) => {
-   				        var colDiv = document.createElement("div");
-   				        colDiv.className = "col-md-2";
-   				
-   				        var label = document.createElement("label");
-   				        label.textContent = field.label;
-   				        
-   				        var input = document.createElement("input");
-   				        if(field.name === "comments"){
-   				        	colDiv.className = "col-md-6";
-   				        	input = document.createElement("textarea");
-   				        } else {
-   				        	input.type = "text";
-   				        }
-   				       	 
-   				        input.className = "form-control form-control-sm";
-   				        input.name = "judgCases["+count+"]."+field.name;
-   				        input.value = field.value;
-   				
-   				        colDiv.appendChild(label);
-   				        colDiv.appendChild(input);
-   				        
-   				        row2.appendChild(colDiv);
-   				    });
-	   				    var hiddenInput = document.createElement("input");
-	   				    hiddenInput.type = "hidden";
-	   				    hiddenInput.name = "judgCases["+count+"].id";
-	   				    hiddenInput.value = judgCase.id || "";
-	   				    row2.appendChild(hiddenInput);
-	   				    caseRowDiv.appendChild(row2);
-	                    caseRowSection.append(caseRowDiv);
-	                    count++;
-	                    console.log(count);
-            	   }
-            	    
-               });
-           } 
-           else {
-        	   /* console.log('else part'); */
-        	   var caseRowSection = $('.case-row-section');
-        	   caseRowSection.empty();
-           }
-       }); 
+    	    var button = $(event.relatedTarget);
+
+    	    var judgId = button.data('id');
+    	    $('#judgId').val(judgId !== undefined ? judgId : 0);
+    	    $('#namesRun').val(button.data('namesrun'));
+    	    $('#namesComm').val(button.data('namescomments'));
+    	    $('#estateFound').prop('checked', button.data('estatefound') === true);
+    	    $('#bankruptcy').val(button.data('bankruptcy'));
+    	    $('#bankruptcyRes').val(button.data('bankruptcyres'));
+    	    $('#estateRes').val(button.data('estateres'));
+    	    $('#estateComments').val(button.data('estatecomments'));
+    	    $('#jud').val(button.data('jud'));
+    	    $('#ftl').val(button.data('ftl'));
+    	    $('#stl').val(button.data('stl'));
+    	    $('#lis').val(button.data('lis'));
+    	    $('#liens').val(button.data('liens'));
+    	    $('#other').val(button.data('other'));
+    	    $('#ucc').val(button.data('ucc'));
+    	    $('#caseNos').val(button.data('casenos'));
+    	    $('#blockLot').val(button.data('blocklot'));
+    	    $('#piCjScComments').val(button.data('picjsc'));
+    	    $('#judgVerified').prop('checked', button.data('verified') === true);
+
+    	    var judgCasesJson = button.data('judgcases');
+    	    var isEdit = button.data('action');
+    	    console.log("judgId " + judgId + " -" + isEdit);
+
+    	    if (judgCasesJson && isEdit === 'edit') {
+    	        var caseRowSection = $('.case-row-section');
+    	        caseRowSection.empty();
+
+    	        var count = 0;
+    	        judgCasesJson.forEach(function(judgCase, index) {
+    	            if (judgCase.judgLienId === judgId) {
+    	                var caseRowDiv = document.createElement("div");
+    	                caseRowDiv.className = "case-row border border-dark mb-1 p-1";
+
+    	                var row1 = document.createElement("div");
+    	                row1.className = "row mb-1";
+
+    	                var caseTypeOptions = [
+    	                    "JUDGMENT", "FORECLOSURE CASE", "LIEN", "FEDDRAL TAX LIEN",
+    	                    "STATE TAX LIEN", "STATEMENT OF LIEN", "LIS PENDENS",
+    	                    "UNIFORM COMMERCIAL CODE(UCC)", "OTHERS"
+    	                ];
+
+    	                var caseTypeCol = document.createElement("div");
+    	                caseTypeCol.className = "col-md-2";
+
+    	                var caseTypeLabel = document.createElement("label");
+    	                caseTypeLabel.textContent = "Case Type";
+
+    	                var caseTypeSelect = document.createElement("select");
+    	                caseTypeSelect.className = "form-select form-select-sm";
+    	                caseTypeSelect.name = "judgCases[" + count + "].caseType";
+
+    	                caseTypeOptions.forEach(function(optionText) {
+    	                    var option = document.createElement("option");
+    	                    option.value = optionText;
+    	                    option.textContent = optionText;
+    	                    if (judgCase.caseType === optionText) {
+    	                        option.selected = true;
+    	                    }
+    	                    caseTypeSelect.appendChild(option);
+    	                });
+
+    	                caseTypeCol.appendChild(caseTypeLabel);
+    	                caseTypeCol.appendChild(caseTypeSelect);
+    	                row1.appendChild(caseTypeCol);
+
+    	                var otherFields = [
+    	                    { name: "caseNo", label: "Case No", value: judgCase.caseNo || "" },
+    	                    { name: "recordedDt", label: "Recorded Date", value: judgCase.recordedDt || "" },
+    	                    { name: "pgBkInstNo", label: "Pg/Bk Inst No", value: judgCase.pgBkInstNo || "" },
+    	                    { name: "amount", label: "Amount", value: judgCase.amount || "" },
+    	                    { name: "plaintiff", label: "Plaintiff", value: judgCase.plaintiff || "" }
+    	                ];
+
+    	                otherFields.forEach((field) => {
+    	                    var colDiv = document.createElement("div");
+    	                    colDiv.className = "col-md-2";
+
+    	                    var label = document.createElement("label");
+    	                    label.textContent = field.label;
+
+    	                    var input = document.createElement("input");
+    	                    input.type = "text";
+    	                    input.className = "form-control form-control-sm";
+    	                    input.name = "judgCases[" + count + "]." + field.name;
+    	                    input.value = field.value;
+
+    	                    colDiv.appendChild(label);
+    	                    colDiv.appendChild(input);
+    	                    row1.appendChild(colDiv);
+    	                });
+
+    	                caseRowDiv.appendChild(row1);
+
+    	                var row2 = document.createElement("div");
+    	                row2.className = "row mb-1";
+    	                var fields = [
+    	                    { label: "Dependent", name: "dependent", value: judgCase.dependent || "" },
+    	                    { label: "Comments", name: "comments", value: judgCase.comments || "" }
+    	                ];
+
+    	                fields.forEach((field) => {
+    	                    var colDiv = document.createElement("div");
+    	                    colDiv.className = "col-md-2";
+
+    	                    var label = document.createElement("label");
+    	                    label.textContent = field.label;
+
+    	                    var input;
+    	                    if (field.name === "comments") {
+    	                        colDiv.className = "col-md-6";
+    	                        input = document.createElement("textarea");
+    	                    } else {
+    	                        input = document.createElement("input");
+    	                        input.type = "text";
+    	                    }
+
+    	                    input.className = "form-control form-control-sm";
+    	                    input.name = "judgCases[" + count + "]." + field.name;
+    	                    input.value = field.value;
+
+    	                    colDiv.appendChild(label);
+    	                    colDiv.appendChild(input);
+    	                    row2.appendChild(colDiv);
+    	                });
+
+    	                var hiddenInput = document.createElement("input");
+    	                hiddenInput.type = "hidden";
+    	                hiddenInput.name = "judgCases[" + count + "].id";
+    	                hiddenInput.value = judgCase.id || "";
+    	                row2.appendChild(hiddenInput);
+
+    	                caseRowDiv.appendChild(row2);
+    	                caseRowSection.append(caseRowDiv);
+    	                count++;
+    	            }
+    	        });
+    	    } else {
+    	        var caseRowSection = $('.case-row-section');
+    	        caseRowSection.empty();
+    	    }
+    	});
+
+       
        
        $('#verfRunSheetModal').on('show.bs.modal', function(event) {
            var button = $(event.relatedTarget);
@@ -2296,90 +2490,122 @@
              }
         }
         
+		var judgComments = "${not empty order.orderJudgLiens ? order.orderJudgLiens[0].comments : ''}";
+        console.log("Judgment Comments:", judgComments);
+        $("#judgLienComments").val(judgComments);
         
         $("#addCaseRow").click(function () {
-        	let index =  $('.case-row').length;;
-        	var caseRowDiv = document.createElement("div");
-        	caseRowDiv.className = "case-row border border-dark mb-1 p-1";
-        	var row1 = document.createElement("div");
-		    row1.className = "row mb-1";
-		    var fields = [
-		    	{ name: "caseType", label: "Case Type" },
-		        { name: "caseNo", label: "Case No" },
-		        { name: "recordedDt", label: "Recorded Date"},
-		        { name: "pgBkInstNo", label: "Pg/Bk Inst No" },
-		        { name: "amount", label: "Amount" },
-		        { name: "plaintiff", label: "Plaintiff"}
-		    ];
-		    
-		    fields.forEach((field) => {
-		        var colDiv = document.createElement("div");
-		        colDiv.className = "col-md-2";
-		
-		        var label = document.createElement("label");
-		        label.textContent = field.label;
-		        
-		        var input = document.createElement("input");
-		       /*  if(field.name === "recordedDt"){
-		        	input.type = "date";
-		        	input.className =".recordedDt"
-		        } else {
-		        	input.type = "text";
-		        } */
-		        input.type = "text";
-		        input.className = "form-control form-control-sm";
-		        input.name = "judgCases["+index+"]."+field.name;
-		
-		        colDiv.appendChild(label);
-		        colDiv.appendChild(input);
-		        
-		        row1.appendChild(colDiv);
-		    });
-		    caseRowDiv.appendChild(row1);
-		    
-		    var row2 = document.createElement("div");
-		    row2.className = "row mb-1";
-		    var fields = [
-		        { label: "Dependent", name: "dependent" },
-		        { label: "Comments", name: "comments" }
-		    ];
-		
-		    fields.forEach((field) => {
-		        var colDiv = document.createElement("div");
-		        colDiv.className = "col-md-2";
-		
-		        var label = document.createElement("label");
-		        label.textContent = field.label;
-		        
-		        var input = document.createElement("input");
-		        if(field.name === "comments"){
-		        	input = document.createElement("textarea");
-		        	colDiv.className = "col-md-6";
-		        } else {
-		        	input.type = "text";
-		        }
-		       	 
-		        input.className = "form-control form-control-sm";
-		        input.name = "judgCases["+index+"]."+field.name;
-		
-		        colDiv.appendChild(label);
-		        colDiv.appendChild(input);
-		        
-		        row2.appendChild(colDiv);
-		    });
-		    caseRowDiv.appendChild(row2);
-		      
-		    var removeBtnCol = document.createElement("div");
-		    removeBtnCol.className = "col-md-2 mt-4";
-		    var removeBtn = document.createElement("button");
-		    removeBtn.type = "button";
-		    removeBtn.className = "btn btn-danger btn-sm remove-row";
-		    removeBtn.textContent = "Remove Case";
-		    removeBtnCol.appendChild(removeBtn);
-		    row2.appendChild(removeBtnCol);
-		    
-		   var caseRowSection = $('.case-row-section');  
-           caseRowSection.append(caseRowDiv);
+            let index = $('.case-row').length;
+            var caseRowDiv = document.createElement("div");
+            caseRowDiv.className = "case-row border border-dark mb-1 p-1";
+
+            var row1 = document.createElement("div");
+            row1.className = "row mb-1";
+
+            var fields = [
+                { name: "caseType", label: "Case Type", type: "select" },
+                { name: "caseNo", label: "Case No", type: "text" },
+                { name: "recordedDt", label: "Recorded Date", type: "text" },
+                { name: "pgBkInstNo", label: "Pg/Bk Inst No", type: "text" },
+                { name: "amount", label: "Amount", type: "text" },
+            ];
+
+            fields.forEach((field) => {
+                var colDiv = document.createElement("div");
+                colDiv.className = "col-md-2";
+
+                var label = document.createElement("label");
+                label.textContent = field.label;
+
+                var input;
+
+                if (field.type === "select") {
+                	colDiv.className = "col-md-3";
+                    input = document.createElement("select");
+                    input.className = "form-select form-select-sm";
+                    input.name = "judgCases[" + index + "]." + field.name;
+
+                    // Case Type options
+                    var caseTypes = [
+                        "Select",
+                        "JUDGMENT",
+                        "FORECLOSURE CASE",
+                        "LIEN",
+                        "FEDERAL TAX LIEN",
+                        "STATE TAX LIEN",
+                        "STATEMENT OF LIEN",
+                        "LIS PENDENS",
+                        "UNIFORM COMMERCIAL CODE(UCC)",
+                        "OTHERS"
+                    ];
+
+                    caseTypes.forEach(type => {
+                        var option = document.createElement("option");
+                        option.value = type;
+                        option.textContent = type;
+                        input.appendChild(option);
+                    });
+
+                } else {
+                    input = document.createElement("input");
+                    input.type = field.type;
+                    input.className = "form-control form-control-sm";
+                    input.name = "judgCases[" + index + "]." + field.name;
+                }
+
+                colDiv.appendChild(label);
+                colDiv.appendChild(input);
+                row1.appendChild(colDiv);
+            });
+
+            caseRowDiv.appendChild(row1);
+
+            var row2 = document.createElement("div");
+            row2.className = "row mb-1";
+
+            var fields = [
+                { label: "Dependent", name: "dependent" },
+                { name: "plaintiff", label: "Plaintiff", type: "text" },
+                { label: "Comments", name: "comments" }
+            ];
+
+            fields.forEach((field) => {
+                var colDiv = document.createElement("div");
+                colDiv.className = "col-md-3";
+
+                var label = document.createElement("label");
+                label.textContent = field.label;
+
+                var input;
+                if (field.name === "comments") {
+                    input = document.createElement("textarea");
+                    colDiv.className = "col-md-6";
+                } else {
+                    input = document.createElement("input");
+                    input.type = "text";
+                }
+
+                input.className = "form-control form-control-sm";
+                input.name = "judgCases[" + index + "]." + field.name;
+
+                colDiv.appendChild(label);
+                colDiv.appendChild(input);
+                row2.appendChild(colDiv);
+            });
+
+            caseRowDiv.appendChild(row2);
+
+            var removeBtnCol = document.createElement("div");
+            removeBtnCol.className = "col-md-2 mt-1";
+            var removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn btn-danger btn-xs remove-row";
+            removeBtn.textContent = "Remove Case";
+            removeBtnCol.appendChild(removeBtn);
+            row2.appendChild(removeBtnCol);
+
+            var caseRowSection = $('.case-row-section');
+            caseRowSection.append(caseRowDiv);
         });
         
 

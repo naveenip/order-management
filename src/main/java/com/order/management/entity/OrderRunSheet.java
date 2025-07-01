@@ -43,6 +43,9 @@ public class OrderRunSheet {
 	@Column (name="judg")
 	private String judg;
 	
+	@Column (name="estate")
+	private String estate;
+	
 	@Column (name="verified")
 	private boolean verified;
 	
@@ -176,6 +179,14 @@ public class OrderRunSheet {
 
 	public void setVerifiedBy(String verifiedBy) {
 		this.verifiedBy = verifiedBy;
+	}
+
+	public String getEstate() {
+		return estate;
+	}
+
+	public void setEstate(String estate) {
+		this.estate = estate;
 	}
 
 }

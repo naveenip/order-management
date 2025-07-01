@@ -1,8 +1,6 @@
 package com.order.management.entity;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -19,16 +17,14 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name="GN_ORDER_ADDL_COST")
-public class OrderAdditionalCosts implements Serializable {
-
-	private static final long serialVersionUID = 1L;
+public class OrderAdditionalCosts {
 
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
 	private int id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="order_id")
 	private Order order;
 	
@@ -59,71 +55,72 @@ public class OrderAdditionalCosts implements Serializable {
 		return id;
 	}
 
-	public void setId(int id) {
-		this.id = id;
-	}
-
 	public Order getOrder() {
 		return order;
-	}
-
-	public void setOrder(Order order) {
-		this.order = order;
 	}
 
 	public String getCostDesc() {
 		return costDesc;
 	}
 
-	public void setCostDesc(String costDesc) {
-		this.costDesc = costDesc;
-	}
-
 	public BigDecimal getCost() {
 		return cost;
-	}
-
-	public void setCost(BigDecimal cost) {
-		this.cost = cost;
 	}
 
 	public BigDecimal getCopies() {
 		return copies;
 	}
 
-	public void setCopies(BigDecimal copies) {
-		this.copies = copies;
-	}
-
 	public String getCreatedBy() {
 		return createdBy;
-	}
-
-	public void setCreatedBy(String createdBy) {
-		this.createdBy = createdBy;
 	}
 
 	public Date getCreatedTs() {
 		return createdTs;
 	}
 
-	public void setCreatedTs(Date createdTs) {
-		this.createdTs = createdTs;
-	}
-
 	public String getModifiedBy() {
 		return modifiedBy;
-	}
-
-	public void setModifiedBy(String modifiedBy) {
-		this.modifiedBy = modifiedBy;
 	}
 
 	public Date getModifiedTs() {
 		return modifiedTs;
 	}
 
+	public void setId(int id) {
+		this.id = id;
+	}
+
+	public void setOrder(Order order) {
+		this.order = order;
+	}
+
+	public void setCostDesc(String costDesc) {
+		this.costDesc = costDesc;
+	}
+
+	public void setCost(BigDecimal cost) {
+		this.cost = cost;
+	}
+
+	public void setCopies(BigDecimal copies) {
+		this.copies = copies;
+	}
+
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public void setCreatedTs(Date createdTs) {
+		this.createdTs = createdTs;
+	}
+
+	public void setModifiedBy(String modifiedBy) {
+		this.modifiedBy = modifiedBy;
+	}
+
 	public void setModifiedTs(Date modifiedTs) {
 		this.modifiedTs = modifiedTs;
 	}
+
 }
