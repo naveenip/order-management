@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,8 +163,17 @@ public class OrderController {
 			order.setOrderRequirements(req);
 		}
 		
+        Gson gson = new Gson();
+        String stateCountyMapJson = gson.toJson(stateCountyMap);
+        List<String> allCounties = stateCountyMap.values()
+								                .stream()
+								                .flatMap(List::stream)
+								                .collect(Collectors.toList());
+		
 		List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
+		model.addAttribute("stateCountyMap", stateCountyMapJson);
 		model.addAttribute("states", states);
+		model.addAttribute("counties",allCounties);
 		model.addAttribute("order", order);
 		model.addAttribute("orderId", orderId);
 		model.addAttribute("userAction", new OrderUserActions());
@@ -181,23 +191,40 @@ public class OrderController {
 		model.addAttribute("orderComments", new OrderComments());
 		model.addAttribute("orderInvoiceComments", new InvoiceComments());
 		
-		String actionType="";
+		String userActionType="";
+//		Map<String, ArrayList<String>> userActionTypeMap = new HashMap<String, ArrayList<String>>();
 		List<Map<String, String>> actionsMapList = new ArrayList<Map<String,String>>();
 		SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-		for(OrderUserActions a:  order.getOrderUserActions()) {
+		
+		//Sorting to get the latest action first 
+	    List<OrderUserActions> userActions = order.getOrderUserActions();
+	    if(!userActions.isEmpty()) {
+	    	userActions.sort(Comparator.comparing(OrderUserActions::getCreatedTs).reversed());
+			OrderUserActions action = userActions.get(0);
+			userActionType = !"COMPLETED".equals(action.getStatus()) ? action.getType() : "";
+	    }
+	    
+		for(OrderUserActions a:  userActions) {
 			Map<String, String> map = new HashMap<String, String>();
 			map.put("type", a.getType());
 			map.put("status", a.getStatus());
 			map.put("createdBy", a.getCreatedBy());
 			map.put("createdTs", formatter.format(a.getCreatedTs()));
 			actionsMapList.add(map);
-			if("START".equals(a.getStatus())) {
-				actionType= a.getType();
-			}
+			
+//			if(userActionTypeMap.containsKey(a.getType())) {
+//				userActionTypeMap.get(a.getType()).add(a.getStatus());
+//			} else {
+//				ArrayList<String> newList = new ArrayList<String>();
+//				newList.add(a.getStatus());
+//				userActionTypeMap.put(a.getType(), newList);
+//			}
 		}
 		
+		
+		
 		model.addAttribute("userActions", new Gson().toJson(actionsMapList));
-		model.addAttribute("actionType", actionType);
+		model.addAttribute("userActionType", userActionType);
 		
 		return "viewOrderAndUpdate";
 	}

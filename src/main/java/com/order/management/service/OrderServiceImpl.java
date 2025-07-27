@@ -161,7 +161,7 @@ public class OrderServiceImpl implements OrderService {
 	public Map<String, List<String>>loadStatesAndCounty() {
 		Map<String, List<String>> stateCountyMap = new HashMap<>();
 		
-		List<States> states =  orderDao.featchAllStateCoounty();
+		List<States> states =  orderDao.featchAllStateCounty();
 		for(States state: states) {
 			String stateName = state.getState();
 			if(stateCountyMap.containsKey(stateName)) {
@@ -214,6 +214,11 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public void updateOrderMortgageInfo(int orderId, OrderMortgageInfo mortgageInfo) {
+//		String othersType = mortgageInfo.getOthersType();
+//		if(null != othersType) {
+//			mortgageInfo.setMortgageType(othersType);
+//			logger.info("Mortgage others type is updated with the others type: "+ othersType);
+//		}
 		orderDao.updateOrderMortgageInfo(orderId, mortgageInfo);
 	}
 

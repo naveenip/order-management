@@ -37,6 +37,9 @@ public class OrderDeedInfo {
 	@Column (name="deed_type")
 	private String deedType;
 	
+	@Column (name="others_type")
+	private String othersType;
+	
 	@Column (name="grantee")
 	private String grantee;
 	
@@ -67,6 +70,9 @@ public class OrderDeedInfo {
 	@Column (name="page")
 	private String pg;
 	
+	@Column (name="doc_id")
+	private String docId;
+	
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Column (name="date_dt")
 	private Date dt;
@@ -74,6 +80,16 @@ public class OrderDeedInfo {
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Column (name="rec_dt")
 	private Date rec;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="due_dt")
+	private Date dueDt;
+	
+	@Column (name="ground_rent")
+	private String groundRent;
+
+	@Column (name="doc_type")
+	private String docType;
 	
 	@Column(name="comments")
 	private String comments;
@@ -291,6 +307,46 @@ public class OrderDeedInfo {
 
 	public void setDeleted(boolean delete) {
 		this.deleted = delete;
+	}
+
+	public String getDocId() {
+		return docId;
+	}
+
+	public void setDocId(String docId) {
+		this.docId = docId;
+	}
+
+	public Date getDueDt() {
+		return dueDt;
+	}
+
+	public String getGroundRent() {
+		return groundRent;
+	}
+
+	public void setDueDt(Date dueDt) {
+		this.dueDt = dueDt;
+	}
+
+	public void setGroundRent(String groundRent) {
+		this.groundRent = groundRent;
+	}
+
+	public String getDocType() {
+		return docType;
+	}
+
+	public void setDocType(String docType) {
+		this.docType = docType;
+	}
+
+	public String getOthersType() {
+		return othersType;
+	}
+
+	public void setOthersType(String othersType) {
+		this.othersType = othersType;
 	}
 	
 }

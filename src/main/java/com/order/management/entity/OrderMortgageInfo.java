@@ -59,6 +59,9 @@ public class OrderMortgageInfo {
 	@Column (name="page")
 	private String pg;
 	
+	@Column (name="doc_id")
+	private String docId;
+	
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Column (name="date_dt")
 	private Date dt;
@@ -96,6 +99,9 @@ public class OrderMortgageInfo {
 	
 	@Transient
 	private boolean deleted;
+	
+	@Column (name="others_type")
+	private String othersType;
 
 	public int getId() {
 		return id;
@@ -279,6 +285,22 @@ public class OrderMortgageInfo {
 
 	public void setDeleted(boolean deleted) {
 		this.deleted = deleted;
+	}
+
+	public String getDocId() {
+		return docId;
+	}
+
+	public void setDocId(String docId) {
+		this.docId = docId;
+	}
+
+	public String getOthersType() {
+		return othersType;
+	}
+
+	public void setOthersType(String othersType) {
+		this.othersType = othersType;
 	}
 	
 }

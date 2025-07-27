@@ -75,5 +75,5 @@ public interface OrderDAO {
 	public void saveUserAction(int orderId, OrderUserActions userAction);
 	public List<Order> getUserWorkStatus(String user);
 	public Order getOrderById(int id);
-	public List<States> featchAllStateCoounty();
+	public List<States> featchAllStateCounty();
 }

@@ -45,16 +45,11 @@
 	<%-- <%@ include file="/WEB-INF/includes/header.jsp" %> --%>
 	<input type="hidden" id="loggedInUser" value="${sessionScope.username}" />
 
-	<div class="fixed-top-buttons d-flex justify-content-between align-items-center mt-2 p-1" style="background-color: #e7f3ff;">
-		<span class="fw-bold">
-			${sessionScope.username} is working on file #${order.orderRefNo} @${actionType}
-		</span>
-		<div class="btn-group">
-			<a href="${pageContext.request.contextPath}/orders/search"
-				class="btn btn-primary btn-xs me-2">Order Search</a>
-			<a href="${pageContext.request.contextPath}/orders/orderManagement"
-				class="btn btn-primary btn-xs me-2">Order Main</a>
-		</div>
+	<div class="fixed-top-buttons d-flex mt-2 p-1" style="background-color: #e7f3ff;">
+	    <div class="btn-group ms-auto">
+	        <a href="${pageContext.request.contextPath}/orders/search" class="btn btn-primary btn-xs me-2">Order Search</a>
+	        <a href="${pageContext.request.contextPath}/orders/orderManagement" class="btn btn-primary btn-xs me-2">Order Main</a>
+	    </div>
 	</div>
 	<div class="content container-fluid mt-2">
 		<form:form action="updateOrder" method="post" modelAttribute="order">
@@ -62,7 +57,16 @@
 			<!-- Section 1: Main Details -->
 			<div class="container-fluid border border-dark p-1">
 				<div class="card mt-1">
-					<div class="card-header bg-primary text-white">Intranet Site - Order Main</div>
+					<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+			            <div class="text-nowrap" style="width: 200px; overflow: hidden; white-space: nowrap;">
+			                Intranet Site - Order Main
+			            </div>
+			            <c:if test="${userActionType != ''}">
+			            <span class="fw-bold text-center w-100">
+			                ${sessionScope.username} is working on file #${order.orderRefNo} @${userActionType}
+			            </span>
+			            </c:if>
+			        </div>
 					<div class="card-body" >
 						<div class="row mb-1">
 							<form:hidden path="id" />
@@ -206,14 +210,31 @@
 							<div class="col-md-2">
 								City: <form:input type="text" class="form-control form-control-sm" path="city" readonly="true" />
 								State:
-								<form:select id="state" class="form-select form-select-sm" path="state" style="pointer-events: none;">
-									<form:option value="">Select a State</form:option>
-									<form:options items="${states}" />
-								</form:select>
+								<sec:authorize access="hasAnyRole('MANAGER', 'ADMIN')">
+									<form:select id="state" class="form-select form-select-sm" path="state">
+										<form:option value="">Select a State</form:option>
+										<form:options items="${states}" />
+									</form:select>
+								</sec:authorize>
+								<sec:authorize access="!hasAnyRole('MANAGER', 'ADMIN')">
+									<form:select id="state" class="form-select form-select-sm" path="state" style="pointer-events: none;">
+										<form:option value="">Select a State</form:option>
+										<form:options items="${states}" />
+									</form:select>
+								</sec:authorize>
 							</div>
 							<div class="col-md-2">
 								Zip Code: <form:input type="text" class="form-control form-control-sm" path="zipCode" readonly="true" />
-								County: <form:input type="text" class="form-control form-control-sm" path="county" readonly="true" />
+								County: 
+								<sec:authorize access="!hasAnyRole('MANAGER', 'ADMIN')">
+									<form:input type="text" class="form-control form-control-sm" path="county" readonly="true" />
+								</sec:authorize>
+								<sec:authorize access="hasAnyRole('MANAGER', 'ADMIN')">
+									<form:select id="county" class="form-select form-select-sm" path="county">
+										<form:options items="${counties}" />
+										<!-- Counties will be populated based on state selection -->
+									</form:select>
+								</sec:authorize>
 							</div>
 						</div>
 						<div class="row mb-1">
@@ -246,12 +267,11 @@
 						<div class="row mb-1">
 							<div class="col-md-2">
 								Current Status:
-								<form:input type="text" class="form-control form-control-sm text-primary" path="status" readonly="true" />
+								<form:input type="text" id="orderStatus" class="form-control form-control-sm text-primary" path="status" readonly="true" />
 							</div>
 							<div class="col-md-2">
 								Move to Status:
-								<form:select class="form-select form-select-sm"
-									path="moveToStatus">
+								<form:select class="form-select form-select-sm" id="moveToStatus" path="moveToStatus">
 									<form:option value="">Select</form:option>
 									<form:option value="OPEN">Open</form:option>
 									<form:option value="PROCESS">Process</form:option>
@@ -275,11 +295,7 @@
 								<form:select class="form-select form-select-sm"
 									path="moveAfterPushStatus">
 									<form:option value="">Select</form:option>
-									<form:option value="OPEN">Open</form:option>
-									<form:option value="PROCESS">Process</form:option>
-									<form:option value="TO_BE_PROOF">To be proof</form:option>
 									<form:option value="WAIT_JUDGMENT">Wait Judgment</form:option>
-									<form:option value="ABSTRACT">Abstract</form:option>
 									<form:option value="ABSTRACT_PROOF">Abstract Proof</form:option>
 									<form:option value="COPIES">Copies</form:option>
 									<form:option value="TAXES">Taxes</form:option>
@@ -310,13 +326,13 @@
 				</div>
 			</div>
 
-			<!-- Check Box: General, J & L, TAX section -->
+			<!-- Check Box: card-header bg-secondary bg-opacity-25, J & L, TAX section -->
 			<div class="container-fluid border border-dark mt-2 p-1">
 				<div class="row g-1">
 					<!-- General Section -->
 					<div class="col-sm-6">
 						<div class="card mt-1">
-				           <div class="card-header bg-light-secondary text-center fw-bold">
+				           <div class="card-header bg-secondary bg-opacity-25 text-center fw-bold">
 				               General
 				           </div>
 				           <div class="card-body">
@@ -444,7 +460,7 @@
 					<!-- J & L Section -->
 					<div class="col-sm-4">
 						<div class="card mt-1">
-				           <div class="card-header bg-light-secondary text-center fw-bold"> J&L </div>
+				           <div class="card-header bg-secondary bg-opacity-25 text-center fw-bold"> J&L </div>
 				           <div class="card-body">
 							  <div class="row">
 								<div class="col-sm-6">
@@ -512,7 +528,7 @@
 					<!-- TAX Section -->
 					<div class="col-sm-2">
 						<div class="card mt-1">
-				           <div class="card-header bg-light-secondary text-center fw-bold"> J&L </div>
+				           <div class="card-header bg-secondary bg-opacity-25 text-center fw-bold">Taxes</div>
 				           <div class="card-body">
 				           	 	<div class="form-check">
 									<form:checkbox class="form-check-input"
@@ -827,7 +843,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-light-secondary fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
 						<span>PIP List</span>
 					</div>
 					<div class="card-body">
@@ -874,10 +890,12 @@
 												</button>
 											</td>
 											<td>
-												<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deletePipDtlsModal"
-													data-id="${pip.id}">
-													<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
-												</button>
+												<sec:authorize access="hasRole('MANAGER')">
+													<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deletePipDtlsModal"
+														data-id="${pip.id}">
+														<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+													</button>
+												</sec:authorize>
 											</td>
 										</tr>
 										<c:set var="counter" value="${counter + 1}" />
@@ -897,7 +915,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-light-secondary fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
 						<span>Courthouse Examiner Order Form Details</span>
 					</div>
 					<div class="card-body">
@@ -999,12 +1017,12 @@
 										<c:if
 											test="${action.type == 'SEARCH_PROOF' && action.status == 'START'}">
 											<c:set var="startedByUser" value="${action.createdBy}" />
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 
 										<c:if
 											test="${action.type == 'SEARCH_PROOF' && action.status == 'COMPLETE' && action.createdBy != startedByUser}">
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 									</c:forEach></td>
 								<td style="background-color: rgba(210, 105, 30, 1);" colspan="2"><c:forEach var="action"
@@ -1071,12 +1089,12 @@
 										<c:if
 											test="${action.type == 'ABSTRACT_PROOF' && action.status == 'START'}">
 											<c:set var="startedByUser" value="${action.createdBy}" />
-											<div class="text-danger bg-warning">${action.createdBy}</div>
+											<div class="text-danger">${action.createdBy}</div>
 										</c:if>
 
 										<c:if
 											test="${action.type == 'ABSTRACT_PROOF' && action.status == 'COMPLETE' && action.createdBy != startedByUser}">
-											<div class="text-danger bg-warning">${action.createdBy}</div>
+											<div class="text-danger">${action.createdBy}</div>
 										</c:if>
 									</c:forEach></td>
 								<td style="background-color: rgba(176, 224, 230, 1);"><c:forEach var="action"
@@ -1158,12 +1176,12 @@
 										<c:if
 											test="${action.type == 'TAX_PROOF_ONLINE' && action.status == 'START'}">
 											<c:set var="startedByUser" value="${action.createdBy}" />
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 
 										<c:if
 											test="${action.type == 'TAX_PROOF_ONLINE' && action.status == 'COMPLETE' && action.createdBy != startedByUser}">
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 									</c:forEach></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><c:forEach var="action"
@@ -1171,12 +1189,12 @@
 										<c:if
 											test="${action.type == 'TAX_PROOF_CALL' && action.status == 'START'}">
 											<c:set var="startedByUser" value="${action.createdBy}" />
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 
 										<c:if
 											test="${action.type == 'TAX_PROOF_CALL' && action.status == 'COMPLETE' && action.createdBy != startedByUser}">
-											<div class="text-white bg-warning">${action.createdBy}</div>
+											<div class="text-white">${action.createdBy}</div>
 										</c:if>
 									</c:forEach></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><c:forEach var="action"
@@ -1241,12 +1259,12 @@
 										<c:if
 											test="${action.type == 'JUD_SEARCH_ABST_PROOF' && action.status == 'START'}">
 											<c:set var="startedByUser" value="${action.createdBy}" />
-											<div class="text-danger bg-warning">${action.createdBy}</div>
+											<div class="text-danger">${action.createdBy}</div>
 										</c:if>
 
 										<c:if
 											test="${action.type == 'JUD_SEARCH_ABST_PROOF' && action.status == 'COMPLETE' && action.createdBy != startedByUser}">
-											<div class="text-danger bg-warning">${action.createdBy}</div>
+											<div class="text-danger">${action.createdBy}</div>
 										</c:if>
 									</c:forEach></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"><c:forEach var="action"
@@ -1356,7 +1374,7 @@
 			<!-- Special Requirements section-->
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card mt-1">
-					<div class="card-header bg-light-secondary fw-bold d-flex justify-content-between align-items-center">
+					<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
 						Special Requirements</div>
 					<div class="card-body">
 						<table
@@ -1424,7 +1442,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-light-secondary fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
 						<span>Query Involvement Details</span>
 					</div>
 					<div class="card-body">
@@ -1496,9 +1514,9 @@
 						        <c:set var="counter" value="${counter + 1}" />
 						        <tr>
 						            <td>${counter}</td>
-						            <td style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word;" class="text-danger">${pip.msgFromClient}</td>
-						            <td>${pip.createdBy}</td>
-						            <td><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
+						            <td style="width: 69%; white-space: normal; word-wrap: break-word; word-break: break-word;" class="text-danger">${pip.msgFromClient}</td>
+						            <td style="width: 10%;">${pip.createdBy}</td>
+						            <td style="width: 12%;"><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
 						            <td/>
 						            <td/>
 						        </tr>
@@ -1563,7 +1581,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-light-secondary text-center fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 text-center fw-bold d-flex justify-content-between align-items-center">
 						<span>Task Details</span>
 					</div>
 					<div class="card-body">
@@ -1665,15 +1683,15 @@
 			<sec:authorize access="hasAnyRole('MANAGER', 'ADMIN')">
 				<div class="container-fluid border border-dark p-2 mt-1">
 					<div class="card">
-						<div class="card-header bg-light-secondary fw-bold d-flex justify-content-between align-items-center">
+						<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
 							<span>Invoice Details</span>
 							<div class="justify-content-end">
 								<c:if test="${not empty order.orderInvoice}">
 									<a href="${pageContext.request.contextPath}/orders/invoice/${orderId}/download"
-										class="btn btn-xs btn-warning m-1">Download</a>
+										class="btn btn-xs btn-warning">Download</a>
 								</c:if>
 								<a href="${pageContext.request.contextPath}/orders/invoice/${orderId}"
-									class="btn btn-xs btn-warning m-1">Update</a>
+									class="btn btn-xs btn-warning">Update</a>
 							</div>
 						</div>
 						<div class="card-body">
@@ -1730,9 +1748,9 @@
 
 				<div class="container-fluid border border-dark p-2 mt-1">
 					<table class="table table-sm table-bordered mt-3" id="invoiceCommentsTable">
-						<thead class="table-secondary">
+						<thead class="table-secondary bg-opacity-25">
 							<tr>
-								<th colspan="4">Invoice Comments </th>
+								<th colspan="4">Invoice Comments</th>
 								<th>Edit</th>
 								<th>Delete</th>
 							</tr>
@@ -2386,7 +2404,6 @@
 			      const actionType = $(this).data("actiontype");
 			      const colorClass = actionTypeColorMap[actionType];
 			      if (colorClass) {
-			        //$(this).addClass(colorClass);
 			    	  $(this).css("color", colorClass);
 			      }
 			    });
@@ -2637,6 +2654,24 @@
 
 			alert('Copied: ' + fileUrl.value);   // Show alert that the file path is copied
 		}
+		
+		$('#state').change(function() {
+	        var selectedState = $(this).val(); 
+	        var counties = ${stateCountyMap};
+	        
+	        $('#county').empty();
+	        if (selectedState in counties) {
+	            var countyList = counties[selectedState];
+	            $.each(countyList, function(index, county) {
+	                $('#county').append('<option value="' + county + '">' + county + '</option>');
+	            });
+	        }
+	    });
+		
+		$('#moveToStatus').change(function() {
+			var selectedStatus = $(this).val(); alert('selected status: '+ selectedStatus);
+			$('#orderStatus').val(selectedStatus);
+		})
 		
 	</script>
 

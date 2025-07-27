@@ -38,10 +38,13 @@ public class OrderRunSheet {
 	private String firstName;
 	
 	@Column (name="occuried_year")
-	private Integer year;
+	private String year;
 	
 	@Column (name="judg")
 	private String judg;
+	
+	@Column (name="pi")
+	private boolean pi;
 	
 	@Column (name="estate")
 	private String estate;
@@ -89,7 +92,7 @@ public class OrderRunSheet {
 		return firstName;
 	}
 
-	public Integer getYear() {
+	public String getYear() {
 		return year;
 	}
 
@@ -137,7 +140,7 @@ public class OrderRunSheet {
 		this.firstName = firstName;
 	}
 
-	public void setYear(Integer year) {
+	public void setYear(String year) {
 		this.year = year;
 	}
 
@@ -189,6 +192,14 @@ public class OrderRunSheet {
 		this.estate = estate;
 	}
 
+	public boolean isPi() {
+		return pi;
+	}
+
+	public void setPi(boolean pi) {
+		this.pi = pi;
+	}
+	
 }
 
 

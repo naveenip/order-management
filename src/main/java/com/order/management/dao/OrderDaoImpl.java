@@ -64,7 +64,7 @@ public class OrderDaoImpl implements OrderDAO {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<States> featchAllStateCoounty() {
+	public List<States> featchAllStateCounty() {
 		Session session = sessionFactory.getCurrentSession();
 		CriteriaBuilder cb = session.getCriteriaBuilder();
 		CriteriaQuery <States> cq = cb.createQuery(States.class);
@@ -127,7 +127,6 @@ public class OrderDaoImpl implements OrderDAO {
 		orderEntity.setZipCode(order.getZipCode());
 		orderEntity.setClientEmailId(order.getClientEmailId());
 		orderEntity.setMoveAfterPushStatus(order.getMoveAfterPushStatus());
-		orderEntity.setMoveToStatus(order.getMoveToStatus());
 		
 		if(!order.getStatus().equals(orderEntity.getStatus())) {
 			logger.info("Order with the ID "+ order.getId()+  "status got changed to "+order.getStatus());
@@ -551,6 +550,8 @@ public class OrderDaoImpl implements OrderDAO {
 				   runSheetEn.setModifiedBy(loggedInUser);
 				   runSheetEn.setModifiedTs(timeNow);
 				   runSheetEn.setEstate(orderRunSheet.getEstate());
+				   runSheetEn.setPi(orderRunSheet.isPi());
+				   runSheetEn.setAddrChanged(orderRunSheet.isAddrChanged());
 			   });
 		}
 		
@@ -676,12 +677,17 @@ public class OrderDaoImpl implements OrderDAO {
 					   deedEn.setConsideration(deedInfo.getConsideration());
 					   deedEn.setDeedAttached(deedInfo.isDeedAttached());
 					   deedEn.setDeedType(deedInfo.getDeedType());
+					   deedEn.setDocId(deedInfo.getDocId());
+					   deedEn.setDocType(deedInfo.getDocType());
+					   deedEn.setDueDt(deedInfo.getDueDt());
 					   deedEn.setDt(deedInfo.getDt());
 					   deedEn.setGrantee(deedInfo.getGrantee());
 					   deedEn.setGrantor(deedInfo.getGrantor());
+					   deedEn.setGroundRent(deedInfo.getGroundRent());
 					   deedEn.setModifiedBy(loggedInUser);
 					   deedEn.setModifiedTs(timeNow);
 					   deedEn.setNotArmsLength(deedInfo.isNotArmsLength());
+					   deedEn.setOthersType(deedInfo.getOthersType());
 					   deedEn.setOutSale(deedInfo.isOutSale());
 					   deedEn.setPg(deedInfo.getPg());
 					   deedEn.setRec(deedInfo.getRec());
@@ -727,6 +733,7 @@ public class OrderDaoImpl implements OrderDAO {
 								  m.setBlank(mortgage.isBlank());
 								  m.setClose(mortgage.isClose());
 								  m.setComments(mortgage.getComments());
+								  m.setDocId(mortgage.getDocId());
 								  m.setDt(mortgage.getDt());
 								  m.setMaturityDt(mortgage.getMaturityDt());
 								  m.setModifiedBy(loggedInUser);
@@ -735,6 +742,7 @@ public class OrderDaoImpl implements OrderDAO {
 								  m.setMortagee(mortgage.getMortagee());
 								  m.setMortgageType(mortgage.getMortgageType());
 								  m.setOpen(mortgage.isOpen());
+								  m.setOthersType(mortgage.getOthersType());
 								  m.setPg(mortgage.getPg());
 								  m.setRec(mortgage.getRec());
 								  m.setTrustee(mortgage.getTrustee());

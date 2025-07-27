@@ -6,8 +6,8 @@
  <%@ page import="com.fasterxml.jackson.databind.ObjectMapper" %>    
  <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>  
  <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
- 
- 
+ <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+<%-- <%@ taglib prefix="fn" uri="http://www.springframework.org/security/tags"%> --%>
     
 <!DOCTYPE html>
 <html>
@@ -193,43 +193,53 @@
             <!-- Run Sheet Tab -->
 			<div class="border border-dark p-3 tab-pane fade" id="run-sheet" role="tabpanel" aria-labelledby="run-sheet-tab">
 			    <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
-			        <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
-			            <div>
-			                Created By: <b>${order.createdBy}</b> Date: <b><fmt:formatDate value="${order.createdTs}"  pattern="MM/dd/yyyy HH:mm:ss"/> </b>
-			                <span>, Last Modified By: <b>${order.modifiedBy}</b> Date <b><fmt:formatDate value="${order.modifiedTs}"  pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
-			                <input  type="hidden" id="orderId"  value="${order.id}" >
-			            </div>
-			        </div>
+			    
+			       <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
+			       		<strong>Run Sheet</strong>
+			       		
+					    <span>Created By: <b>${order.createdBy}</b>  
+					    	  Date: <b><fmt:formatDate value="${order.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b>
+					    </span>    
+					        
+					    <span> Last Modified By: <b>${order.modifiedBy}</b>
+					          Date: <b><fmt:formatDate value="${order.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b>
+					    </span>
+					    
+					    <input type="hidden" id="orderId" value="${order.id}">
+					</div>
 			        <div class="border border-dark mt-1">
-			            <div class="row">
-			                <div class="col-md-3">
-			                    <p>Our Ref No: <b>${order.orderRefNo}</b></p>
-			                </div>
-			                <div class="col-md-3">
-			                    <p>Owner Name:<b>${order.borrowerName}</b></p>
-			                </div>
-			                <div class="col-md-3">
-			                    <p>Buyer Name: <b>${order.buyerName}</b></p>
-			                </div>
-			                <div class="col-md-3">
-			                    <p>Order Type:<b>${order.orderType}</b></p>
-			                </div>
-			            </div>
-			            <div class="row">
-			                <div class="col-md-3">
-			                    <p>State:<b>${order.state}</b></p>
-			                </div>
-			                <div class="col-md-3">
-			                    <p>County:<b>${order.county}</b></p>
-			                </div>
-			                <div class="col-md-3">
-			                    <p>Address Given: <b>${order.address}</b></p>
-			                </div>
-			            </div>
+			            <div class="row mb-1">
+					      <div class="col-md-6">
+							Our Ref No: <b>${order.orderRefNo}</b>
+					      </div>
+					    </div>
+					
+					    <div class="row mb-1">
+					      <div class="col-md-6">
+					        Owner Name:<b>${order.borrowerName}</b>
+					      </div>
+						  <div class="col-md-6">
+					         Order Type:<b>${order.orderType}</b>
+					      </div>
+					    </div>
+					
+						 <div class="row mb-1">
+							<div class="col-md-6">
+							   Buyer Name: <b>${order.buyerName}</b>
+							</div>
+							<div class="col-md-6">
+								State:<b>${order.state}</b>
+								<span class="ms-3">County:<b>${order.county}</b></span>
+							</div>
+						</div>
+					
+					    <div class="mb-2">
+					      Address Given: <b>${order.address}</b>
+					    </div>
 			        </div>
 			        <div class="border border-dark p-2 mt-1">
-			            <%-- Address Changed: <form:checkbox class="form-check-input" path="addrChanged"/> --%>
-			            <form:hidden value="true" path="verified" />
+			            Address Changed: <form:checkbox class="form-check-input" path="addrChanged" style="transform: scale(1.4);"/>
+			            <%--  <form:hidden value="true" path="verified" /> --%>
 			        </div>
 			        
 			        <div class="card mt-2">
@@ -259,8 +269,10 @@
 				                            <th>LAST NAME</th>
 				                            <th>MIDDLE NAME</th>
 				                            <th>FIRST NAME</th>
-				                            <th>Occupy Year Estate</th>
+				                            <th>Occupy Year</th>
+				                            <th>Estate</th>
 				                            <th>JDG</th>
+				                            <th>PI</th>
 				                            <th>Verify</th>
 				                            <th>Edit</th>
 				                            <th>Delete</th>
@@ -274,7 +286,9 @@
 				                                <td>${runSheet.middleName}</td>
 				                                <td>${runSheet.firstName}</td>
 				                                <td>${runSheet.year}</td>
+				                                <td>${runSheet.estate}</td>
 				                                <td>${runSheet.judg}</td>
+				                                <td>${runSheet.pi ? 'Y' : 'N'}</td>
 				                                <td>${runSheet.verified ? 'Yes' : 'No'}</td>
 				                                <td>
 				                                    <button type="button" id="editRunSheet" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
@@ -286,6 +300,7 @@
 				                                        data-verified="${runSheet.verified}"
 				                                        data-id="${runSheet.id}"
 				                                        data-estate="${runSheet.estate}"
+				                                        data-pi="${runSheet.pi}"
 				                                        data-index="${status.index}">
 				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
 				                                    </button>
@@ -341,7 +356,7 @@
 			                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			                    </div>
 			                    <div class="modal-body">
-			                        <div class="row">
+			                        <div class="row mb-1">
 			                            <div class="col-3">
 			                                <label class="form-label">Last Name*</label>
 			                                <form:input id="lastNameInput" class="form-control form-control-sm" path="lastName" required="true"/>
@@ -356,13 +371,14 @@
 			                                <form:input type="text" id="firstNameInput" class="form-control form-control-sm" path="firstName" required="true"/>
 			                            </div>
 			                            <div class="col-3">
-			                                <label class="form-label">Occupy Year Estate*</label>
-				                            <form:select class="form-select form-select-sm" path="year" required="true">
+			                                <label class="form-label">Occupy Year*</label>
+				                           <%--  <form:select class="form-select form-select-sm" path="year" required="true">
 											    <option value="2024">2024</option>
 											    <c:forEach var="y" begin="2000" end="2100">
 											        <option value="${y}">${y}</option>
 											    </c:forEach>
-											</form:select>
+											</form:select> --%>
+											<form:input type="text" id="yearInput" class="form-control form-control-sm" path="year" required="true"/>
 			                            </div>
 			                        </div>
 			                        <div class="row">
@@ -371,6 +387,13 @@
 			                                <form:select class="form-select form-select-sm" id="judgInput" path="judg">
 			                                    <option value="N">No</option>
 			                                    <option value="Y">Yes</option>
+			                                </form:select>
+			                            </div>
+			                            <div class="col-3">
+			                                <label class="form-label">PI</label>
+			                                <form:select class="form-select form-select-sm" id="piInput" path="pi">
+			                                    <option value="0">Yes</option>
+			                                    <option value="1">No</option>
 			                                </form:select>
 			                            </div>
 			                            <div class="col-3">
@@ -415,6 +438,10 @@
 
             <!-- Work Sheet Tab -->
             <div class="tab-pane fade" id="work-sheet" role="tabpanel" aria-labelledby="work-sheet-tab">
+            	<div class="text-center">
+            		<span>Last Modified By: <b>${order.modifiedBy}</b> </span>
+                    <span>Date <b><fmt:formatDate value="${order.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss" /></b></span>
+            	</div>
                 <div class="">
                   <form:form action="updateOrderWorkSheet" method="post" modelAttribute="order">
 			        <form:hidden path="id" />
@@ -422,7 +449,7 @@
                         <tbody>
                         	<tr class="table-secondary table-opacity-25">
                             	<td colspan="3">
-				                	<p class="fw-bold text-primary">Below Questionnaire to be filled by PROCESSORS</p>
+				                	<p class="fw-bold text-primary text-center">Below Questionnaire to be filled by PROCESSORS</p>
 				            	</td>	
                             </tr>
                             <tr>
@@ -544,7 +571,7 @@
             </div>
 
             <!-- Property Info Tab -->
-           <div class="tab-pane fade border border-dark p-3" id="property-info" role="tabpanel">
+           <div class="tab-pane fade border border-dark p-1" id="property-info" role="tabpanel">
            	
            	 <!-- Verification Confirmation Modal -->
 			 <div class="modal fade" id="verfPropInfoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -573,79 +600,91 @@
            	
               <form:form action="updateOrderPropertyInfo" method="post" modelAttribute="order">
 			    <form:hidden path="id" />
-			    <c:if test="${not empty order.orderPropertyInfo}">
-                <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
-                	<c:if test="${order.orderPropertyInfo.verified}">
-				        <span>
-				            <strong>Property Information</strong>
-				            <span>(Verified by: <b>${order.orderPropertyInfo.verifiedBy}</b>)</span>
-				        </span>
-			        </c:if>
-			        <span>Last Saved: ${order.orderPropertyInfo.modifiedBy} | <b><fmt:formatDate value="${order.orderPropertyInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
-			        <div>
-			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
-			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfPropInfoModal">Verify</button>
-			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">Edit</button>
-			        </div>
-			    </div>
-			
-			    <div class="bg-light p-2">
-			        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
-			       <!--  <span class="ms-4">Search Date: <b>?</b></span>
-			        <span class="ms-4">Land Records Certified/Good Through Date: <b>?</b></span> -->
-			    </div>
-			
-			    <table class="table table-striped table-bordered mt-2">
-			        <tbody>
-			            <tr>
-			                <td>Owner Name Searched:</td>
-			                <td><strong>${order.borrowerName}</strong></td>
-			                <td>Property Type:</td>
-			                <td><strong>${order.propertyType}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>Buyer Name Searched:</td>
-			                <td><strong>${order.buyerName}</strong></td>
-			                <td>Address Searched:</td>
-			                <td><strong>${order.address}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>State:</td>
-			                <td><strong>${order.state}</strong></td>
-			                <td>County:</td>
-			                <td><strong>${order.county}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>Section:</td>
-			                <td><strong>${order.orderPropertyInfo.section}</strong></td>
-			                <td>Block:</td>
-			                <td><strong>${order.orderPropertyInfo.block}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>Parcel ID:</td>
-			                <td><strong>${order.parcelId}</strong></td>
-			                <td>Lot:</td>
-			                <td><strong>${order.orderPropertyInfo.lot}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>PrimaryRes:</td>
-			                <td><strong>${order.orderPropertyInfo.primaryRes ? 'Yes' : 'No'} </strong></td>
-			                <td>Municipality:</td>
-			                <td><strong>${order.orderPropertyInfo.municipality}</strong></td>
-			            </tr>
-			            <tr>
-			                <td>Flat:</td>
-			                <td><strong>${order.orderPropertyInfo.plat}</strong></td>
-			                <td>Sub Division:</td>
-			                <td><strong>${order.orderPropertyInfo.subDiv}</strong></td>
-			            </tr>
-			            <tr>
-			                <td colspan="4">
-			                    PU/HOA/PUD Information: <strong>${order.orderPropertyInfo.puHoa}</strong>
-			                </td>
-			            </tr>
-			        </tbody>
+			    <table class="table table-responsive table-sm table-bordered">
+			      <thead class="table-light">
+			        <tr>
+			          <th colspan="4" class="text-center tex-fw">Order Information</th>
+			        </tr>
+			      </thead>
+			      <tbody>
+			        <tr>
+			          <td colspan="2">Owner Name: <b>${order.borrowerName}</b></td>
+			          <td colspan="2">OrderType: <b>${order.orderType}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Buyer Name: <b>${order.buyerName}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Address Given:<b>${order.address}</b></td>
+			        </tr>
+			      </tbody>
 			    </table>
+				
+			    <c:if test="${not empty order.orderPropertyInfo}">
+	                <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+	                	<strong>Property Information</strong>
+	                	
+	                	<c:if test="${order.orderPropertyInfo.verified}">
+					        <span>
+					            <span>(Verified by: <b>${order.orderPropertyInfo.verifiedBy}</b>)</span>
+					        </span>
+				        </c:if>
+				        
+				        <span>Last Saved: <b> ${order.orderPropertyInfo.modifiedBy} 
+				        				<fmt:formatDate value="${order.orderPropertyInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b>
+				        </span>
+				        
+				        <div>
+				            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfPropInfoModal">Verify</button>
+				            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#addPropertyModal">Edit</button>
+				        </div>
+				    </div>
+				
+				    <div class="bg-light p-2">
+				        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
+				        <span class="ms-4">Search Date: <b><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy" /></b></span>
+				        <span class="ms-4">Land Records Certified/Good Through Date: <b id="goodThroughDate"></b></span>
+				    </div>
+				
+				    <table class="table table-sm table-responsive table-bordered mt-1">
+				        <tbody>
+				            <tr>
+				                <td colspan="4">Owner Name Searched: <strong>${order.borrowerName}</strong></td>
+				            </tr>
+				            <tr>
+				            	<td colspan="4">Buyer Name Searched: <strong>${order.buyerName}</strong></td>
+				            </tr>
+				            <tr>
+				                <td colspan="4">Address Searched: <strong>${order.address}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>State: <strong>${order.state}</strong></td>
+				                <td>County: <strong>${order.county}</strong></td>
+				                <td>Property Type: <strong>${order.propertyType}</strong></td>
+				                <td>Units: <strong>${order.orderPropertyInfo.unitNo}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>Section: <strong>${order.orderPropertyInfo.section}</strong></td>
+				                <td>Block: <strong>${order.orderPropertyInfo.block}</strong></td>
+				                <td>Lot: <strong>${order.orderPropertyInfo.lot}</strong></td>
+				                <td>Other Units: <strong>${order.orderPropertyInfo.otherUnits}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>Parcel ID: <strong>${order.parcelId}</strong></td>
+				                <td>Municipality: <strong>${order.orderPropertyInfo.municipality}</strong></td>
+				                <td>Plat: <strong>${order.orderPropertyInfo.plat}</strong></td>
+				                <td>Acres: <strong>${order.orderPropertyInfo.acres}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>PrimaryRes: <strong>${order.orderPropertyInfo.primaryRes ? 'Yes' : 'No'} </strong></td>
+				                <td colspan="3">Sub Division: <strong>${order.orderPropertyInfo.subDiv}</strong></td>
+				            </tr>
+				            <tr>
+				                <td colspan="4">PU/HOA/PUD Information: <strong>${order.orderPropertyInfo.puHoa}</strong> </td>
+				            </tr>
+				        </tbody>
+				    </table>
 			    </c:if>
 			    <c:if test="${empty order.orderPropertyInfo}">
 	                <div class="bg-secondary bg-secondary bg-opacity-25">
@@ -689,7 +728,7 @@
 			                    </div>
 			                    <div class="row">
 			                        <div class="col-4">
-			                            Flat:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.plat"  />
+			                            plat:<form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.plat"  />
 			                        </div>
 			                        <div class="col-4">
 			                            Municipality: <form:input type="text" class="form-control form-control-sm" path="orderPropertyInfo.municipality"  />
@@ -704,9 +743,10 @@
 			                        </div>
 			                        <div class="col-4">
 			                            Primary Res:
-			                            <form:select class="form-select" path="orderPropertyInfo.acres" >
-			                                <option selected>No</option>
-			                                <option>Yes</option>
+			                            <form:select class="form-select form-select-sm" path="orderPropertyInfo.primaryRes" >
+			                            	<%-- <form:option value="">Select</form:option> --%>
+			                                <form:option value="0">No</form:option>
+			                                <form:option value="1">Yes</form:option>
 			                            </form:select>
 			                        </div>
 			                    </div>
@@ -717,8 +757,8 @@
 			                    </div>
 			                </div>
 			                <div class="modal-footer">
-			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-			                    <button class="btn btn-primary" data-bs-dismiss="modal">Save</button>
+			                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-xs btn-primary" data-bs-dismiss="modal">Save</button>
 			                </div>
 				        </div>
 				    </div>
@@ -754,7 +794,26 @@
 				  </div>
 				</div>
 				
-            	<!-- Dead -->
+            	<table class="table table-responsive table-sm table-bordered">
+			      <thead class="table-light">
+			        <tr>
+			          <th colspan="4" class="text-center tex-fw">Order Information</th>
+			        </tr>
+			      </thead>
+			      <tbody>
+			        <tr>
+			          <td colspan="2">Owner Name: <b>${order.borrowerName}</b></td>
+			          <td colspan="2">OrderType: <b>${order.orderType}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Buyer Name: <b>${order.buyerName}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Address Given:<b>${order.address}</b></td>
+			        </tr>
+			      </tbody>
+			    </table>
+			    <!-- Dead -->
            	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-end align-items-center border border-dark p-1">
 			        <div>
 			            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
@@ -768,93 +827,111 @@
 			    </div>
 			    <c:if test="${order.orderDeedInfo.size() > 0}">
 				    <c:forEach var="deed" items="${order.orderDeedInfo}" varStatus="status">
-				        <div class="border border-dark">
-				            <div class="bg-light mt-1 p-2">
-				                <span>Part of Parcel/Out Sale: <b>${deed.outSale ? 'Yes' : 'No'}</b></span>
-				            </div>
-				            <table class="table table-striped table-bordered mt-2">
+				            <table class="table table-sm table-responsive table-bordered mt-1 p-1">
+				            	<thead>
+				            		<tr>
+				                        <td colspan="3">
+				                        	<div class="d-flex justify-content-between align-items-center">
+				                        		<span><strong>Current Deed Information</strong> </span>
+				                        		
+				                        		<c:if test="${deed.verified}">
+					                                <span>(Verified by: <b>${deed.verifiedBy}</b>)</span>
+					                            </c:if>
+					                            
+					                            <span>Last Saved: <b>${deed.createdBy} 
+					                           	 		<fmt:formatDate value="${deed.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b>
+					                           	</span>
+					                           	
+					                            <button type="button" id="editDeed" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+					                                data-bs-target="#currentDeedModal"
+					                                data-id="${deed.id}"
+					                                data-outsale="${deed.outSale}"
+					                                data-deedtype="${deed.deedType}"
+					                                data-otherstype="${deed.othersType}"
+					                                data-grantee="${deed.grantee}" 
+					                                data-grantor="${deed.grantor}"
+					                                data-groundrent="${deed.groundRent}"
+					                                data-duedt="${deed.dueDt}"
+					                                data-vestee="${deed.vestee}" 
+					                                data-blank="${deed.blank}" 
+					                                data-deedattached="${deed.deedAttached}" 
+					                                data-consideration="${deed.consideration}" 
+					                                data-armslength="${deed.armsLength}"
+					                                data-notarmslength="${deed.notArmsLength}" 
+					                                data-bk="${deed.bk}" 
+					                                data-pg="${deed.pg}" 
+					                                data-docid="${deed.docId}"
+					                                data-dt="${deed.dt}"
+					                                data-rec="${deed.rec}" 
+					                                data-comments="${deed.comments}"
+					                                data-verified="${deed.verified}"
+					                                >
+				                                	<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+				                            	</button>
+				                        	</div>
+				                        </td>
+				                    </tr>
+				                    <tr> <td colspan="3"> Part of Parcel/Out Sale: <b>${deed.outSale ? 'Yes' : 'No'}</b> </td></tr>
+				            	</thead>
 				                <tbody>
 				                    <tr>
-				                        <td colspan="4">
-				                        	<span><strong>Current Deed Information</strong> </span>
-				                            <c:if test="${deed.verified}">
-				                                <span>(Verified by: <b>${deed.verifiedBy}</b>)</span>
-				                            </c:if>
-				                            <span>Last Saved: ${deed.createdBy} | <b><fmt:formatDate value="${deed.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
-				                            <button type="button" id="editDeed" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
-				                                data-bs-target="#currentDeedModal"
-				                                data-id="${deed.id}"
-				                                data-outsale="${deed.outSale}"
-				                                data-deedtype="${deed.deedType}"
-				                                data-grantee="${deed.grantee}" 
-				                                data-grantor="${deed.grantor}"
-				                                data-vestee="${deed.vestee}" 
-				                                data-blank="${deed.blank}" 
-				                                data-deedAttached="${deed.deedAttached}" 
-				                                data-consideration="${deed.consideration}" 
-				                                data-armsLength="${deed.armsLength}"
-				                                data-notArmsLength="${deed.notArmsLength}" 
-				                                data-bk="${deed.bk}" 
-				                                data-pg="${deed.pg}" 
-				                                data-dt="${deed.dt}"
-				                                data-rec="${deed.rec}" 
-				                                data-comments="${deed.comments}"
-				                                data-verified="${deed.verified}"
-				                                >
-				                                <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
-				                            </button>
+				                        <td colspan="3">Deed Type: <strong>${deed.deedType}</strong>
+				                        	<strong>
+											    <c:choose>
+											        <c:when test="${deed.deedType == 'Others'}">
+											            ${deed.othersType}
+											        </c:when>
+											        <c:otherwise>
+											            ${deed.deedType}
+											        </c:otherwise>
+											    </c:choose>
+											</strong>
 				                        </td>
 				                    </tr>
 				                    <tr>
-				                        <td>Deed Type:</td>
-				                        <td><strong>${deed.deedType}</strong></td>
-				                        <td>Consideration:</td>
-				                        <td><strong>${deed.consideration}</strong></td>
+				                        <td colspan="3">Grantee: <strong>${deed.grantee}</strong></td>
 				                    </tr>
 				                    <tr>
-				                        <td>Grantee:</td>
-				                        <td><strong>${deed.grantee}</strong></td>
-				                        <td>Date:</td>
-				                        <td><strong><fmt:formatDate value="${deed.dt}" pattern="MM/dd/yyyy"/></strong></td>
+				                        <td colspan="3">Grantor: <strong>${deed.grantor}</strong></td>
 				                    </tr>
 				                    <tr>
-				                        <td>Grantor:</td>
-				                        <td><strong>${deed.grantor}</strong></td>
-				                        <td>Rec:</td>
-				                        <td><strong><fmt:formatDate value="${deed.rec}" pattern="MM/dd/yyyy"/></strong></td>
+				                        <td colspan="3">Vesting: <strong>${deed.vestee}</strong></td>
 				                    </tr>
 				                    <tr>
-				                        <td>Vestee:</td>
-				                        <td><strong>${deed.vestee}</strong></td>
-				                        <td>GroundRent:</td>
-				                        <td><strong></strong></td>
+				                        <td>Deed Attached: <strong>${deed.deedAttached ? 'Yes' : 'No'}</strong></td>
+				                        <td colspan="2">Consideration: <strong>${deed.consideration}</strong></td>
 				                    </tr>
 				                    <tr>
-				                        <td>Deed Attached:</td>
-				                        <td><strong>${deed.deedAttached ? 'Yes' : 'No'}</strong></td>
-				                        <td>Due Dates:</td>
-				                        <td><strong></strong></td>
+				                        <td>
+							        		Book/Page: BK: <strong>${deed.bk} </strong> PG:<strong>${deed.pg}</strong>
+							        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+							        		DocID: <strong>${deed.docId}</strong>
+							        	</td>
+							        	<td colspan="2">
+							            	Date: <strong><fmt:formatDate value="${deed.dt}" pattern="MM/dd/yyyy"/></strong>
+							            	&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+							            	Rec: <strong><fmt:formatDate value="${deed.rec}" pattern="MM/dd/yyyy"/></strong>
+							            </td>
 				                    </tr>
 				                    <tr>
-				                        <td>Book/Page: BK:</td>
-				                        <td><strong>${deed.bk} / ${deed.pg}</strong></td>
-				                        <td>Pg: DocID:</td>
-				                        <td><strong></strong></td>
+				                        <td>FEE SIMPLE</td>
+				                        <td colspan="2">
+				                        	GroundRent: <strong>${deed.groundRent}</strong> 
+				                        	&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+				                        	Due Dates: <strong><fmt:formatDate value="${deed.dueDt}" pattern="MM/dd/yyyy"/></strong>
+				                        </td>
 				                    </tr>
 				                    <tr>
-				                        <td colspan="4">
-						                    Comments: <strong>${deed.comments}</strong>
-						                </td>
+				                        <td colspan="3">Comments: <strong>${deed.comments}</strong> </td>
 				                    </tr>
 				                </tbody>
 				            </table>
-				        </div>
 				    </c:forEach>
 				</c:if>
 			    
 			    <!-- Deed Modal for Add/Edit -->
 			    <div class="modal modal-xl fade" id="currentDeedModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-			        <div class="modal-dialog border border-dark">
+			        <div class="modal-dialog modal-dialog-scrollable modal-xl border border-dark">
 			        	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderDeedInfo"
 			                    															 method="post" modelAttribute="deedInfo">
 			            <div class="modal-content">
@@ -876,11 +953,21 @@
 								 	<div class="col-md-4">
 										Deed Type:
 										<form:select class="form-select form-select-sm" id="currDeedType" path="deedType" required="true">
-											<form:option value="0">Select Deed Type</form:option>
+											<form:option value="">Select Deed Type</form:option>
 											<form:option value="Deed">Deed</form:option>
+											<form:option value="Warranty Deed">Warranty Deed</form:option>
+											<form:option value="Quit Claim Deed">Quit Claim Deed</form:option>
+											<form:option value="Deed in Lieu of fore closure">Deed in Lieu of fore closure</form:option>
+											<form:option value="Others">Others</form:option>
 								        </form:select>
 									</div>
-									<div class="col-md-4">
+									<div class="col-md-4" id="deedOthersTypeDiv" style="display: none;">
+										<label>Specify Others Type:</label>
+    									<form:input type="text" id="deedOthersType" class="form-control form-control-sm" path="othersType" />
+									</div>
+								 </div>
+								 <div class="row mb-2">
+								 	<div class="col-md-4">
 										<label>Grantee:</label>
 										<form:textarea class="form-control form-control-sm" path="grantee" />
 									</div>
@@ -902,9 +989,9 @@
 								<div class="row mt-2">
 									<div class="col-md-4">
 										Deed attached:
-										<form:select class="form-select form-select-sm" path="deedAttached" required="true">
-											<form:option value="1">Yes</form:option>
+										<form:select class="form-select form-select-sm" path="deedAttached">
 											<form:option value="0">No</form:option>
+											<form:option value="1">Yes</form:option>
 										</form:select>
 									</div>
 									<div class="col-md-4">
@@ -921,17 +1008,40 @@
 									</div>
 								</div>	
 								<div class="row mb-3 mt-3">
-									<div class="col-md-3">
+									<div class="col-md-2">
+										Doc Type:
+										<form:select class="form-select form-select-sm" path="docType" required="true">
+											<form:option value="Inst ID">Inst ID</form:option>
+											<form:option value="Doc ID">Doc ID</form:option>
+											<form:option value="CRFN">CRFN</form:option>
+											<form:option value="CRN">CRN</form:option>
+											<form:option value="File No">File No</form:option>
+											<form:option value="Foil No">Foil No</form:option>
+											<form:option value="Others">Others</form:option>
+										</form:select>
+									</div>
+									<div class="col-md-2">
 										BK:<form:input type="number" class="form-control form-control-sm" path="bk" />
 									</div>
-									<div class="col-md-3">
+									<div class="col-md-2">
 										PG:<form:input type="number" class="form-control form-control-sm" path="pg" />
 									</div>
-									<div class="col-md-3">
+									<div class="col-md-2">
+										Doc ID:<form:input class="form-control form-control-sm" path="docId" />
+									</div>
+									<div class="col-md-2">
 										Date:<form:input type="date" class="form-control form-control-sm" path="dt" />
 									</div>			
-									<div class="col-md-3">
+									<div class="col-md-2">
 										Rec:<form:input type="date" class="form-control form-control-sm" path="rec" />
+									</div>
+								</div>
+								<div class="row mb-1">
+									<div class="col-2">
+										Ground Rent:<form:input class="form-control form-control-sm" path="groundRent" />
+									</div>
+									<div class="col-2">
+										Due Date:<form:input type="date" class="form-control form-control-sm" path="dueDt" />
 									</div>
 								</div>
 								<div class="row mb-1">
@@ -945,8 +1055,8 @@
 								</div>
 			                </div>
 			                <div class="modal-footer">
-			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-			                    <button class="btn btn-primary">Save</button>
+			                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-xs btn-primary">Save</button>
 			                </div>
 			            </div>
 			            </form:form>
@@ -987,78 +1097,94 @@
 				        								data-verified="${order.orderMortgageInfo[0].verified}">Verify</button>
 				            </c:if>
 				            <button type="button" class="btn btn-xs btn-success" id="mortgageAddBtn" data-bs-toggle="modal"
-				            		 data-bs-target="#addMortgageModal">Add Mortgage</button>
+				            		 data-bs-target="#addMortgageModal">Add Mortgage/DOT/Assignment, etc</button>
 				        </div>
 				    </div>
 			   		<c:if test="${order.orderMortgageInfo.size() > 0}">
 			   			<c:forEach var="mortgage" items="${order.orderMortgageInfo}" varStatus="status">
-			   				<table class="table table-striped table-bordered mt-2">
+			   				<table class="table table-sm table-responsive table-bordered mt-2">
 						        <tbody>
 						        	<tr>
-						        		<td colspan="4">
-						        			<c:if test="${mortgage.verified}">
-											    <span><strong>Mortgage Information</strong> </span>
-									            <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
-											</c:if>
-									        <span>Last Saved: ${mortgage.createdBy} | <b><fmt:formatDate value="${mortgage.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
-						        			<button type="button" id="editMortgage" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
-					        						data-bs-target="#addMortgageModal" 
-				                                    data-id="${mortgage.id}"
-				                                    data-mgType="${mortgage.mortgageType}"
-				                                    data-mortagagor="${mortgage.mortagagor}"
-				                                    data-trustee="${mortgage.trustee}"
-				                                    data-mortagee="${mortgage.mortagee}"
-				                                    data-blank="${mortgage.blank}"
-				                                    data-amount="${mortgage.amount}"
-				                                    data-open="${mortgage.open}"
-				                                    data-close="${mortgage.close}"
-				                                    data-bk="${mortgage.bk}"
-				                                    data-pg="${mortgage.pg}"
-				                                    data-dt="${mortgage.dt}"
-				                                    data-rec="${mortgage.rec}" 
-				                                    data-maturityDt="${mortgage.maturityDt}"
-				                                    data-comments="${mortgage.comments}"
-				                                    data-verified="${mortgage.verified}" 
-				                                    >
-				                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
-				                            </button>
-						        		</td>
-						        	</tr>
+									    <td colspan="3">
+									        <div class="d-flex justify-content-between align-items-center">
+									        	<span><strong>Mortgage Information</strong></span>
+									        	
+								                <c:if test="${mortgage.verified}">
+								                    <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
+								                </c:if>
+								                
+									            <span>Last Saved: ${mortgage.createdBy} | 
+									            		<b><fmt:formatDate value="${mortgage.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></b>
+									            </span>
+									
+									            <!-- Right-aligned button -->
+									            <button type="button" id="editMortgage" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+									                data-bs-target="#addMortgageModal" 
+									                data-id="${mortgage.id}"
+									                data-mortgagetype="${mortgage.mortgageType}"
+									                data-otherstype="${mortgage.othersType}"
+									                data-mortagagor="${mortgage.mortagagor}"
+									                data-trustee="${mortgage.trustee}"
+									                data-mortagee="${mortgage.mortagee}"
+									                data-blank="${mortgage.blank}"
+									                data-amount="${mortgage.amount}"
+									                data-open="${mortgage.open}"
+									                data-close="${mortgage.close}"
+									                data-bk="${mortgage.bk}"
+									                data-pg="${mortgage.pg}"
+									                data-docid="${mortgage.docId}"
+									                data-dt="${mortgage.dt}"
+									                data-rec="${mortgage.rec}" 
+									                data-maturityDt="${mortgage.maturityDt}"
+									                data-comments="${mortgage.comments}"
+									                data-verified="${mortgage.verified}">
+									                <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+									            </button>
+									        </div>
+									    </td>
+									</tr>
 						            <tr>
-						                <td>Mortgagor Type:</td>
-						                <td><strong>${mortgage.mortgageType}</strong></td>
-						                <td>Amount:</td>
-						                <td><strong>${mortgage.amount}</strong></td>
-						            </tr>
-						            <tr>
-						                <td>Mortgagor(s):</td>
-						                <td><strong>${mortgage.mortagagor}</strong></td>
-						                <td>Date:</td>
-						                <td><strong><fmt:formatDate value="${mortgage.dt}" pattern="MM/dd/yyyy"/></strong></td>
-						            </tr>
-						            <tr>
-						                <td>Trustee:</td>
-						                <td><strong>${mortgage.trustee}</strong></td>
-						                <td>Rec:</td>
-						                <td><strong><fmt:formatDate value="${mortgage.rec}" pattern="MM/dd/yyyy"/></strong></td>
-						            </tr>
-						            <tr>
-						                <td>Mortgagee(s):</td>
-						                <td><strong>${mortgage.mortagee}</strong></td>
-						                <td>OpenEnd:</td>
-						                <td><strong>${mortgage.open ? 'Yes' : 'No'}</strong> 
-						                			| <span class="ms-4">Maturity Date:<strong><fmt:formatDate value="${mortgage.maturityDt}" pattern="MM/dd/yyyy"/> </strong></span></td>
-						            </tr>
-						            <tr>
-						                <td>Book/Page: BK:</td>
-						                <td><strong>${mortgage.bk}</strong></td>
-						                <td>Pg: DocID:</td>
-						                <td><strong>${mortgage.pg}</strong></td>
-						            </tr>
-						            <tr>
-						                <td colspan="4">
-						                    Comments: <strong>${mortgage.comments}</strong>
+						                <td colspan="3">Mortgagor Type: 
+						                	<strong>
+											    <c:choose>
+											        <c:when test="${mortgage.mortgageType == 'Others'}">
+											            ${mortgage.othersType}
+											        </c:when>
+											        <c:otherwise>
+											            ${mortgage.mortgageType}
+											        </c:otherwise>
+											    </c:choose>
+											</strong>
 						                </td>
+						            </tr>
+						            <tr>
+						                <td colspan="3">Mortgagor(s): <strong>${mortgage.mortagagor}</strong></td>
+						            </tr>
+						            <tr>
+						                <td colspan="3">Trustee: <strong>${mortgage.trustee}</strong></td>
+						            </tr>
+						            <tr>
+						                <td colspan="3">Mortgagee(s): <strong>${mortgage.mortagee}</strong></td>
+						            </tr>
+						            <tr>
+						                <td>
+							        		Book/Page: BK: <strong>${mortgage.bk} </strong> PG:<strong>${mortgage.pg}</strong>
+							        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+							        		DocID: <strong>${mortgage.docId}</strong>
+							        	</td>
+							        	<td colspan="2">
+							            	Date: <strong><fmt:formatDate value="${mortgage.dt}" pattern="MM/dd/yyyy"/></strong>
+							            	&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+							            	Rec: <strong><fmt:formatDate value="${mortgage.rec}" pattern="MM/dd/yyyy"/></strong>
+							            </td>
+						            </tr>
+						            <tr>
+						            	<td>Amount: <strong>${mortgage.amount}</strong></td>
+						            	<td>OpenEnd: <strong>${mortgage.open ? 'Yes' : 'No'}</strong> </td>
+						                <td>Maturity Date: <strong><fmt:formatDate value="${mortgage.maturityDt}" pattern="MM/dd/yyyy"/> </strong> </td>
+						            </tr>
+						            <tr>
+						                <td colspan="4"> Comments: <strong>${mortgage.comments}</strong> </td>
 						            </tr>
 						        </tbody>
 						    </table>
@@ -1081,14 +1207,18 @@
 		                        <div class="row mb-2">
 									<div class="col-md-4">
 										Mortgage Type:
-										<form:select id="mgType" class="form-select form-select-sm" path="mortgageType" required="true">
+										<form:select id="mgType" class="form-select form-select-sm" path="mortgageType">
 											<form:option value="">Select Mortgage Type</form:option>
 											<form:option value="Deed of Trust">Deed of Trust</form:option>
 											<form:option value="Assignment">Assignment</form:option>
+											<form:option value="Mortgage">Mortgage</form:option>
+											<form:option value="Others">Others</form:option>
 								        </form:select>
 								        <form:hidden id="mgId" path="id" />
 									</div>
-									<div class="col-md-4">
+									<div class="col-md-4" id="mgOthersTypeDiv" style="display: none;">
+										<label for="othersType">Specify Others Type:</label>
+    									<form:input type="text" id="mgOthersType" class="form-control form-control-sm" path="othersType" />
 									</div>
 								</div>
 								<div class="row mb-2">
@@ -1129,14 +1259,17 @@
 								</div>
 								<div class="row mt-3">
 									<div class="col-md-2">
+										Doc Id:<form:input id="mgDoc" class="form-control form-control-sm" path="docId" />
+									</div>
+									<div class="col-md-2 mt-3">
 										<form:checkbox id="mgBlank" class="form-check-input" path="blank"/>
 										<label>Blank</label>
 									</div>
-									<div class="col-md-2">
+									<div class="col-md-2 mt-3">
 										<form:checkbox id="mgOpen" class="form-check-input"  path="open" />
 								        <label>Open</label>
 									</div>
-									<div class="col-md-2">
+									<div class="col-md-2 mt-3">
 										<form:checkbox id="mgClose" class="form-check-input"  path="close" />
 										<label>Close</label>
 									</div>
@@ -1155,8 +1288,8 @@
 								</div>
 			                </div>
 			                <div class="modal-footer">
-			                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-			                    <button class="btn btn-primary">Save</button>
+			                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+			                    <button class="btn btn-xs btn-primary">Save</button>
 			                </div>
 			            </div>
 			            </form:form>
@@ -1193,87 +1326,122 @@
 				  </div>
 				</div>
 					
+				<table class="table table-responsive table-sm table-bordered">
+			      <thead class="table-light">
+			        <tr>
+			          <th colspan="4" class="text-center fw-bold">Order Information</th>
+			        </tr>
+			      </thead>
+			      <tbody>
+			        <tr>
+			          <td colspan="2">Owner Name: <b>${order.borrowerName}</b></td>
+			          <td colspan="2">OrderType: <b>${order.orderType}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Buyer Name: <b>${order.buyerName}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Address Given:<b>${order.address}</b></td>
+			        </tr>
+			      </tbody>
+			    </table>
 				<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
-				    <strong>Chain of Title</strong>
+				    <div class="flex-grow-1 text-center">
+				        <span class="fw-bold">Chain of Title</span>
+				    </div> 
 				    <div>
 				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 				        <c:if test="${order.orderChainOfTitle.size() > 0}">
-				        	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfChainOfTitleModal"
-				        							data-verified="${order.orderChainOfTitle[0].verified}">Verify</button>
+				            <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfChainOfTitleModal"
+				                data-verified="${order.orderChainOfTitle[0].verified}">Verify</button>
 				        </c:if>
-				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#chainOfTitleModal">Add</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#chainOfTitleModal">Add COT</button>
 				    </div>
 				</div>
 				<c:if test="${order.orderChainOfTitle.size() > 0}">
 				   <c:forEach var="title" items="${order.orderChainOfTitle}" varStatus="status">
-					<table class="table table-striped table-bordered mt-2">
-					    <tbody>
-					    	<tr>
-				        		<td colspan="4">
-				        			<div class="justify-content-between align-items-center">
-				        				<strong>${title.deedType} Information</strong>
-					        			<c:if test="${title.verified}">
-								            <span>(Verified by: <b>${title.verifiedBy}</b>)</span>
-										</c:if>
-										<span>Last Saved By: <b>${title.modifiedBy}</b></span>
-					        			<button type="button" id="editTitle" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
-				        						data-bs-target="#chainOfTitleModal" 
-			                                    data-id="${title.id}"
-			                                    data-deedType="${title.deedType}"
-			                                    data-grantee="${title.grantee}"
-			                                    data-grantor="${title.grantor}"
-			                                    data-vestee="${title.vestee}"
-			                                    data-deedAttached="${title.deedAttached}"
-			                                    data-consideration="${title.consideration}"
-			                                    data-armsLength="${title.armsLength}"
-			                                    data-notArmsLength="${title.notArmsLength}"
-			                                    data-bk="${title.bk}"
-			                                    data-pg="${title.pg}"
-			                                    data-dt="${title.dt}"
-			                                    data-rec="${title.rec}" 
-			                                    data-docId="${title.docId}"
-			                                    data-comments="${title.comments}"
-			                                    data-verified="${title.verified}" 
-			                                    >
-			                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
-			                            </button>
-		                            </div>
-				        		</td>
+					<table class="table table-sm table-responsive table-bordered mt-2">
+						<thead>
+							<tr>
+				        		<td colspan="2">
+								  <div class="d-flex justify-content-between align-items-center">
+								    <!-- Left-aligned COT -->
+								    <div class="flex-shrink-0">
+								        <strong>COT</strong>
+								    </div>
+								
+								    <!-- Center-aligned Verified By and Modified By -->
+								    <div class="d-flex flex-grow-1 justify-content-center">
+								        <span class="me-3">
+								            <c:if test="${title.verified}">
+								                (Verified by: <b>${title.verifiedBy}</b>)
+								            </c:if>
+								        </span>
+								        <span>
+								            Last Saved By: <b>${title.modifiedBy}</b>
+								        </span>
+								    </div>
+								
+								    <!-- Right-aligned Edit button -->
+								    <button
+								        type="button"
+								        id="editTitle"
+								        class="btn btn-sm btn-success"
+								        data-bs-toggle="modal"
+								        data-bs-target="#chainOfTitleModal"
+								        data-id="${title.id}"
+								        data-deedType="${title.deedType}"
+								        data-grantee="${title.grantee}"
+								        data-grantor="${title.grantor}"
+								        data-vestee="${title.vestee}"
+								        data-deedAttached="${title.deedAttached}"
+								        data-consideration="${title.consideration}"
+								        data-armsLength="${title.armsLength}"
+								        data-notArmsLength="${title.notArmsLength}"
+								        data-bk="${title.bk}"
+								        data-pg="${title.pg}"
+								        data-dt="${title.dt}"
+								        data-rec="${title.rec}"
+								        data-docId="${title.docId}"
+								        data-comments="${title.comments}"
+								        data-verified="${title.verified}">
+								        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15" alt="Edit">
+								    </button>
+								</div>
+								</td>
 				        	</tr>
+						</thead>
+					    <tbody>
 					        <tr>
-					            <td>Deed Type:</td>
-					            <td><strong>${title.deedType}</strong></td>
-					            <td>Consideration:</td>
-					            <td><strong>${title.consideration}</strong></td>
+					            <td colspan="2">Deed Type: <strong>${title.deedType}</strong></td>
 					        </tr>
 					        <tr>
-					            <td>Grantee:</td>
-					            <td><strong>${title.grantee}</strong></td>
-					            <td>Date:</td>
-					            <td><strong><fmt:formatDate value="${title.dt}" pattern="MM/dd/yyyy"/></strong></td>
+					            <td colspan="2">Grantee: <strong>${title.grantee}</strong></td>
 					        </tr>
 					        <tr>
-					            <td>Grantor:</td>
-					            <td><strong>${title.grantor}</strong></td>
-					            <td>Rec:</td>
-					            <td><strong><fmt:formatDate value="${title.rec}" pattern="MM/dd/yyyy"/></strong></td>
+					            <td colspan="2">Grantor: <strong>${title.grantor}</strong></td>
 					        </tr>
 					        <tr>
-					            <td>Vesting:</td>
-					            <td><strong>${title.vestee}</strong></td>
-					            <td>Book/Page: BK:</td>
-					            <td><strong>${title.bk} / ${title.pg}</strong></td>
+					            <td colspan="2">Vesting: <strong>${title.vestee}</strong></td>
 					        </tr>
 					        <tr>
-					            <td>Deed Attached:</td>
-					            <td><strong>${title.deedAttached}</strong></td>
-					            <td>Pg: DocID:</td>
-					            <td><strong>${title.docId}</strong></td>
+					            <td>Deed Attached: <strong>${title.deedAttached}</strong></td>
+					            <td>Consideration: <strong>${title.consideration}</strong></td>
 					        </tr>
 					        <tr>
-					            <td colspan="4">
-					                Comments:${title.comments}
+					        	<td>
+					        		Book/Page: BK: <strong>${title.bk} </strong> PG:<strong>${title.pg}</strong>
+					        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+					        		DocID: <strong>${title.docId}</strong>
+					        	</td>
+					        	<td>
+					            	Date: <strong><fmt:formatDate value="${title.dt}" pattern="MM/dd/yyyy"/></strong>
+					            	&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+					            	Rec: <strong><fmt:formatDate value="${title.rec}" pattern="MM/dd/yyyy"/></strong>
 					            </td>
+					        </tr>
+					        <tr>
+					            <td colspan="2"> Comments:${title.comments} </td>
 					        </tr>
 					    </tbody>
 					</table>
@@ -1319,7 +1487,7 @@
 							</div>
 							<div class="row mt-2">
 								<div class="col-md-3">
-									Deed attached:
+									Deed Attached:
 									<form:select class="form-select" id="titleDeedAttached" path="deedAttached">
 										<option value="YES">Yes</option>
 										<option value="NO">No</option>
@@ -1366,8 +1534,8 @@
 							</div>
 		                </div>
 		                <div class="modal-footer">
-		                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-		                    <button class="btn btn-primary" >Save</button>
+		                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+		                    <button class="btn btn-xs btn-primary" >Save</button>
 		                </div>
 		            </div>
 		            </form:form>
@@ -1402,15 +1570,37 @@
 				  </div>
 				</div>
 				
+				<table class="table table-responsive table-sm table-bordered">
+			      <thead class="table-light">
+			        <tr>
+			          <th colspan="4" class="text-center fw-bold">Order Information</th>
+			        </tr>
+			      </thead>
+			      <tbody>
+			        <tr>
+			          <td colspan="2">Owner Name: <b>${order.borrowerName}</b></td>
+			          <td colspan="2">OrderType: <b>${order.orderType}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Buyer Name: <b>${order.buyerName}</b></td>
+			        </tr>
+			        <tr>
+			          <td colspan="4">Address Given:<b>${order.address}</b></td>
+			        </tr>
+			      </tbody>
+			    </table>
+				
            	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1 mb-1">
-           	    	<strong>Judgments and Liens</strong>
+           	    	<div class="fw-bold text-center w-50">
+				        <span>Judgments and Liens</span>
+				    </div>
 			        <div>
 				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 				        <c:if test="${order.orderJudgLiens.size() > 0}">
 				        	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfJudgModal"
 				        							data-verified="${order.orderJudgLiens[0].verified}">Verify</button>
 				        </c:if>
-				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#judgModal">Add</button>
+				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#judgModal">Add Name</button>
 			        </div>
 			    </div>
 			    
@@ -1419,7 +1609,7 @@
 				    <div class="card">
 					    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
 					    	<span>
-					            <strong>JUDGMENTS, LIENS, LST PENDENTS Etc</strong>
+					            <strong>JUDGMENTS, LIENS, LIS PENDENS Etc</strong>
 					        </span>
 					    	<c:if test="${judg.verified}">
 						        <span>(Verified by: <b>${judg.verifiedBy}</b>)</span>
@@ -1449,7 +1639,7 @@
                                     data-verified="${judg.verified}"
                                     data-judgcases='${fn:escapeXml(judgCasesJson)}'
                                     data-action="edit">
-                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
                             </button>
 					    </div>
 					    <div class="card-body">
@@ -1481,7 +1671,7 @@
 						            </tr>
 						        </tbody>
 						    </table>
-							<table class="table table-striped table-bordered">
+							<table class="table table-sm table-responsive table-bordered">
 								<tbody>
 									<c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
 										<tr>
@@ -1529,7 +1719,7 @@
 				      <form:form  action="/order-management/orders/abstract/${orderId}/updateOrderJudgment" method="post" modelAttribute="judg">
 				        <div class="modal-content">
 				            <div class="modal-header">
-				                <h5 class="modal-title">JUDGMENT LIENS LIS, PENDENS Etc</h5>
+				                <h5 class="modal-title">JUDGMENTS, LIENS, LIS PENDENS Etc</h5>
 				                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 				            </div>
 				            <div class="modal-body">
@@ -1604,7 +1794,7 @@
 				                            <form:input class="form-control form-control-sm" id="other" path="other" />
 				                        </div>
 				                        <div class="col-md-2 mt-3">
-				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-xs mt-2">Add</button>
+				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-xs mt-2">Add Details</button>
 				                        </div>
 				                    </div>
 				                    <div class="case-row-section mb-1 border border-dark p-2">
@@ -1684,8 +1874,8 @@
 	                	<c:forEach var="cr" items="${order.orderCRs}" varStatus="status">
 		                    <tr>
 		                        <td>${status.index + 1}</td>
-		                        <td><strong>${cr.crRow}</strong></td>
-		                        <td>${cr.createdBy}</td>
+		                        <td style="width: 90%; white-space: normal; word-wrap: break-word; word-break: break-word;"><strong>${cr.crRow}</strong></td>
+		                        <td style="width: 20%;">${cr.createdBy}</td>
 		                        <td><button type="button" id="editCr" class="btn btn-xs btn-success" data-bs-toggle="modal"
 				        						data-bs-target="#crEasementModal" 
 			                                    data-crrowdata="${cr.crRow}"
@@ -1699,8 +1889,27 @@
 	                </table>
                 </c:if>
                 
+                <!-- Additional Information Section -->
 			    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark mt-2 p-1">
-			    	<!-- Verify Confirmation Modal -->
+			        <strong>Additional Information</strong>
+			         
+			        <span>   
+			       		 <c:if test="${addlInfo.verified}"> (Verified by: ${addlInfo.verifiedBy}) </c:if>
+			        </span>
+			        
+			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${addlInfo.modifiedBy} |
+			        			 <b><fmt:formatDate value="${addlInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if>
+			        </span>
+			        <div>
+			        	<c:if test="${addlInfo != null}">
+			        		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsAddlModal"
+			        								data-verified="${order.orderAddlInfo.verified}">Verify</button>
+			        	</c:if>
+			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
+			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
+			        </div>
+			        
+			        <!-- Verify Confirmation Modal -->
 					<div class="modal fade" id="verfCRsAddlModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 					  <div class="modal-dialog">
 					     <form:form action="/order-management/orders/abstract/${order.id}/verifyAddlData" method="post" modelAttribute="addlInfo">
@@ -1724,18 +1933,7 @@
 					      </form:form>
 					  </div>
 					</div>
-			    
-			        <span>  <strong>Additional Information <c:if test="${addlInfo.verified}"> (Verified by: ${addlInfo.verifiedBy}) </c:if> </strong>  </span>
-			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${addlInfo.modifiedBy} |
-			        			 <b><fmt:formatDate value="${addlInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if></span>
-			        <div>
-			        	<c:if test="${addlInfo != null}">
-			        		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfCRsAddlModal"
-			        								data-verified="${order.orderAddlInfo.verified}">Verify</button>
-			        	</c:if>
-			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
-			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
-			        </div>
+			        
                 </div>
                 <c:if test="${addlInfo.addlInfo != null}">
 	                <div class="bg-primary bg-opacity-10 border border-dark p-1">
@@ -1756,7 +1954,7 @@
 					                <div class="row mb-2">
 					                    <div class="col-md-10">
 					                        Easement Row:
-					                        <form:textarea rows="4" class="form-control form-control-sm" id="crR" path="crRow" required="true"/>
+					                        <form:textarea style="height: 100px;" class="form-control form-control-sm" id="crR" path="crRow" required="true"/>
 					                        <form:hidden id="crId" path="id"/>
 					                    </div>
 						                <div class="col-2 mt-4">
@@ -1766,8 +1964,8 @@
 					                </div>
 					            </div>
 					            <div class="modal-footer">
-					                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-					                <button class="btn btn-primary">Save</button>
+					                <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+					                <button class="btn btn-xs btn-primary">Save</button>
 					            </div>
 					        </div>
 				        </form:form>
@@ -1775,28 +1973,28 @@
 				</div>
 				
 				 <!-- Add/Edit Additional Information -->
-                <div class="modal modal-dialog-scrollable modal-xl fade" id="addlInfoModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="modal modal-xl fade" id="addlInfoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 				    <div class="modal-dialog">
-				    	<form:form  action="/order-management/orders/abstract/${order.id}/updateOrderAddlData" method="post" modelAttribute="order">
-					        <div class="modal-content">
-					            <div class="modal-header">
-					                <h5 class="modal-title">Additional Information</h5>
-					                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-					            </div>
-					            <div class="modal-body">
-					                <div class="row mb-2">
-					                    <div class="col-md-10">
-					                        Additional Info:
-					                        <form:textarea rows="4" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true"/>
-					                        <form:hidden id="addlId" path="orderAddlInfo.id"/>
-					                    </div>
-					                </div>
-					            </div>
-					             <div class="modal-footer">
-					                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-					                <button class="btn btn-primary">Save</button>
-					            </div>
-					        </div>
+				        <form:form action="/order-management/orders/abstract/${order.id}/updateOrderAddlData" method="post" modelAttribute="order">
+				            <div class="modal-content">
+				                <div class="modal-header">
+				                    <h5 class="modal-title">Additional Information</h5>
+				                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				                </div>
+				                <div class="modal-body">
+				                    <div class="row mb-2">
+				                        <div class="col-md-10">
+				                            <label for="addlIn">Additional Info:</label>
+				                            <form:textarea style="height: 200px;" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true" />
+				                            <form:hidden id="addlId" path="orderAddlInfo.id" />
+				                        </div>
+				                    </div>
+				                </div>
+				                <div class="modal-footer">
+				                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+				                    <button type="submit" class="btn btn-xs btn-primary">Save</button>
+				                </div>
+				            </div>
 				        </form:form>
 				    </div>
 				</div>
@@ -1830,19 +2028,70 @@
 				  </div>
 				</div>
             	
-            	<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
-            		<span>
+            	<c:if test="${not empty order.orderPropertyInfo}">
+	                <div class="card-header bg-secondary bg-secondary bg-opacity-50 d-flex justify-content-center align-items-center border border-dark p-1">
+					    <strong>Property Information</strong>
+					</div>
+				
+				    <div class="bg-light p-2">
+				        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
+				        <span class="ms-4">Search Date: <b><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy" /></b></span>
+				        <span class="ms-4">Land Records Certified/Good Through Date: <b id="goodThroughDate"></b></span>
+				    </div>
+				
+				    <table class="table table-sm table-responsive table-bordered mt-1">
+				        <tbody>
+				            <tr>
+				                <td colspan="4">Owner Name Searched: <strong>${order.borrowerName}</strong></td>
+				            </tr>
+				            <tr>
+				            	<td colspan="4">Buyer Name Searched: <strong>${order.buyerName}</strong></td>
+				            </tr>
+				            <tr>
+				                <td colspan="4">Address Searched: <strong>${order.address}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>State: <strong>${order.state}</strong></td>
+				                <td>County: <strong>${order.county}</strong></td>
+				                <td>Property Type: <strong>${order.propertyType}</strong></td>
+				                <td>Units: <strong>${order.orderPropertyInfo.unitNo}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>Section: <strong>${order.orderPropertyInfo.section}</strong></td>
+				                <td>Block: <strong>${order.orderPropertyInfo.block}</strong></td>
+				                <td>Lot: <strong>${order.orderPropertyInfo.lot}</strong></td>
+				                <td>Other Units: <strong>${order.orderPropertyInfo.otherUnits}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>Parcel ID: <strong>${order.parcelId}</strong></td>
+				                <td>Municipality: <strong>${order.orderPropertyInfo.municipality}</strong></td>
+				                <td>Plat: <strong>${order.orderPropertyInfo.plat}</strong></td>
+				                <td>Acres: <strong>${order.orderPropertyInfo.acres}</strong></td>
+				            </tr>
+				            <tr>
+				                <td>PrimaryRes: <strong>${order.orderPropertyInfo.primaryRes ? 'Yes' : 'No'} </strong></td>
+				                <td colspan="3">Sub Division: <strong>${order.orderPropertyInfo.subDiv}</strong></td>
+				            </tr>
+				            <tr>
+				                <td colspan="4">PU/HOA/PUD Information: <strong>${order.orderPropertyInfo.puHoa}</strong> </td>
+				            </tr>
+				        </tbody>
+				    </table>
+			    </c:if>
+			    
+			    <div class="bg-secondary bg-opacity-25 d-flex align-items-center border border-dark">
+				    <div class="flex-grow-1 text-center">
 				        <strong>Taxes and Assessment</strong>
-				    </span>
-			        <div>
-			            <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
-			            <c:if test="${order.orderTaxAssesments.size() > 0}">
-			            	<button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#verfTaxModal"
-			            							data-verified="${order.orderTaxAssesments[0].verified}">Verify</button>
-			           	</c:if>
-			            <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#taxAssesmentModal">Add</button>
-			        </div>
-			    </div>
+				    </div>
+				    <div class="d-flex justify-content-end">
+				        <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
+				        <c:if test="${order.orderTaxAssesments.size() > 0}">
+				            <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#verfTaxModal"
+				                data-verified="${order.orderTaxAssesments[0].verified}">Verify</button>
+				        </c:if>
+				        <button type="button" class="btn btn-xs btn-success m-1" data-bs-toggle="modal" data-bs-target="#taxAssesmentModal">Add</button>
+				    </div>
+				</div>
 			    <c:if test="${order.orderTaxAssesments.size() > 0}">
 				  <c:forEach var="tax" items="${order.orderTaxAssesments}" varStatus="status">
 				    <div class="card">
@@ -1867,7 +2116,7 @@
 						           data-taxadded="${tax.addlTaxAdded}" 
 						           data-comments="${tax.comments}"
 						           data-verified="${tax.verified}">
-		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="20" height="20">
+		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
 	                       </button>
 					    </div>
 					    <div class="card-body">
@@ -1878,7 +2127,7 @@
 			                	<p> <strong>Assessment Information</strong> </p>
 			                	<div class="row">
 			                		<div class="col-md-1">
-			                			Year: <strong>${tax.assessYear}</strong>
+			                			Assessment year: <strong>${tax.assessYear}</strong>
 			                		</div>
 			                		<div class="col-md-2">
 			                			Land: <strong>$${tax.land}</strong>
@@ -1887,7 +2136,7 @@
 			                			Building: <strong>$${tax.building}</strong>
 			                		</div>
 			                		<div class="col-md-2">
-			                			Value: <strong>$${tax.assessVal}</strong>
+			                			Assessed Value: <strong>$${tax.assessVal}</strong>
 			                		</div>
 			                		<div class="col-md-2">
 			                			Exemption Applied: <strong>${tax.exemption}</strong>
@@ -1923,7 +2172,7 @@
                   </c:forEach>
                 </c:if>
                 
-                <!--  Modal to to add/edit Tax/Assessments -->
+                <!--  Modal to add/edit Tax/Assessments -->
 			    <div class="modal modal-dialog-scrollable modal-xl fade" id="taxAssesmentModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 				    <div class="modal-dialog">
 				      <form:form  action="/order-management/orders/abstract/${order.id}/updateOrderTaxAssessment" method="post" modelAttribute="taxAssesment">
@@ -2025,7 +2274,7 @@
         
         <!-- Requirements Modal-- it will be referenced in the every tab -->
 		<div class="modal fade" id="requirementsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-	        <div class="modal-dialog modal-lg">
+	        <div class="modal-dialog modal-xl">
 	            <div class="modal-content">
 	                <div class="modal-header">
 	                    <h5 class="modal-title w-100">Requirements for the order</h5>
@@ -2034,7 +2283,6 @@
 	                <div class="modal-body">
 	                  <div class="container-fluid">
 	                    <div class="row">
-	                        <!-- Left side: Tab navigation -->
 	                        <div class="col-md-3">
 	                            <ul class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
 	                                <li class="nav-item" role="presentation">
@@ -2080,38 +2328,37 @@
 	                            </ul>
 	                        </div>
 	                        
-	                        <!-- Right side: Tab content -->
 	                        <div class="col-md-9">
 	                            <div class="tab-content" id="v-pills-tabContent">
 	                                <div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="tab1-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.deed24MonthCot}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.deed24MonthCot}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab2" role="tabpanel" aria-labelledby="tab2-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.mortgageAssocDocs}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.mortgageAssocDocs}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab3" role="tabpanel" aria-labelledby="tab3-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.judgments}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.judgments}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab4" role="tabpanel" aria-labelledby="tab4-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.estateSearch}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.estateSearch}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab5" role="tabpanel" aria-labelledby="tab5-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.taxes}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.taxes}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab6" role="tabpanel" aria-labelledby="tab6-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.platMap}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.platMap}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab7" role="tabpanel" aria-labelledby="tab7-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.crRow}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.crRow}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab8" role="tabpanel" aria-labelledby="tab8-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.pudHoa}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.pudHoa}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab9" role="tabpanel" aria-labelledby="tab9-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.bankruptcy}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.bankruptcy}</textarea>
 	                                </div>
 	                                <div class="tab-pane fade" id="tab10" role="tabpanel" aria-labelledby="tab10-tab">
-	                                    <textarea rows="10" cols="70">${order.orderRequirements.patriot}</textarea>
+	                                    <textarea rows="10" cols="130">${order.orderRequirements.patriot}</textarea>
 	                                </div>
 	                            </div>
 	                        </div>
@@ -2120,7 +2367,9 @@
 	                </div>
 	            </div>
 	        </div>
-	    </div> <!-- End of the requirements modal -->
+	    </div> 
+	    
+	    
 	    
 		<div id="warningAlert"class="alert alert-warning alert-dismissible fade" role="alert">
             <strong>Warning!</strong> Are you sure to delete it.
@@ -2139,32 +2388,17 @@
 <script>
    document.addEventListener("DOMContentLoaded", function() {
 	   
-	    const urlParams = new URLSearchParams(window.location.search);
-	    const tabId = urlParams.get("tab"); // e.g., "tax-tab"
-	    alert('tabId: '+tabId);
+        const today = new Date(); // Get today's date
+        const targetDate = addBusinessDays(today, 5);
+        const formattedDate = formatDate(targetDate);
 
-	    if (tabId) {
-	      // Remove active class from all tabs
-	     /*  document.querySelectorAll(".nav-link").forEach(tab => {
-	    	  alert('tab:'+tab);
-		      tab.classList.remove("active");
-		      tab.classList.remove("show");
-	      }); */
-
-	      const activeTab = document.getElementById(tabId);
-	      if(activeTab) {
-	    	  /* alert('activeTab:'+activeTab);
-	          activeTab.classList.add("active");
-	          activeTab.classList.add("show"); */
-	          activeTab.click();
-	      }
-
-	      
-	     /*  const tabInstance = bootstrap.Tab.getOrCreateInstance(activeTab);
-	      alert('tabInstance: '+tabInstance);
-	      tabInstance.show(); */
-	    }
-	   
+        const goodThroughDateElement = document.getElementById('goodThroughDate');
+        if (goodThroughDateElement) {
+            goodThroughDateElement.textContent = formattedDate;
+        } else {
+            console.error("Element with ID 'goodThroughDate' not found.");
+        }
+           
         $('#editRunSheetModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
 
@@ -2184,6 +2418,7 @@
             $('#verifiedInput').val(verified);
             $('#runSheetIdInput').val(runSheetId);
             $('#estateInput').val(button.data('estate') || '');
+            $('#piInput').val(button.data('pi') || '');
         });
         
         $('#runSheetDelConfModal').on('show.bs.modal', function(event) {
@@ -2193,16 +2428,29 @@
         	$('#delRunSheetIdInput').val(runSheetId);
         });
         
+        const mortgageTypeSelect = document.getElementById("mgType");
+        const othersTypeDiv = document.getElementById("mgOthersTypeDiv");
+        mortgageTypeSelect.addEventListener("change", function () {
+            if (mortgageTypeSelect.value === "Others") {
+                othersTypeDiv.style.display = "block";
+            } else {
+                othersTypeDiv.style.display = "none";
+            }
+        });
+        
         $('#addMortgageModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
-         
-      	    document.querySelector("#addMortgageModal select[name='mortgageType']").value = button.data('mgtype') || '';
+            var mgType = button.data('mortgagetype') || '';
+            $('#mgType').val(mgType);
+      	    //document.querySelector("#addMortgageModal select[name='mortgageType']").value = mgType;
+      	    //document.querySelector("#addMortgageModal input[name='othersType']").checked = button.data('otherstype') || '';
       		document.querySelector("#addMortgageModal input[name='deleted']").checked = false;
       	    document.querySelector("#addMortgageModal textarea[name='mortagagor']").value = button.data('mortagagor') || '';
       	    document.querySelector("#addMortgageModal textarea[name='trustee']").value = button.data('trustee') || '';
       	    document.querySelector("#addMortgageModal textarea[name='mortagee']").value = button.data('mortagee') || '';
       	    document.querySelector("#addMortgageModal input[name='bk']").value = button.data('bk') || '';
       	    document.querySelector("#addMortgageModal input[name='pg']").value = button.data('pg') || '';
+      	    document.querySelector("#addMortgageModal input[name='docId']").value = button.data('docid') || '';
       	    document.querySelector("#addMortgageModal input[name='dt']").value = button.data('dt')|| '';
       	    document.querySelector("#addMortgageModal input[name='rec']").value = button.data('rec') || '';
       	    document.querySelector("#addMortgageModal input[name='maturityDt']").value = button.data('maturitydt') || '';
@@ -2213,28 +2461,53 @@
       	    document.querySelector("#addMortgageModal textarea[name='comments']").value = button.data('comments') || '';
       	  	var mgId = button.data('id') !== undefined ? button.data('id') : 0;
       	    $('#mgId').val(mgId);
+      	    
+      	    if(mgType === "Others"){ 
+      	    	$('#mgOthersTypeDiv').show();
+      	    	$('#mgOthersType').val(button.data('otherstype') || '');
+      	    }
+      	    
+        });
+        
+        const deedTypeSelect = document.getElementById("currDeedType");
+        const deedOthersTypeDiv = document.getElementById("deedOthersTypeDiv");
+        deedTypeSelect.addEventListener("change", function () {
+            if (deedTypeSelect.value === "Others") {
+            	deedOthersTypeDiv.style.display = "block";
+            } else {
+            	deedOthersTypeDiv.style.display = "none";
+            }
         });
         
         $('#currentDeedModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
-      
+            var deedType = button.data('deedtype') || '';
             document.querySelector("#currentDeedModal input[name='outSale']").checked = button.data('outsale') || false;
-      	    document.querySelector("#currentDeedModal select[name='deedType']").value = button.data('deedtype') || '';
+      	    document.querySelector("#currentDeedModal select[name='deedType']").value = deedType;
       		document.querySelector("#currentDeedModal input[name='deleted']").checked = false;
       	    document.querySelector("#currentDeedModal textarea[name='grantee']").value = button.data('grantee') || '';
       	    document.querySelector("#currentDeedModal textarea[name='vestee']").value = button.data('vestee') || '';
       	    document.querySelector("#currentDeedModal textarea[name='grantor']").value = button.data('grantor') || '';
       	    document.querySelector("#currentDeedModal input[name='bk']").value = button.data('bk') || '';
       	    document.querySelector("#currentDeedModal input[name='pg']").value = button.data('pg') || '';
+      	    document.querySelector("#currentDeedModal input[name='docId']").value = button.data('docid') || '';
       	    document.querySelector("#currentDeedModal input[name='dt']").value = button.data('dt')|| '';
+      	    document.querySelector("#currentDeedModal input[name='dueDt']").value = button.data('duedt')|| '';
+      	    document.querySelector("#currentDeedModal input[name='groundRent']").value = button.data('groundrent')|| '';
       	    document.querySelector("#currentDeedModal input[name='rec']").value = button.data('rec') || '';
-      	    document.querySelector("#currentDeedModal select[name='deedAttached']").value = button.data('deedattached') || '';
+      	    document.querySelector("#currentDeedModal select[name='deedAttached']").value = button.data('deedattached') || 0;
+      	    //document.querySelector("#currentDeedModal input[name='deedAttached']").value = button.data('deedattached') || '';
       	    document.querySelector("#currentDeedModal input[name='consideration']").value = button.data('consideration') || '';
       	    document.querySelector("#currentDeedModal input[name='armsLength']").checked = button.data('armslength') || false;
       	    document.querySelector("#currentDeedModal input[name='notArmsLength']").checked = button.data('notarmslength') || false;
       	    document.querySelector("#currentDeedModal textarea[name='comments']").value = button.data('comments') || '';
       	    var deedId = button.data('id') !== undefined ? button.data('id') : 0;
       	    $('#deedId').val(deedId);
+      	    
+      	    if(deedType === "Others") {
+      	    	$('#deedOthersTypeDiv').show();
+      	    	$('#deedOthersType').val(button.data('otherstype') || '');
+      	    }
         });
         
        $('#chainOfTitleModal').on('show.bs.modal', function(event) {
@@ -2477,7 +2750,8 @@
        
     });
    
-   	const loggedInUser = document.getElementById('loggedInUser').value;
+   
+   	//const loggedInUser = document.getElementById('loggedInUser').value;
     $(document).ready(function () {
         const urlParams = new URLSearchParams(window.location.search);
         const tab = urlParams.get('tab');
@@ -2487,6 +2761,8 @@
              if ($(tabId).length) {
                  const tabElement = new bootstrap.Tab(tabId);
                  tabElement.show();
+                 var target = $(tabId).attr('data-bs-target');
+                 $(target).addClass('show active');
              }
         }
         
@@ -2615,6 +2891,27 @@
         });
     });
     
+    function addBusinessDays(startDate, daysToAdd) {
+        let date = new Date(startDate);
+        let addedDays = 0;
+        while (addedDays < daysToAdd) {
+            date.setDate(date.getDate() + 1);
+            const dayOfWeek = date.getDay();
+            if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                addedDays++;
+            }
+        }
+        return date;
+    }
+
+    function formatDate(date) {
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Add leading zero to month
+        const day = date.getDate().toString().padStart(2, '0'); // Add leading zero to day
+        const year = date.getFullYear();
+        const formattedDt = month + '/' + day +'/'+ year; // Format as MM/dd/yyyy
+        console.log('formattedDt: '+formattedDt);
+        return formattedDt;
+    }
    
 </script>    
     

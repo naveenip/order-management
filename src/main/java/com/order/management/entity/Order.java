@@ -50,7 +50,7 @@ public class Order {
     @Column(name = "status")
     private String status;
     
-    @Column(name= "move_to_status")
+    @Transient
     private String moveToStatus;
     
     @Column(name= "move_after_push_staus")
