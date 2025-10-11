@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
@@ -110,9 +111,10 @@ public class AbstractController {
 	
 	@PostMapping("/{orderId}/updateOrderRunSheet")
 	public String updateOrderRunSheet(@PathVariable("orderId") int orderId,
+			@RequestParam(required = false) boolean isAddrChanged,
 			@ModelAttribute("orderRunSheet") OrderRunSheet orderRunSheet, Model model) {
 		
-		orderService.updateRunSheet(orderId, orderRunSheet);
+		orderService.updateRunSheet(orderId, isAddrChanged, orderRunSheet);
 		return "redirect:/orders/abstract/" + orderId +"?tab=run-sheet-tab";
 	}
 	

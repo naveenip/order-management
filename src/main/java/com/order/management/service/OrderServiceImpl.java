@@ -187,8 +187,8 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public void updateRunSheet(int orderId, OrderRunSheet orderRunSheet) {
-		orderDao.updateRunSheet(orderId, orderRunSheet);
+	public void updateRunSheet(int orderId, boolean isAddrChanged, OrderRunSheet orderRunSheet) {
+		orderDao.updateRunSheet(orderId, isAddrChanged, orderRunSheet);
 	}
 	
 	@Override

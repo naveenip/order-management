@@ -50,7 +50,7 @@ public interface OrderService {
 	public void updateOrderSearchLink(int orderId, OrderSearchLinks link);
 	public void deleteOrderSearchLink(int orderId, OrderSearchLinks link);
 	public void updateWorkSheet(Order order);
-	public void updateRunSheet(int orderId, OrderRunSheet order);
+	public void updateRunSheet(int orderId, boolean isAddrChanged, OrderRunSheet order);
 	public void deleteRunSheet(int orderId, OrderRunSheet order);
 	public void updatePropertyInfo(Order order);
 	public void updateOrderInvoice(int orderId, OrderInvoice invoice);

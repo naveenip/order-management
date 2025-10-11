@@ -58,7 +58,7 @@ public interface OrderDAO {
 	
 	public void updateWorkSheet(Order order);
 	
-	public void updateRunSheet(int orderId, OrderRunSheet orderRunSheet);
+	public void updateRunSheet(int orderId, boolean isAddrChanged, OrderRunSheet orderRunSheet);
 	public void verifyRunSheet(int orderId, boolean verifyFlag);
 	public void deleteRunSheet(int orderId, OrderRunSheet orderRunSheet);
 	

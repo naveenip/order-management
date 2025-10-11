@@ -44,6 +44,7 @@ public class ClosingUpdateController {
 
 		model.addAttribute("order", order);
 		model.addAttribute("orderRunSheet", new OrderRunSheet());
+		model.addAttribute("orderRunSheet1", order.getOrderRunSheet().isEmpty() ? new OrderRunSheet() : order.getOrderRunSheet().get(0));
 		model.addAttribute("closingUpdate", order.getClosingUpdate()!=null ? order.getClosingUpdate() : new ClosingUpdate());
 		model.addAttribute("clud", new ClosingUpdate());
 		model.addAttribute("instDtl", new ClosingUpdateInstDtls());
@@ -55,9 +56,10 @@ public class ClosingUpdateController {
 	
 	@PostMapping("/{orderId}/updateOrderRunSheet")
 	public String updateOrderRunSheet(@PathVariable int orderId,
+			@RequestParam(required = false) boolean isAddrChanged,
 			@ModelAttribute OrderRunSheet orderRunSheet, Model model) {
 		
-		orderService.updateRunSheet(orderId, orderRunSheet);
+		orderService.updateRunSheet(orderId, isAddrChanged, orderRunSheet);
 		return "redirect:/orders/closingUpdate/" + orderId +"?tab=run-sheet-tab";
 	}
 	

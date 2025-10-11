@@ -111,8 +111,6 @@
         
             <!-- Run Sheet Tab -->
 			<div class="border border-dark p-3 tab-pane fade" id="run-sheet" role="tabpanel" aria-labelledby="run-sheet-tab">
-			    <form:form action="/order-management/orders/closingUpdate/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
-			    
 			       <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
 			       		<strong>Run Sheet</strong>
 			       		
@@ -157,8 +155,16 @@
 					    </div>
 			        </div>
 			        <div class="border border-dark p-2 mt-1">
-			            Address Changed: <form:checkbox class="form-check-input" path="addrChanged" style="transform: scale(1.4);"/>
-			            <%--  <form:hidden value="true" path="verified" /> --%>
+			            <c:if test="${order.orderRunSheet.size()> 0}">
+			        		<div class="border border-dark p-2 mt-1">
+					        	<form:form action="/order-management/orders/closingUpdate/${order.id}/updateOrderRunSheet?isAddrChanged=true" method="post" modelAttribute="orderRunSheet1">
+						            Address Changed: 
+						            <form:checkbox class="form-check-input" id="addrChanged" path="addrChanged" 
+						            style="transform: scale(1.4);" onchange="this.form.submit()"/>
+						            <form:hidden path="id"/>
+					            </form:form>
+					        </div>
+					    </c:if>
 			        </div>
 			        
 			        <div class="card mt-2">
@@ -238,7 +244,6 @@
 				            </div>
 			            </c:if>
 					</div>
-					</form:form>
 					
 					 <!-- Verification Confirmation Modal -->
 					 <div class="modal fade" id="verfRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">

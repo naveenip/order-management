@@ -512,46 +512,49 @@ public class OrderDaoImpl implements OrderDAO {
 
 
 	@Override
-	public void updateRunSheet(int orderId, OrderRunSheet orderRunSheet) {
+	public void updateRunSheet(int orderId, boolean isAddrChanged, OrderRunSheet orderRunSheet) {
 		Order orderEn = entityManager.find(Order.class, orderId);
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String loggedInUser = authentication.getName();
 		Date timeNow = new Date();
 		
 		List<OrderRunSheet> runSheetsEn = orderEn.getOrderRunSheet();
-		if(orderRunSheet.isVerified()) {
-			runSheetsEn.forEach(runSheetEn -> {
-				runSheetEn.setVerified(true);
-				runSheetEn.setVerifiedBy(loggedInUser);
-				runSheetEn.setModifiedBy(loggedInUser);
-				runSheetEn.setModifiedTs(timeNow);
-			});
-			
-		}
-		else if(runSheetsEn.isEmpty() || orderRunSheet.getId()==0) {
+//		if(orderRunSheet.isVerified()) {
+//			runSheetsEn.forEach(runSheetEn -> {
+//				runSheetEn.setVerified(true);
+//				runSheetEn.setVerifiedBy(loggedInUser);
+//				runSheetEn.setModifiedBy(loggedInUser);
+//				runSheetEn.setModifiedTs(timeNow);
+//			});
+//			
+//		}
+		if(runSheetsEn.isEmpty() || orderRunSheet.getId()==0) {
 			orderRunSheet.setCreatedBy(loggedInUser);
 			orderRunSheet.setCreatedTs(timeNow);
 			orderRunSheet.setModifiedBy(loggedInUser);
 			orderRunSheet.setModifiedTs(timeNow);
 			orderEn.addRunSheet(orderRunSheet);
+			logger.info("new run sheet added for the order "+orderId);
 		} else {
 			runSheetsEn.stream()
 			   .filter(runSheetEn -> runSheetEn.getId()== orderRunSheet.getId())
 			   .findFirst()
 			   .ifPresent(runSheetEn -> {
-				   runSheetEn.setFirstName(orderRunSheet.getFirstName());
-				   runSheetEn.setMiddleName(orderRunSheet.getMiddleName());
-				   runSheetEn.setLastName(orderRunSheet.getLastName());
-				   runSheetEn.setJudg(orderRunSheet.isJudg());
-				   runSheetEn.setYear(orderRunSheet.getYear());
+				   if(isAddrChanged) {
+					   runSheetEn.setAddrChanged(orderRunSheet.isAddrChanged());
+					   logger.info("Addr Change flag updated for the order "+orderId);
+				   } else {
+					   runSheetEn.setFirstName(orderRunSheet.getFirstName());
+					   runSheetEn.setMiddleName(orderRunSheet.getMiddleName());
+					   runSheetEn.setLastName(orderRunSheet.getLastName());
+					   runSheetEn.setJudg(orderRunSheet.isJudg());
+					   runSheetEn.setYear(orderRunSheet.getYear());
+					   runSheetEn.setEstate(orderRunSheet.getEstate());
+					   runSheetEn.setPi(orderRunSheet.isPi());
+					   logger.info("Run sheet details are updated for the order "+orderId);
+				   }
 				   runSheetEn.setModifiedBy(loggedInUser);
 				   runSheetEn.setModifiedTs(timeNow);
-				   runSheetEn.setEstate(orderRunSheet.getEstate());
-				   runSheetEn.setPi(orderRunSheet.isPi());
-				   runSheetEn.setAddrChanged(orderRunSheet.isAddrChanged());
-				   if(orderRunSheet.isAddrChanged()) {
-						runSheetEn.setAddrChanged(true);
-					}
 			   });
 		}
 		

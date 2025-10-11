@@ -192,7 +192,6 @@
         
             <!-- Run Sheet Tab -->
 			<div class="border border-dark p-3 tab-pane fade" id="run-sheet" role="tabpanel" aria-labelledby="run-sheet-tab">
-			    
 			       <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
 			       		<strong>Run Sheet</strong>
 			       		
@@ -239,7 +238,7 @@
 			        
 		        	<c:if test="${order.orderRunSheet.size()> 0}">
 		        		<div class="border border-dark p-2 mt-1">
-				        	<form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet1">
+				        	<form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet?isAddrChanged=true" method="post" modelAttribute="orderRunSheet1">
 					            Address Changed: 
 					            <form:checkbox class="form-check-input" id="addrChanged" path="addrChanged" 
 					            style="transform: scale(1.4);" onchange="this.form.submit()"/>
