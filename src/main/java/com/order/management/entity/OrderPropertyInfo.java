@@ -78,6 +78,30 @@ public class OrderPropertyInfo {
 	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
 	@Column (name="modified_ts")
 	private Date modifiedTs;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="certified_dt")
+	private Date certifiedDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="judg_certified_dt")
+	private Date judgCertifiedDt;
+	
+	public Date getJudgCertifiedDt() {
+		return judgCertifiedDt;
+	}
+
+	public void setJudgCertifiedDt(Date judgCertifiedDt) {
+		this.judgCertifiedDt = judgCertifiedDt;
+	}
+
+	public Date getCertifiedDt() {
+		return certifiedDt;
+	}
+
+	public void setCertifiedDt(Date certifiedDt) {
+		this.certifiedDt = certifiedDt;
+	}
 
 	public int getId() {
 		return id;

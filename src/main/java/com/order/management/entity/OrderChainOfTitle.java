@@ -34,6 +34,9 @@ public class OrderChainOfTitle {
 	@Column (name="deed_type")
 	private String deedType;
 	
+	@Column (name="deed_others_type")
+	private String titleDeedOthersType;
+	
 	@Column (name="grantee")
 	private String grantee;
 	
@@ -60,6 +63,9 @@ public class OrderChainOfTitle {
 	
 	@Column (name="page")
 	private String pg;
+	
+	@Column (name="doc_type")
+	private String docType;
 	
 	@Column (name="doc_id")
 	private String docId;
@@ -95,6 +101,22 @@ public class OrderChainOfTitle {
 	@Column (name="modified_ts")
 	private Date modifiedTs;
 	
+	public String getTitleDeedOthersType() {
+		return titleDeedOthersType;
+	}
+
+	public void setTitleDeedOthersType(String titleDeedOthersType) {
+		this.titleDeedOthersType = titleDeedOthersType;
+	}
+	
+	public String getDocType() {
+		return docType;
+	}
+
+	public void setDocType(String docType) {
+		this.docType = docType;
+	}
+
 	@Transient
 	private boolean deleted;
 

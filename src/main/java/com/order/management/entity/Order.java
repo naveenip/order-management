@@ -167,6 +167,15 @@ public class Order {
     @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
     private OrderAdditionalInfo orderAddlInfo;
     
+    @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
+    private OrderLegalInfo orderLegalInfo;
+    
+    @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
+    private ClosingUpdate closingUpdate;
+    
+    @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
+    private TaxDetails taxDtls;
+    
     @LazyCollection(LazyCollectionOption.FALSE)
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderAdditionalCosts> orderAddlCosts = new ArrayList<>();
@@ -234,6 +243,7 @@ public class Order {
     @LazyCollection(LazyCollectionOption.FALSE)
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpecialRequirement> orderSplRequirements =  new ArrayList<>();
+    
     
     public void addSplRequirement(SpecialRequirement req) {
     	orderSplRequirements.add(req);
@@ -382,9 +392,10 @@ public class Order {
     	judgLien.setOrder(this);
     }
     
-    public void removeJudgLiens(OrderJudgLiens judgLien) {
-    	orderJudgLiens.remove(judgLien);
+    public boolean removeJudgLiens(OrderJudgLiens judgLien) {
+    	boolean removed = orderJudgLiens.remove(judgLien);
     	judgLien.setOrder(null);
+    	return removed;
     }
     
     public void addTaxAssessments(OrderTaxAssesment taxAssessment) {
@@ -733,6 +744,13 @@ public class Order {
 			orderAddlInfo.setOrder(this);
 		}
 	}
+	
+	public void setOrderLegalInfo(OrderLegalInfo orderLegalInfo) {
+		this.orderLegalInfo = orderLegalInfo;
+		if(orderLegalInfo != null) {
+			orderLegalInfo.setOrder(this);
+		}
+	}
 
 	public void setOrderInvoice(OrderInvoice orderInvoice) {
 		this.orderInvoice = orderInvoice;
@@ -803,6 +821,10 @@ public class Order {
 	
 	public OrderAdditionalInfo getOrderAddlInfo() {
 		return orderAddlInfo;
+	}
+	
+	public OrderLegalInfo getOrderLegalInfo() {
+		return orderLegalInfo;
 	}
 
 	public List<OrderDeedInfo> getOrderDeedInfo() {
@@ -908,6 +930,27 @@ public class Order {
 	public void setClientEmailId(String clientEmailId) {
 		this.clientEmailId = clientEmailId;
 	}
-	
+
+	public ClosingUpdate getClosingUpdate() {
+		return closingUpdate;
+	}
+
+	public TaxDetails getTaxDtls() {
+		return taxDtls;
+	}
+
+	public void setClosingUpdate(ClosingUpdate closingUpdate) {
+		this.closingUpdate = closingUpdate;
+		if(closingUpdate!=null) {
+			closingUpdate.setOrder(this);
+		}
+	}
+
+	public void setTaxDtls(TaxDetails taxDtls) {
+		this.taxDtls = taxDtls;
+		if(taxDtls!=null) {
+			taxDtls.setOrder(this);
+		}
+	}
 	
 }

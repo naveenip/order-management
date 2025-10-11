@@ -11,6 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -36,15 +37,27 @@ public class JudgmentCase {
 	@Column(name="CASE_NO")
 	private String caseNo;
 	
-	@DateTimeFormat(pattern = "MM/dd/yyyy")
+	@Column(name="DOCKET_NO")
+	private String docketNo;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Column(name="RECORDED_DT")
 	private Date recordedDt;
 	
-	@Column(name="pg_bk_inst_no")
-	private String pgBkInstNo;
+	@Column(name="doc_type")
+	private String caseDocType;
+	
+	@Column(name="doc_id")
+	private String docId;
+	
+	@Column(name="pg_no")
+	private String casePgNo;
+	
+	@Column(name="bk_no")
+	private String caseBkNo;
 	
 	@Column(name="amount")
-	private BigDecimal amount;
+	private BigDecimal caseAmt;
 	
 	@Column(name="plaintiff")
 	private String plaintiff;
@@ -68,7 +81,10 @@ public class JudgmentCase {
 	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
 	@Column (name="modified_ts")
 	private Date modifiedTs;
-
+	
+	@Transient
+	private boolean deleted;
+	
 	public int getId() {
 		return id;
 	}
@@ -85,16 +101,28 @@ public class JudgmentCase {
 		return caseNo;
 	}
 
+	public String getDocketNo() {
+		return docketNo;
+	}
+
 	public Date getRecordedDt() {
 		return recordedDt;
 	}
 
-	public String getPgBkInstNo() {
-		return pgBkInstNo;
+	public String getDocId() {
+		return docId;
 	}
 
-	public BigDecimal getAmount() {
-		return amount;
+	public String getCasePgNo() {
+		return casePgNo;
+	}
+
+	public String getCaseBkNo() {
+		return caseBkNo;
+	}
+
+	public BigDecimal getCaseAmt() {
+		return caseAmt;
 	}
 
 	public String getPlaintiff() {
@@ -141,16 +169,28 @@ public class JudgmentCase {
 		this.caseNo = caseNo;
 	}
 
+	public void setDocketNo(String docketNo) {
+		this.docketNo = docketNo;
+	}
+
 	public void setRecordedDt(Date recordedDt) {
 		this.recordedDt = recordedDt;
 	}
 
-	public void setPgBkInstNo(String pgBkInstNo) {
-		this.pgBkInstNo = pgBkInstNo;
+	public void setDocId(String docId) {
+		this.docId = docId;
 	}
 
-	public void setAmount(BigDecimal amount) {
-		this.amount = amount;
+	public void setCasePgNo(String casePgNo) {
+		this.casePgNo = casePgNo;
+	}
+
+	public void setCaseBkNo(String caseBkNo) {
+		this.caseBkNo = caseBkNo;
+	}
+
+	public void setCaseAmt(BigDecimal caseAmt) {
+		this.caseAmt = caseAmt;
 	}
 
 	public void setPlaintiff(String plaintiff) {
@@ -181,5 +221,20 @@ public class JudgmentCase {
 		this.modifiedTs = modifiedTs;
 	}
 
-	
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	public String getCaseDocType() {
+		return caseDocType;
+	}
+
+	public void setCaseDocType(String caseDocType) {
+		this.caseDocType = caseDocType;
+	}
+
 }

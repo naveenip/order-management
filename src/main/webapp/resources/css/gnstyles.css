@@ -9,6 +9,8 @@ body {
     color: #333; /* Standard text color */
     margin: 0;
     padding: 0;
+    
+    padding-bottom: 60px;
 }
 
 .card {
@@ -37,6 +39,18 @@ a:hover {
     padding: 0.25rem 0.5rem; /* Smaller padding */
     line-height: 1.5; /* Adjust line height */
     border-radius: 0.2rem; /* Optional: smaller border radius */
+}
+
+.edit-del-img {
+	width: 11px;
+	height: 13px;
+}
+
+.edit-del-btn-xs {
+    font-size: 0.60rem; /* Smaller font size */
+    padding: 0.25rem 0.5rem; /* Smaller padding */
+    line-height: 1.4; /* Adjust line height */
+    border-radius: -0.5rem; /* Optional: smaller border radius */
 }
 
 .modal-body {

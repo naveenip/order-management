@@ -38,6 +38,9 @@ public class OrderMortgageInfo {
 	@Column (name="trustee")
 	private String trustee;
 	
+	@Column (name="lender")
+	private String lender;
+	
 	@Column (name="mortagee")
 	private String mortagee;
 	
@@ -58,6 +61,9 @@ public class OrderMortgageInfo {
 	
 	@Column (name="page")
 	private String pg;
+	
+	@Column (name="doc_type")
+	private String docType;
 	
 	@Column (name="doc_id")
 	private String docId;
@@ -117,6 +123,14 @@ public class OrderMortgageInfo {
 
 	public String getMortagagor() {
 		return mortagagor;
+	}
+
+	public String getLender() {
+		return lender;
+	}
+
+	public void setLender(String lender) {
+		this.lender = lender;
 	}
 
 	public String getTrustee() {
@@ -293,6 +307,14 @@ public class OrderMortgageInfo {
 
 	public void setDocId(String docId) {
 		this.docId = docId;
+	}
+	
+	public String getDocType() {
+		return docType;
+	}
+
+	public void setDocType(String docType) {
+		this.docType = docType;
 	}
 
 	public String getOthersType() {

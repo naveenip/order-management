@@ -4,11 +4,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,7 +24,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.google.gson.Gson;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderAdditionalInfo;
@@ -33,11 +31,11 @@ import com.order.management.entity.OrderCRs;
 import com.order.management.entity.OrderChainOfTitle;
 import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderJudgLiens;
+import com.order.management.entity.OrderLegalInfo;
 import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPropertyInfo;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.entity.OrderTaxAssesment;
-import com.order.management.model.JudgmentCaseModal;
 import com.order.management.service.OrderService;
 
 @Controller
@@ -51,69 +49,55 @@ public class AbstractController {
 	
 
 	@GetMapping("/{orderId}")
-	public String showAbstarctPage(@PathVariable("orderId") int orderId, Model model) {
+	public String showAbstarctPage(@PathVariable int orderId, Model model) {
 		Order order = orderService.getOrderDetails(orderId);
 		boolean isAstractDownload = orderService.verifyAbstractDownloadCriteria(order);
 
 		model.addAttribute("order", order);
 		model.addAttribute("orderRunSheet", new OrderRunSheet());
+		model.addAttribute("orderRunSheet1", order.getOrderRunSheet().isEmpty() ? new OrderRunSheet() : order.getOrderRunSheet().get(0)); 
 		model.addAttribute("propInfo", order.getOrderPropertyInfo()==null ? new OrderPropertyInfo() : order.getOrderPropertyInfo());
 		model.addAttribute("deedInfo", new OrderDeedInfo());
 		model.addAttribute("mortgageInfo", new OrderMortgageInfo());
+		model.addAttribute("legalInfo", new OrderLegalInfo());
 		model.addAttribute("title", new OrderChainOfTitle());
 		model.addAttribute("judg", new OrderJudgLiens());
+		JudgmentCase judgCaseDtls = new JudgmentCase();
+		judgCaseDtls.setJudgLien(new OrderJudgLiens());
+		model.addAttribute("judgCaseDtls", judgCaseDtls);
 		model.addAttribute("crs", new OrderCRs());
 		model.addAttribute("addlInfo", order.getOrderAddlInfo()==null ? new OrderAdditionalInfo() : order.getOrderAddlInfo());
 		model.addAttribute("taxAssesment", new OrderTaxAssesment());
 		model.addAttribute("isAbstractDownload", isAstractDownload);
 
 		List<String> caseTypes = Arrays.asList(
-                "JUDGMENT", "FORECLOSURE CASE", "LIEN", "FEDDRAL TAX LIEN",
+                "JUDGMENT", "FORECLOSURE CASE", "LIEN", "FEDERAL TAX LIEN",
                 "STATE TAX LIEN", "STATEMENT OF LIEN", "LIS PENDENS",
                 "UNIFORM COMMERCIAL CODE(UCC)", "OTHERS"
         );
         
-		String judgCasesJson = "";
 		try {
 			List<OrderJudgLiens> judgLiens = order.getOrderJudgLiens();
 			if(judgLiens.size()>0) {
-				SimpleDateFormat df = new SimpleDateFormat("MM/dd/yyyy");
-				List<JudgmentCaseModal> caseList = new ArrayList<JudgmentCaseModal>();
 				for(OrderJudgLiens j: judgLiens) {
 					List<JudgmentCase> cases = j.getJudgCases();
+					cases.sort(Comparator.comparing(JudgmentCase::getRecordedDt)); //Sorting to display oldest case first
 					Map<String, Integer> caseTypeMap = caseTypes.stream()
 			                .collect(Collectors.toMap(caseType -> caseType, caseType -> 0));
 					for(JudgmentCase c: cases) {
-						JudgmentCaseModal jc = new JudgmentCaseModal();
-						jc.setId(c.getId());
-						jc.setJudgLienId(j.getId());
-						jc.setAmount(c.getAmount());
-						jc.setCaseNo(c.getCaseNo());
 						String caseType = c.getCaseType();
-						jc.setCaseType(c.getCaseType());
-						jc.setComments(c.getComments());
-						jc.setDependent(c.getDependent());
-						jc.setId(c.getId());
-						jc.setPgBkInstNo(c.getPgBkInstNo());
-						jc.setPlaintiff(c.getPlaintiff());
-						jc.setRecordedDt(df.format(c.getRecordedDt()));
-						jc.setCaseType(c.getCaseType());
-						caseList.add(jc);
 						
 						if(caseTypes.contains(caseType)) {
 							caseTypeMap.put(caseType, caseTypeMap.get(c.getCaseType())+1);
 						}
 					}
-					Gson gson = new Gson();
-					judgCasesJson = gson.toJson(caseList);
-					
-					j.setJud(caseTypeMap.get("JUDGMENT")>0 ? caseTypeMap.get("JUDGMENT").toString() : "X");
-					j.setFtl(caseTypeMap.get("FEDDRAL TAX LIEN")>0 ? caseTypeMap.get("FEDDRAL TAX LIEN").toString() : "X");
-					j.setStl(caseTypeMap.get("STATE TAX LIEN")>0 ? caseTypeMap.get("STATE TAX LIEN").toString() : "X");
-					j.setLiens(caseTypeMap.get("LIEN")>0 ? caseTypeMap.get("LIEN").toString() : "X");
-					j.setLis(caseTypeMap.get("LIS PENDENS")>0 ? caseTypeMap.get("LIS PENDENS").toString() : "X");
-					j.setUcc(caseTypeMap.get("UNIFORM COMMERCIAL CODE(UCC)")>0 ? caseTypeMap.get("UNIFORM COMMERCIAL CODE(UCC)").toString() : "X");
-					j.setOther(caseTypeMap.get("OTHERS")>0 ? caseTypeMap.get("OTHERS").toString() : "X");
+					j.setJudgTemp(j.getJud() + caseTypeMap.getOrDefault("JUDGMENT",0) + caseTypeMap.getOrDefault("FORECLOSURE CASE",0));
+					j.setFtlTemp(j.getFtl() + caseTypeMap.getOrDefault("FEDERAL TAX LIEN",0));
+					j.setStlTemp(j.getStl() + caseTypeMap.getOrDefault("STATE TAX LIEN",0));
+					j.setLienTemp(j.getLiens() + caseTypeMap.getOrDefault("LIEN",0) + caseTypeMap.getOrDefault("STATEMENT OF LIEN",0));
+					j.setLisTemp(j.getLis() + caseTypeMap.getOrDefault("LIS PENDENS",0));
+					j.setUccTemp(j.getUcc() + caseTypeMap.getOrDefault("UNIFORM COMMERCIAL CODE(UCC)",0));
+					j.setOtherTemp(j.getOther() +  caseTypeMap.getOrDefault("OTHERS",0));
 				}
 			}
 		} catch (Exception e) {
@@ -121,7 +105,6 @@ public class AbstractController {
 			e.printStackTrace();
 		}
 
-		model.addAttribute("judgCasesJson", judgCasesJson);
 		return "abstract";
 	}
 	
@@ -199,6 +182,20 @@ public class AbstractController {
 		return "redirect:/orders/abstract/" + orderId +"?tab=dead-mortgage-legal-tab";
 	}
 	
+	@PostMapping("/{orderId}/updateOrderLegalInfo")
+	public String updateOrderLegalInfo(@PathVariable("orderId") int orderId, @ModelAttribute("legalInfo") Order order, Model model) {
+		
+		orderService.updateOrderLegalInfo(orderId, order.getOrderLegalInfo());
+		return "redirect:/orders/abstract/" + orderId +"?tab=dead-mortgage-legal-tab";
+	}
+	
+	@PostMapping("/{orderId}/verifyOrderLegalInfo")
+	public String verifyOrderLegalInfo(@PathVariable("orderId") int orderId, @ModelAttribute("legalInfo") OrderLegalInfo legalInfo) {
+		
+		orderService.verifyOrderLegalInfo(orderId, legalInfo.isVerified());
+		return "redirect:/orders/abstract/" + orderId +"?tab=dead-mortgage-legal-tab";
+	}
+	
 	@PostMapping("/{orderId}/updateOrderChainOfTitle")
 	public String updateOrderChainOfTitle(@PathVariable("orderId") int orderId,
 			@ModelAttribute("title") OrderChainOfTitle title, Model model) {
@@ -218,6 +215,13 @@ public class AbstractController {
 	public String updateOrderJudgment(@PathVariable("orderId") int orderId, @ModelAttribute("judg") OrderJudgLiens judg, Model model) {
 		
 		orderService.updateOrderJudgments(orderId, judg);
+		return "redirect:/orders/abstract/" + orderId +"?tab=judge-lines-tab";
+	}
+	
+	@PostMapping("/{orderId}/updateOrderJudgmentCaseDtls")
+	public String updateOrderJudgment(@PathVariable("orderId") int orderId, @ModelAttribute("judgCaseDtls") JudgmentCase judgCaseDtls, Model model) {
+		
+		orderService.updateOrderJudgCaseDtls(orderId, judgCaseDtls.getJudgLien().getId(), judgCaseDtls);
 		return "redirect:/orders/abstract/" + orderId +"?tab=judge-lines-tab";
 	}
 	

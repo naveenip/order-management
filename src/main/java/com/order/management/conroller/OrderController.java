@@ -4,17 +4,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletResponse;
@@ -22,7 +20,6 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.datetime.DateFormatter;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,39 +31,21 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.order.management.dao.OrderDAO;
-import com.order.management.dao.OrderDaoImpl;
 import com.order.management.entity.InvoiceComments;
-import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderAdditionalCosts;
-import com.order.management.entity.OrderAdditionalInfo;
 import com.order.management.entity.OrderCEDtls;
-import com.order.management.entity.OrderCRs;
-import com.order.management.entity.OrderChainOfTitle;
 import com.order.management.entity.OrderComments;
-import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderGeneralChk;
-import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJLChk;
-import com.order.management.entity.OrderJudgLiens;
-import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPIPDtls;
-import com.order.management.entity.OrderPropertyInfo;
 import com.order.management.entity.OrderQueryInvDtls;
 import com.order.management.entity.OrderRequirements;
-import com.order.management.entity.OrderRunSheet;
-import com.order.management.entity.OrderSearchLinks;
 import com.order.management.entity.OrderTaskDtls;
-import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderTaxChk;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
-import com.order.management.model.JudgmentCaseModal;
 import com.order.management.model.OrderModal;
 import com.order.management.service.OrderService;
 
@@ -108,13 +87,17 @@ public class OrderController {
 		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
         Gson gson = new Gson();
         String stateCountyMapJson = gson.toJson(stateCountyMap);
+        
+        LocalDate currentDate = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMM");
+        String orderRefNoPrefix = currentDate.format(formatter);
+        logger.info("orderRefNoPrefix: "+orderRefNoPrefix);
 		
         List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
 		model.addAttribute("stateCountyMap", stateCountyMapJson);
 		model.addAttribute("states", states);
 		model.addAttribute("order", newOrder);
-		model.addAttribute("orderSplReq", new SpecialRequirement());
-		
+		model.addAttribute("orderRefNoPrefix",orderRefNoPrefix);
 		return "orderForm";
 	}
 	

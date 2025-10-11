@@ -1,6 +1,7 @@
 package com.order.management.conroller;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.Order;
+import com.order.management.entity.OrderAdditionalCosts;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.service.OrderService;
@@ -41,7 +43,15 @@ public class InvoiceController {
 		if(order.getOrderInvoice() == null) {
 			order.setOrderInvoice(new OrderInvoice());
 		}
+		BigDecimal addlCost = BigDecimal.ZERO;
+		if(!order.getOrderAddlCosts().isEmpty()) {
+			addlCost = order.getOrderAddlCosts().stream()
+									 .map(OrderAdditionalCosts::getCost)
+									 .reduce(BigDecimal.ZERO, BigDecimal::add);
+		}
+		
 		model.addAttribute("order", order);
+		model.addAttribute("totAddlCost", addlCost);
 		
 		return "addInvoice";
 	}

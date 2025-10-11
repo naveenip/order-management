@@ -26,6 +26,8 @@
 	type="image/icon type">
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/resources/css/gnstyles.css">
+<link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <style>
 /* Custom styles for the background and borders */
@@ -287,6 +289,8 @@
 									<form:option value="COMPLETED">Completed</form:option>
 									<form:option value="SENT">SENT</form:option>
 									<form:option value="RCVD">Received</form:option>
+									<form:option value="ADDL_INFO">Additional Info</form:option>
+									<form:option value="FEE_APPROVAL">Fee Approval</form:option>
 								</form:select>
 							</div>
 							<div class="col-md-4"></div>
@@ -308,9 +312,16 @@
 								</form:select>
 							</div>
 							<div class="col-md-2 mt-4">
-								<a
-									href="${pageContext.request.contextPath}/orders/abstract/${orderId}?tab=run-sheet-tab"
-									class="text-dark float-end bg-warning">ABSTRACT</a>
+								<c:choose>
+								    <c:when test="${order.orderType eq 'Closing Update'}">
+								        <a href="${pageContext.request.contextPath}/orders/closingUpdate/${orderId}?tab=run-sheet-tab"
+								           class="text-dark float-end bg-warning">Closing Update</a>
+								    </c:when>
+								    <c:otherwise>
+								        <a href="${pageContext.request.contextPath}/orders/abstract/${orderId}?tab=run-sheet-tab"
+								           class="text-dark float-end bg-warning">Abstract</a>
+								    </c:otherwise>
+								</c:choose>
 							</div>
 						</div>
 					</div>
@@ -320,7 +331,7 @@
 					</span>
 					<div class="card-footer">
 						<div class="d-flex justify-content-end mb-1">
-							<button class="btn btn-sm btn-success float-end">Save</button>
+							<button class="btn btn-xs btn-success float-end">Save</button>
 						</div>
 					</div>
 				</div>
@@ -842,9 +853,8 @@
 			<!-- Section 4: PIP List -->
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
-					<div
-						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
-						<span>PIP List</span>
+					<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-center align-items-center">
+						PIP List
 					</div>
 					<div class="card-body">
 						<div class="table-responsive">
@@ -868,32 +878,27 @@
 											<td>${counter}</td>
 											<td>${pip.issueType}</td>
 											<td>${pip.subject}</td>
-											<c:choose>
-									        <c:when test="${task.status == 'Close'}">
-										            <td class="bg-success">${pip.status}</td>
-										        </c:when>
-										        <c:otherwise>
-										            <td class="bg-danger">${pip.status}</td>
-										        </c:otherwise>
-										    </c:choose>
+											<td class="${pip.status == 'Close' ? 'bg-success' : 'bg-danger'}">
+											    ${pip.status}
+											</td>
 											<td>${pip.createdBy}(<fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" />)</td>
 											<td>${pip.modifiedBy}(<fmt:formatDate value="${pip.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss" />)</td>
 											<td>
-												<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updatePipDtlsModal"
+												<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updatePipDtlsModal"
 													data-issuetype="${pip.issueType}"
 													data-subject="${pip.subject}"
 													data-status="${pip.status}"
 													data-msgfromclient="${pip.msgFromClient}"
 													data-closingcomments="${pip.closingComments}"
 													data-id="${pip.id}">
-													<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+													<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 												</button>
 											</td>
 											<td>
 												<sec:authorize access="hasRole('MANAGER')">
-													<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deletePipDtlsModal"
+													<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deletePipDtlsModal"
 														data-id="${pip.id}">
-														<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+														<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 													</button>
 												</sec:authorize>
 											</td>
@@ -915,7 +920,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-center align-items-center">
 						<span>Courthouse Examiner Order Form Details</span>
 					</div>
 					<div class="card-body">
@@ -1374,7 +1379,7 @@
 			<!-- Special Requirements section-->
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card mt-1">
-					<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
+					<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-center align-items-center">
 						Special Requirements</div>
 					<div class="card-body">
 						<table
@@ -1405,21 +1410,21 @@
 										</td>
 										<sec:authorize access="hasRole('MANAGER')">
 											<td>
-												<button type="button" class="btn btn-xs btn-success"
+												<button type="button" class="btn edit-del-btn-xs btn-success"
 													data-bs-toggle="modal" data-bs-target="#updateSplReqModal"
 													data-content="${req.content}" data-id="${req.id}">
 													<img
 														src="${pageContext.request.contextPath}/resources/images/pencil-square.svg"
-														width="12" height="12">
+														class="edit-del-img">
 												</button>
 											</td>
 											<td>
-												<button type="button" class="btn btn-xs btn-danger"
+												<button type="button" class="btn edit-del-btn-xs btn-danger"
 													data-bs-toggle="modal" data-bs-target="#deleteSplReqModal"
 													data-id="${req.id}">
 													<img
 														src="${pageContext.request.contextPath}/resources/images/delete.svg"
-														width="14" height="14">
+														class="edit-del-img">
 												</button>
 											</td>
 										</sec:authorize>
@@ -1442,7 +1447,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-center align-items-center">
 						<span>Query Involvement Details</span>
 					</div>
 					<div class="card-body">
@@ -1469,17 +1474,17 @@
 										<td>${queryInv.createdBy}(<fmt:formatDate value="${queryInv.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" />)</td>
 										<td>${queryInv.modifiedBy}(<fmt:formatDate value="${queryInv.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss" />)</td>
 										<td>
-											<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateQueryInvModal"
+											<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateQueryInvModal"
 												 data-querydesc="${queryInv.queryDesc}"
 												 data-querytype="${queryInv.queryType}"
 												 data-id="${queryInv.id}">
-												 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+												 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 											</button>
 										</td>
 										<td>
-											<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteQueryInvModal"
+											<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteQueryInvModal"
 												data-id="${queryInv.id}">
-												<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+												<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 											</button>
 										</td>
 									</tr>
@@ -1553,16 +1558,16 @@
 						        </td>
 						        <sec:authorize access="hasRole('MANAGER')">
 							        <td>
-										<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateCommentsModal"
+										<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateCommentsModal"
 											 data-comments="${comment.comments}"
 											 data-id="${comment.id}">
-											 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+											 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 										</button>
 									</td>
 									<td>
-										<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCommentsModal"
+										<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCommentsModal"
 											data-id="${comment.id}">
-											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 										</button>
 									</td>
 								</sec:authorize>
@@ -1581,7 +1586,7 @@
 			<div class="container-fluid border border-dark p-2 mt-1">
 				<div class="card">
 					<div
-						class="card-header bg-secondary bg-opacity-25 text-center fw-bold d-flex justify-content-between align-items-center">
+						class="card-header bg-secondary bg-opacity-25 text-center fw-bold d-flex justify-content-center align-items-center">
 						<span>Task Details</span>
 					</div>
 					<div class="card-body">
@@ -1622,20 +1627,20 @@
 												${task.completedBy}( <fmt:formatDate value="${task.completedTs}" pattern="MM/dd/yyyy HH:mm:ss" />)
 											</c:if>
 										<td>
-											<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateTaskDtlsModal"
+											<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateTaskDtlsModal"
 												 data-taskdesc="${task.taskDesc}"
 												 data-category="${task.category}"
 												 data-status="${task.status}"
 												 data-completeddesc="${task.completedDesc}"
 												 data-id="${task.id}">
-												 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+												 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 											</button>
 										</td>
 										<sec:authorize access="hasRole('MANAGER')">
 											<td>
-												<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteTaskDtlsModal"
+												<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteTaskDtlsModal"
 													data-id="${task.id}">
-													<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+													<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 												</button>
 											</td>
 										</sec:authorize>
@@ -1684,7 +1689,9 @@
 				<div class="container-fluid border border-dark p-2 mt-1">
 					<div class="card">
 						<div class="card-header bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between align-items-center">
-							<span>Invoice Details</span>
+							 <div class="flex-grow-1 text-center">
+						        <span class="fw-bold">Invoice Details</span>
+						    </div> 
 							<div class="justify-content-end">
 								<c:if test="${not empty order.orderInvoice}">
 									<a href="${pageContext.request.contextPath}/orders/invoice/${orderId}/download"
@@ -1764,17 +1771,17 @@
 									<td>${comment.createdBy} </td>
 									<td><fmt:formatDate value="${comment.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /> </td>
 									<td>
-										<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateInvCommentsModal"
+										<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateInvCommentsModal"
 											 data-comments="${comment.comments}"
 											 data-id="${comment.id}">
-											 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+											 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 										</button>
 									</td>
 									
 									<td>
-										<button type="button" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteInvCommentsModal"
+										<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteInvCommentsModal"
 											data-id="${comment.id}">
-											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 										</button>
 									</td>
 								</tr>
@@ -2343,6 +2350,11 @@
 			</div>
 		</div>
 		
+		<!-- Arrow Button -->
+		<a href="#" id="scrollToTop" class="btn btn-primary position-fixed bottom-0 end-0 m-3 rounded-circle" style="display: none; width: 40px; height: 40px; text-align: center;">
+		    <i class="fas fa-arrow-up" style="line-height: 40px; font-size: 20px;"></i>
+		</a>
+		
 	</div>
 
 	<%@ include file="/WEB-INF/includes/footer.jsp"%>
@@ -2411,6 +2423,23 @@
 
 		document.addEventListener("DOMContentLoaded", function () {
 			
+			const scrollToTopButton = document.getElementById("scrollToTop");
+
+	        // Show the button when scrolling down
+	        window.addEventListener("scroll", function () {
+	            if (window.scrollY > 200) {
+	                scrollToTopButton.style.display = "block";
+	            } else {
+	                scrollToTopButton.style.display = "none";
+	            }
+	        });
+
+	        // Scroll to the top when the button is clicked
+	        scrollToTopButton.addEventListener("click", function (e) {
+	            e.preventDefault();
+	            window.scrollTo({ top: 0, behavior: "smooth" });
+	        });
+			
 			$('#searchActionModal').on('show.bs.modal', function(event) {
 	        	var button = $(event.relatedTarget);
 	        	
@@ -2423,42 +2452,42 @@
 
 	            // Create the buttons dynamically
 	            const rejectButton = document.createElement('button');
-	            rejectButton.className = 'btn btn-sm btn-success me-2';
+	            rejectButton.className = 'btn btn-xs btn-success me-2';
 	            rejectButton.textContent = 'REJECT';
 	            rejectButton.onclick = function () {
 	                setActionStatus('REJECT');
 	            };
 
 	            const partialHoldButton = document.createElement('button');
-	            partialHoldButton.className = 'btn btn-sm btn-success me-2';
+	            partialHoldButton.className = 'btn btn-xs btn-success me-2';
 	            partialHoldButton.textContent = 'PARTIAL HOLD';
 	            partialHoldButton.onclick = function () {
 	                setActionStatus('PARTIAL HOLD');
 	            };
 
 	            const completedButton = document.createElement('button');
-	            completedButton.className = 'btn btn-sm btn-success me-2';
+	            completedButton.className = 'btn btn-xs btn-success me-2';
 	            completedButton.textContent = 'COMPLETED';
 	            completedButton.onclick = function () {
 	                setActionStatus('COMPLETED');
 	            };
 	            
 	            const continueButton = document.createElement('button');
-	            continueButton.className = 'btn btn-sm btn-success me-2';
+	            continueButton.className = 'btn btn-xs btn-success me-2';
 	            continueButton.textContent = 'CONTINUE';
 	            continueButton.onclick = function () {
 	                setActionStatus('CONTINUE');
 	            };
 	            
 	            const startButton = document.createElement('button');
-	            startButton.className = 'btn btn-sm btn-success me-2';
+	            startButton.className = 'btn btn-xs btn-success me-2';
 	            startButton.textContent = 'START';
 	            startButton.onclick = function () {
 	                setActionStatus('START');
 	            };
 	            
 	            const restartButton = document.createElement('button');
-	            restartButton.className = 'btn btn-sm btn-success me-2';
+	            restartButton.className = 'btn btn-xs btn-success me-2';
 	            restartButton.textContent = 'RESTART';
 	            restartButton.onclick = function () {
 	                setActionStatus('RESTART');
@@ -2473,6 +2502,10 @@
  
 	            actions.forEach(action => {
 	                if (action.type === actionType) {
+	                	
+	                	if(counter == 1){
+	                		status=action.status;
+	                	}
 	                	
 	                    const row = document.createElement('tr');
 	                    const td1 = document.createElement('td');
@@ -2492,7 +2525,6 @@
 	                    row.appendChild(td4);
 	                    
 	                    tableBody.appendChild(row);
-	                    status=action.status;
 	                }
 	            });
 	            
@@ -2669,7 +2701,7 @@
 	    });
 		
 		$('#moveToStatus').change(function() {
-			var selectedStatus = $(this).val(); alert('selected status: '+ selectedStatus);
+			var selectedStatus = $(this).val();
 			$('#orderStatus').val(selectedStatus);
 		})
 		

@@ -52,11 +52,11 @@
         </dependency>
         
         <!--logger for application-->
-        <dependency>
+<!--        <dependency>
 			<groupId>log4j</groupId>
 			<artifactId>log4j</artifactId>
 			<version>1.2.17</version>
-		</dependency>
+		</dependency>-->
 		
 		<dependency>
 		    <groupId>com.google.code.gson</groupId>
@@ -134,24 +134,43 @@
 		    <version>2.10.1</version> <!-- Use the latest version -->
 		</dependency>
 		
-		<!-- when you add this dont forget to exclude the log4j 
-		<dependency>
+		 <dependency>
+	        <groupId>log4j</groupId>
+	        <artifactId>log4j</artifactId>
+	        <version>1.2.17</version>
+	    </dependency>
+	
+	    <!-- Apache POI (exclude its log4j and commons-logging conflicts) -->
+	    <dependency>
 	        <groupId>org.apache.poi</groupId>
 	        <artifactId>poi-ooxml</artifactId>
-	        <version>5.2.3</version>  Use the latest version 
-	    </dependency>-->
-	    
+	        <version>5.2.3</version>
+	        <exclusions>
+	            <exclusion>
+	                <groupId>log4j</groupId>
+	                <artifactId>log4j</artifactId>
+	            </exclusion>
+	            <exclusion>
+	                <groupId>commons-logging</groupId>
+	                <artifactId>commons-logging</artifactId>
+	            </exclusion>
+	        </exclusions>
+	    </dependency>
+	
+	    <!-- Docx4j (uses SLF4J internally) -->
 	    <dependency>
-		    <groupId>org.apache.poi</groupId>
-		    <artifactId>poi-ooxml</artifactId>
-		    <version>5.2.3</version>
-		    <exclusions>
-		        <exclusion>
-		            <groupId>log4j</groupId>
-		            <artifactId>log4j</artifactId>
-		        </exclusion>
-		    </exclusions>
-		</dependency>
+	        <groupId>org.docx4j</groupId>
+	        <artifactId>docx4j</artifactId>
+	        <version>6.1.2</version>
+	    </dependency>
+	
+	    <!-- Bridge SLF4J to Log4j so docx4j logs go to Log4j -->
+	    <dependency>
+	        <groupId>org.slf4j</groupId>
+	        <artifactId>slf4j-log4j12</artifactId>
+	        <version>1.7.36</version>
+	    </dependency>
+	
 
 	</dependencies>
 	

@@ -7,12 +7,10 @@
 <title>Insert title here</title>
 </head>
 <body>
-<div class="mt-5 text-center">
-	<div class="bg-light text-center py-4">
-	    <div class="container">
-	      <p>&copy; 2025 GN² Solutions. All Rights Reserved.</p>
-	    </div>
-  	</div>
-</div>
+<footer class="bg-dark text-white text-center fixed-bottom rounded-pill">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 GN² Solutions. All Rights Reserved.</p>
+    </div>
+</footer>
 </body>
 </html>

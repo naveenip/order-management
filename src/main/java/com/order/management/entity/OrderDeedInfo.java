@@ -37,6 +37,9 @@ public class OrderDeedInfo {
 	@Column (name="deed_type")
 	private String deedType;
 	
+	@Column (name="deed_sub_type")
+	private String deedSubType;
+	
 	@Column (name="others_type")
 	private String othersType;
 	
@@ -348,5 +351,14 @@ public class OrderDeedInfo {
 	public void setOthersType(String othersType) {
 		this.othersType = othersType;
 	}
+
+	public String getDeedSubType() {
+		return deedSubType;
+	}
+
+	public void setDeedSubType(String deedSubType) {
+		this.deedSubType = deedSubType;
+	}
+	
 	
 }

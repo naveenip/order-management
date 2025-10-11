@@ -41,7 +41,7 @@ public class OrderRunSheet {
 	private String year;
 	
 	@Column (name="judg")
-	private String judg;
+	private boolean judg;
 	
 	@Column (name="pi")
 	private boolean pi;
@@ -96,10 +96,6 @@ public class OrderRunSheet {
 		return year;
 	}
 
-	public String getJudg() {
-		return judg;
-	}
-
 	public boolean isAddrChanged() {
 		return addrChanged;
 	}
@@ -144,7 +140,11 @@ public class OrderRunSheet {
 		this.year = year;
 	}
 
-	public void setJudg(String judg) {
+	public boolean isJudg() {
+		return judg;
+	}
+
+	public void setJudg(boolean judg) {
 		this.judg = judg;
 	}
 

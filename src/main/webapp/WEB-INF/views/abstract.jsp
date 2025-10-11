@@ -192,7 +192,6 @@
         
             <!-- Run Sheet Tab -->
 			<div class="border border-dark p-3 tab-pane fade" id="run-sheet" role="tabpanel" aria-labelledby="run-sheet-tab">
-			    <form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet">
 			    
 			       <div class="d-flex justify-content-between align-items-center border border-dark p-1 bg-secondary bg-opacity-25">
 			       		<strong>Run Sheet</strong>
@@ -237,10 +236,17 @@
 					      Address Given: <b>${order.address}</b>
 					    </div>
 			        </div>
-			        <div class="border border-dark p-2 mt-1">
-			            Address Changed: <form:checkbox class="form-check-input" path="addrChanged" style="transform: scale(1.4);"/>
-			            <%--  <form:hidden value="true" path="verified" /> --%>
-			        </div>
+			        
+		        	<c:if test="${order.orderRunSheet.size()> 0}">
+		        		<div class="border border-dark p-2 mt-1">
+				        	<form:form action="/order-management/orders/abstract/${order.id}/updateOrderRunSheet" method="post" modelAttribute="orderRunSheet1">
+					            Address Changed: 
+					            <form:checkbox class="form-check-input" id="addrChanged" path="addrChanged" 
+					            style="transform: scale(1.4);" onchange="this.form.submit()"/>
+					            <form:hidden path="id"/>
+				            </form:form>
+				        </div>
+				    </c:if>
 			        
 			        <div class="card mt-2">
 			            <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
@@ -287,11 +293,11 @@
 				                                <td>${runSheet.firstName}</td>
 				                                <td>${runSheet.year}</td>
 				                                <td>${runSheet.estate}</td>
-				                                <td>${runSheet.judg}</td>
+				                                <td>${runSheet.judg ? 'Y' : 'N'}</td>
 				                                <td>${runSheet.pi ? 'Y' : 'N'}</td>
 				                                <td>${runSheet.verified ? 'Yes' : 'No'}</td>
 				                                <td>
-				                                    <button type="button" id="editRunSheet" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
+				                                    <button type="button" id="editRunSheet" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
 				                                        data-lastname="${runSheet.lastName}" 
 				                                        data-middlename="${runSheet.middleName}" 
 				                                        data-firstname="${runSheet.firstName}" 
@@ -302,14 +308,14 @@
 				                                        data-estate="${runSheet.estate}"
 				                                        data-pi="${runSheet.pi}"
 				                                        data-index="${status.index}">
-				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="12" height="12">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 				                                    </button>
 				                                </td>
 				                                <td>
-				                                    <button type="button" id="delRunSheetEntry" class="btn btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
+				                                    <button type="button" id="delRunSheetEntry" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
 				                                        data-id="${runSheet.id}"
 				                                        data-index="${status.index}">
-				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" width="14" height="14">
+				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
 				                                    </button>
 				                                </td>
 				                            </tr>
@@ -319,33 +325,7 @@
 				            </div>
 			            </c:if>
 					</div>
-					</form:form>
 					
-					 <!-- Verification Confirmation Modal -->
-					 <div class="modal fade" id="verfRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-					  <div class="modal-dialog">
-					     <form:form action="/order-management/orders/abstract/${order.id}/verifyOrderRunSheet" method="post" modelAttribute="orderRunSheet">
-						    <div class="modal-content">
-						      <div class="modal-header">
-						        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
-						        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-						      </div>
-						      <div class="modal-body">
-						      	 	<div class="col-md-4 mb-3">
-										<form:checkbox id="verifyRunSheetId" class="form-check-input" path="verified"/>
-										<label> Verify</label>
-									</div>
-						       		<strong>Are you sure you want to verify/Non-verify the RunSheet!</strong> 
-						      </div>
-						      <div class="modal-footer">
-						        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
-						        <button class="btn btn-xs btn-danger">Save</button>
-						      </div>
-						    </div>
-					      </form:form>
-					  </div>
-					 </div>
-			
 			        <!-- Run Sheet Modal - for editing -->
 			        <div class="modal modal-xl fade" id="editRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 			            <div class="modal-dialog">
@@ -372,12 +352,6 @@
 			                            </div>
 			                            <div class="col-3">
 			                                <label class="form-label">Occupy Year*</label>
-				                           <%--  <form:select class="form-select form-select-sm" path="year" required="true">
-											    <option value="2024">2024</option>
-											    <c:forEach var="y" begin="2000" end="2100">
-											        <option value="${y}">${y}</option>
-											    </c:forEach>
-											</form:select> --%>
 											<form:input type="text" id="yearInput" class="form-control form-control-sm" path="year" required="true"/>
 			                            </div>
 			                        </div>
@@ -385,15 +359,15 @@
 			                            <div class="col-3">
 			                                <label class="form-label">Judgment</label>
 			                                <form:select class="form-select form-select-sm" id="judgInput" path="judg">
-			                                    <option value="N">No</option>
-			                                    <option value="Y">Yes</option>
+			                                    <option value="0">No</option>
+			                                    <option value="1">Yes</option>
 			                                </form:select>
 			                            </div>
 			                            <div class="col-3">
 			                                <label class="form-label">PI</label>
 			                                <form:select class="form-select form-select-sm" id="piInput" path="pi">
-			                                    <option value="0">Yes</option>
-			                                    <option value="1">No</option>
+			                                    <option value="0">No</option>
+			                                    <option value="1">Yes</option>
 			                                </form:select>
 			                            </div>
 			                            <div class="col-3">
@@ -432,6 +406,31 @@
 				      </form:form>
 				  </div>
 				</div>
+				
+				<!-- Verification Confirmation Modal -->
+				 <div class="modal fade" id="verfRunSheetModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyOrderRunSheet" method="post" modelAttribute="orderRunSheet">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					      	 	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyRunSheetId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+					       		<strong>Are you sure you want to verify/Non-verify the RunSheet!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				 </div>
 		
 			</div>
             	    
@@ -644,7 +643,12 @@
 				    <div class="bg-light p-2">
 				        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
 				        <span class="ms-4">Search Date: <b><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy" /></b></span>
-				        <span class="ms-4">Land Records Certified/Good Through Date: <b id="goodThroughDate"></b></span>
+				        <span class="ms-4">Land Records Certified/Good Through Date:
+				        	 <b id="goodThroughDate"><fmt:formatDate value="${order.orderPropertyInfo.certifiedDt}" pattern="MM/dd/yyyy"/></b>
+				        </span>
+				        <span class="ms-4">Land Records Certified/Good Through Date:
+				        	 <strong><fmt:formatDate value="${order.orderPropertyInfo.judgCertifiedDt}" pattern="MM/dd/yyyy"/></strong>
+				        </span>
 				    </div>
 				
 				    <table class="table table-sm table-responsive table-bordered mt-1">
@@ -751,6 +755,16 @@
 			                        </div>
 			                    </div>
 			                    <div class="row">
+			                    	<div class="col-4">
+										Land Records Certified/Good Through Date:
+										<form:input type="date" class="form-control form-control-sm" path="orderPropertyInfo.certifiedDt" />
+									</div>	
+			                        <div class="col-4">
+										Judgment Certified/Good Through Date: 
+										<form:input type="date" class="form-control form-control-sm" path="orderPropertyInfo.judgCertifiedDt" />
+									</div>	
+			                    </div>
+			                    <div class="row">
 			                        <div class="col-12">
 			                            PUD/HOA:<form:textarea class="form-control form-control-sm" path="orderPropertyInfo.puHoa"  />
 			                        </div>
@@ -832,7 +846,7 @@
 				            		<tr>
 				                        <td colspan="3">
 				                        	<div class="d-flex justify-content-between align-items-center">
-				                        		<span><strong>Current Deed Information</strong> </span>
+				                        		<span><strong>${deed.deedSubType}</strong> </span>
 				                        		
 				                        		<c:if test="${deed.verified}">
 					                                <span>(Verified by: <b>${deed.verifiedBy}</b>)</span>
@@ -842,11 +856,13 @@
 					                           	 		<fmt:formatDate value="${deed.createdTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b>
 					                           	</span>
 					                           	
-					                            <button type="button" id="editDeed" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+					                            <button type="button" id="editDeed" class="btn edit-del-btn-xs btn-success float-end" 
+					                                data-bs-toggle="modal"
 					                                data-bs-target="#currentDeedModal"
 					                                data-id="${deed.id}"
 					                                data-outsale="${deed.outSale}"
 					                                data-deedtype="${deed.deedType}"
+					                                data-deedsubtype="${deed.deedSubType}"
 					                                data-otherstype="${deed.othersType}"
 					                                data-grantee="${deed.grantee}" 
 					                                data-grantor="${deed.grantor}"
@@ -866,7 +882,7 @@
 					                                data-comments="${deed.comments}"
 					                                data-verified="${deed.verified}"
 					                                >
-				                                	<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+				                                	<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 				                            	</button>
 				                        	</div>
 				                        </td>
@@ -875,7 +891,7 @@
 				            	</thead>
 				                <tbody>
 				                    <tr>
-				                        <td colspan="3">Deed Type: <strong>${deed.deedType}</strong>
+				                        <td colspan="3">Deed Type:
 				                        	<strong>
 											    <c:choose>
 											        <c:when test="${deed.deedType == 'Others'}">
@@ -905,7 +921,7 @@
 				                        <td>
 							        		Book/Page: BK: <strong>${deed.bk} </strong> PG:<strong>${deed.pg}</strong>
 							        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
-							        		DocID: <strong>${deed.docId}</strong>
+							        		${deed.docType}: <strong>${deed.docId}</strong>
 							        	</td>
 							        	<td colspan="2">
 							            	Date: <strong><fmt:formatDate value="${deed.dt}" pattern="MM/dd/yyyy"/></strong>
@@ -953,13 +969,17 @@
 								 	<div class="col-md-4">
 										Deed Type:
 										<form:select class="form-select form-select-sm" id="currDeedType" path="deedType" required="true">
-											<form:option value="">Select Deed Type</form:option>
+											<form:option value="">Select</form:option>
 											<form:option value="Deed">Deed</form:option>
 											<form:option value="Warranty Deed">Warranty Deed</form:option>
 											<form:option value="Quit Claim Deed">Quit Claim Deed</form:option>
 											<form:option value="Deed in Lieu of fore closure">Deed in Lieu of fore closure</form:option>
 											<form:option value="Others">Others</form:option>
 								        </form:select>
+									</div>
+									<div class="col-md-4">
+										Deed Category:
+								        <form:input type="text" class="form-control form-control-sm" id="deedSubType"  path="deedSubType" required="true"/>
 									</div>
 									<div class="col-md-4" id="deedOthersTypeDiv" style="display: none;">
 										<label>Specify Others Type:</label>
@@ -1020,14 +1040,14 @@
 											<form:option value="Others">Others</form:option>
 										</form:select>
 									</div>
-									<div class="col-md-2">
-										BK:<form:input type="number" class="form-control form-control-sm" path="bk" />
+									<div class="col-md-2 mt-3">
+										<form:input class="form-control form-control-sm" path="docId" />
 									</div>
 									<div class="col-md-2">
-										PG:<form:input type="number" class="form-control form-control-sm" path="pg" />
+										BK:<form:input class="form-control form-control-sm" path="bk" />
 									</div>
 									<div class="col-md-2">
-										Doc ID:<form:input class="form-control form-control-sm" path="docId" />
+										PG:<form:input  class="form-control form-control-sm" path="pg" />
 									</div>
 									<div class="col-md-2">
 										Date:<form:input type="date" class="form-control form-control-sm" path="dt" />
@@ -1107,7 +1127,7 @@
 						        	<tr>
 									    <td colspan="3">
 									        <div class="d-flex justify-content-between align-items-center">
-									        	<span><strong>Mortgage Information</strong></span>
+									        	<span><strong>${mortgage.mortgageType} Information</strong></span>
 									        	
 								                <c:if test="${mortgage.verified}">
 								                    <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
@@ -1118,13 +1138,15 @@
 									            </span>
 									
 									            <!-- Right-aligned button -->
-									            <button type="button" id="editMortgage" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+									            <button type="button" id="editMortgage" class="btn edit-del-btn-xs btn-success float-end"
+									                data-bs-toggle="modal"
 									                data-bs-target="#addMortgageModal" 
 									                data-id="${mortgage.id}"
 									                data-mortgagetype="${mortgage.mortgageType}"
 									                data-otherstype="${mortgage.othersType}"
 									                data-mortagagor="${mortgage.mortagagor}"
 									                data-trustee="${mortgage.trustee}"
+									                data-lender="${mortgage.lender}"
 									                data-mortagee="${mortgage.mortagee}"
 									                data-blank="${mortgage.blank}"
 									                data-amount="${mortgage.amount}"
@@ -1138,13 +1160,13 @@
 									                data-maturityDt="${mortgage.maturityDt}"
 									                data-comments="${mortgage.comments}"
 									                data-verified="${mortgage.verified}">
-									                <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+									                <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 									            </button>
 									        </div>
 									    </td>
 									</tr>
 						            <tr>
-						                <td colspan="3">Mortgagor Type: 
+						                <td colspan="3">${mortgage.mortgageType} Type: 
 						                	<strong>
 											    <c:choose>
 											        <c:when test="${mortgage.mortgageType == 'Others'}">
@@ -1158,19 +1180,42 @@
 						                </td>
 						            </tr>
 						            <tr>
-						                <td colspan="3">Mortgagor(s): <strong>${mortgage.mortagagor}</strong></td>
+						                <td colspan="3">
+						                	<c:choose>
+										        <c:when test="${mortgage.mortgageType == 'Assignment'}">
+										            Assignor:
+										        </c:when>
+										        <c:otherwise> 
+										        	Mortgagor(s):
+										        </c:otherwise>
+										    </c:choose>
+						                	<strong>${mortgage.mortagagor}</strong>
+						                </td>
 						            </tr>
+						            <c:if test="${mortgage.mortgageType != 'Assignment'}">
+							            <tr>
+							                <td>Trustee: <strong>${mortgage.trustee}</strong></td>
+							                <td colspan="2">Lender: <strong>${mortgage.lender}</strong></td>
+							            </tr>
+						            </c:if>
 						            <tr>
-						                <td colspan="3">Trustee: <strong>${mortgage.trustee}</strong></td>
-						            </tr>
-						            <tr>
-						                <td colspan="3">Mortgagee(s): <strong>${mortgage.mortagee}</strong></td>
+						                <td colspan="3">
+						                	<c:choose>
+										        <c:when test="${mortgage.mortgageType == 'Assignment'}">
+										            Assignee:
+										        </c:when>
+										        <c:otherwise> 
+										        	Mortgagor(s):
+										        </c:otherwise>
+										    </c:choose>
+						                	<strong>${mortgage.mortagee}</strong>
+						                </td>
 						            </tr>
 						            <tr>
 						                <td>
 							        		Book/Page: BK: <strong>${mortgage.bk} </strong> PG:<strong>${mortgage.pg}</strong>
 							        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
-							        		DocID: <strong>${mortgage.docId}</strong>
+							        		${mortgage.docType}: <strong>${mortgage.docId}</strong>
 							        	</td>
 							        	<td colspan="2">
 							            	Date: <strong><fmt:formatDate value="${mortgage.dt}" pattern="MM/dd/yyyy"/></strong>
@@ -1208,7 +1253,7 @@
 									<div class="col-md-4">
 										Mortgage Type:
 										<form:select id="mgType" class="form-select form-select-sm" path="mortgageType">
-											<form:option value="">Select Mortgage Type</form:option>
+											<form:option value="">Select</form:option>
 											<form:option value="Deed of Trust">Deed of Trust</form:option>
 											<form:option value="Assignment">Assignment</form:option>
 											<form:option value="Mortgage">Mortgage</form:option>
@@ -1223,24 +1268,30 @@
 								</div>
 								<div class="row mb-2">
 									<div class="col-md-4">
-										<label>Mortgagor:</label>
+										<label>Mortgagor/Assignor:</label>
 										<form:textarea id="mgMortgagor" class="form-control form-control-sm" path="mortagagor" />
 									</div>
 									<div class="col-md-4">
 										<label>Trustee:</label>
 										<form:textarea id="mgTrustee" class="form-control form-control-sm" path="trustee" />
 									</div>
+								</div>
+								<div class="row mb-2">
 									<div class="col-md-4">
-										<label>Mortagee:</label>
+										<label>Mortagee/Assignee:</label>
 										<form:textarea id="mgMortagee" type="text" class="form-control form-control-sm" path="mortagee"/>
+									</div>
+									<div class="col-md-4">
+										<label>Lender:</label>
+										<form:textarea id="mgLender" type="text" class="form-control form-control-sm" path="lender"/>
 									</div>
 								</div>
 								<div class="row mb-3 mt-1">
 									<div class="col-md-2">
-										BK:<form:input id="mgBk" type="number" class="form-control form-control-sm" path="bk" />
+										BK:<form:input id="mgBk" class="form-control form-control-sm" path="bk" />
 									</div>
 									<div class="col-md-2">
-										PG:<form:input id="mgPg" type="number" class="form-control form-control-sm" path="pg" />
+										PG:<form:input id="mgPg" class="form-control form-control-sm" path="pg" />
 									</div>
 									<div class="col-md-2">
 										Date:<form:input id="mgDt" type="date" class="form-control form-control-sm" path="dt" />
@@ -1259,7 +1310,19 @@
 								</div>
 								<div class="row mt-3">
 									<div class="col-md-2">
-										Doc Id:<form:input id="mgDoc" class="form-control form-control-sm" path="docId" />
+										Doc Type:
+										<form:select class="form-select form-select-sm" path="docType" required="true">
+											<form:option value="Inst ID">Inst ID</form:option>
+											<form:option value="Doc ID">Doc ID</form:option>
+											<form:option value="CRFN">CRFN</form:option>
+											<form:option value="CRN">CRN</form:option>
+											<form:option value="File No">File No</form:option>
+											<form:option value="Foil No">Foil No</form:option>
+											<form:option value="Others">Others</form:option>
+										</form:select>
+									</div>
+									<div class="col-md-2 mt-3">
+										<form:input id="mgDoc" class="form-control form-control-sm" path="docId" />
 									</div>
 									<div class="col-md-2 mt-3">
 										<form:checkbox id="mgBlank" class="form-check-input" path="blank"/>
@@ -1295,7 +1358,90 @@
 			            </form:form>
 			        </div>
 			    </div>
-            </div>
+			    
+			    <!-- Legal Information Section -->
+			    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark mt-2 p-1">
+			        <strong>Legal Information</strong>
+			         
+			        <span>   
+			       		 <c:if test="${addlInfo.verified}"> (Verified by: ${order.orderLegalInfo.verifiedBy}) </c:if>
+			        </span>
+			        
+			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${order.orderLegalInfo.modifiedBy} |
+			        			 <b><fmt:formatDate value="${addlInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if>
+			        </span>
+			        <div>
+			        	<c:if test="${addlInfo != null}">
+			        		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#verfLegalInfoModal"
+			        								data-verified="${order.orderLegalInfo.verified}">Verify</button>
+			        	</c:if>
+			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
+			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#legalInfoModal"
+			        															  data-id="${order.orderLegalInfo.id}"
+			        															  data-legalinfo="${order.orderLegalInfo.legalInfo}"
+			        															  >Add/Update</button>
+			        </div>
+			        
+                </div>
+                <c:if test="${order.orderLegalInfo.legalInfo != null}">
+	                <div class="bg-primary bg-opacity-10 border border-dark p-1 mt-1">
+	                   ${order.orderLegalInfo.legalInfo }
+	                </div>
+                </c:if> 
+				
+				 <!-- Add/Edit Legal Information -->
+                <div class="modal modal-xl fade" id="legalInfoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog">
+				        <form:form action="/order-management/orders/abstract/${order.id}/updateOrderLegalInfo" method="post" modelAttribute="order">
+				            <div class="modal-content">
+				                <div class="modal-header">
+				                    <h5 class="modal-title">Legal Information</h5>
+				                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				                </div>
+				                <div class="modal-body">
+				                    <div class="row mb-2">
+				                        <div class="col-md-10">
+				                            <label for="addlIn">Comments:</label>
+				                            <form:textarea style="height: 200px;" class="form-control" id="legalInfo" path="orderLegalInfo.legalInfo" required="true" />
+				                            <form:hidden id="legalInfoId" path="orderLegalInfo.id" />
+				                        </div>
+				                    </div>
+				                </div>
+				                <div class="modal-footer">
+				                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+				                    <button type="submit" class="btn btn-xs btn-primary">Save</button>
+				                </div>
+				            </div>
+				        </form:form>
+				    </div>
+				</div>
+				
+				 <!-- Verify Confirmation Modal -->
+				<div class="modal fade" id="verfLegalInfoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyOrderLegalInfo" method="post" modelAttribute="legalInfo">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+				         	<div class="col-md-4 mb-3">
+								<form:checkbox id="verifyLegalInfoId" class="form-check-input" path="verified"/>
+								<label> Verify</label>
+							</div>
+			       			<strong>Are you sure you want to verify/Non-verify the Legal Information!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				   </div>
+				</div>
+              
+            </div>   <!-- end of deed/mortgage/legal tab section -->
             
             
             <!-- Chain Of Title Tab -->
@@ -1347,7 +1493,7 @@
 			    </table>
 				<div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
 				    <div class="flex-grow-1 text-center">
-				        <span class="fw-bold">Chain of Title</span>
+				        <span class="fw-bold">Chain of Title Information</span>
 				    </div> 
 				    <div>
 				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
@@ -1367,7 +1513,7 @@
 								  <div class="d-flex justify-content-between align-items-center">
 								    <!-- Left-aligned COT -->
 								    <div class="flex-shrink-0">
-								        <strong>COT</strong>
+								        <strong>Chain of Title(${status.index + 1})</strong>
 								    </div>
 								
 								    <!-- Center-aligned Verified By and Modified By -->
@@ -1386,11 +1532,12 @@
 								    <button
 								        type="button"
 								        id="editTitle"
-								        class="btn btn-sm btn-success"
+								        class="btn edit-del-btn-xs btn-success"
 								        data-bs-toggle="modal"
 								        data-bs-target="#chainOfTitleModal"
 								        data-id="${title.id}"
-								        data-deedType="${title.deedType}"
+								        data-deedtype="${title.deedType}"
+								        data-otherstype="${title.titleDeedOthersType}"
 								        data-grantee="${title.grantee}"
 								        data-grantor="${title.grantor}"
 								        data-vestee="${title.vestee}"
@@ -1405,7 +1552,7 @@
 								        data-docId="${title.docId}"
 								        data-comments="${title.comments}"
 								        data-verified="${title.verified}">
-								        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15" alt="Edit">
+								        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img" alt="Edit">
 								    </button>
 								</div>
 								</td>
@@ -1413,7 +1560,18 @@
 						</thead>
 					    <tbody>
 					        <tr>
-					            <td colspan="2">Deed Type: <strong>${title.deedType}</strong></td>
+					            <td colspan="2">Deed Type:
+					            	<strong>
+									    <c:choose>
+									        <c:when test="${title.deedType == 'Others'}">
+									            ${title.titleDeedOthersType}
+									        </c:when>
+									        <c:otherwise>
+									            ${title.deedType}
+									        </c:otherwise>
+									    </c:choose>
+									</strong>
+					            </td>
 					        </tr>
 					        <tr>
 					            <td colspan="2">Grantee: <strong>${title.grantee}</strong></td>
@@ -1432,7 +1590,7 @@
 					        	<td>
 					        		Book/Page: BK: <strong>${title.bk} </strong> PG:<strong>${title.pg}</strong>
 					        		&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
-					        		DocID: <strong>${title.docId}</strong>
+					        		${title.docType}: <strong>${title.docId}</strong>
 					        	</td>
 					        	<td>
 					            	Date: <strong><fmt:formatDate value="${title.dt}" pattern="MM/dd/yyyy"/></strong>
@@ -1460,19 +1618,26 @@
 		                </div>
 		                <div class="modal-body">
 	                        <div class="row mb-2">
-								<div class="col-md-6">
+								<div class="col-md-4">
 									Deed Type:
 									<form:select class="form-select form-select-sm" id="titleDeedType" path="deedType" required="true">
-										<option value="" selected>Select Deed Type</option>
-										<option value="CURRENT DEED">DEED</option>
-										<option value="DEED IN LIEU OF FORECLOSURE">DEED IN LIEU OF FORECLOSURE</option>
+										<form:option value="">Select</form:option>
+										<form:option value="Deed">Deed</form:option>
+										<form:option value="Warranty Deed">Warranty Deed</form:option>
+										<form:option value="Quit Claim Deed">Quit Claim Deed</form:option>
+										<form:option value="Deed in Lieu of fore closure">Deed in Lieu of fore closure</form:option>
+										<form:option value="Others">Others</form:option>
 							        </form:select>
 							        <form:hidden id="titleId" path="id" /> 
 								</div>
-								<div class="col-md-6">
+								<div class="col-md-4" id="titleDeedOthersTypeDiv" style="display: none;">
+									<label>Specify Others Type:</label>
+   									<form:input type="text" id="titleDeedOthersType" class="form-control form-control-sm" path="titleDeedOthersType" />
+								</div>
+								<div class="col-md-4">
 									Vesting
 									<form:select class="form-select" id="titleVestee" path="vestee">
-										<option selected>Select Vesting</option>
+										<option selected>Select</option>
 										<option value="1">As Sole Owner</option>
 									</form:select>
 								</div>
@@ -1508,13 +1673,25 @@
 							</div>	
 							<div class="row mb-3 mt-1">
 								<div class="col-md-2">
-									BK:<form:input type="number" class="form-control" id="titleBk"  path="bk" />
+									Doc Type:
+									<form:select class="form-select form-select-sm" path="docType" id="titleDocType" required="true">
+										<form:option value="Inst ID">Inst ID</form:option>
+										<form:option value="Doc ID">Doc ID</form:option>
+										<form:option value="CRFN">CRFN</form:option>
+										<form:option value="CRN">CRN</form:option>
+										<form:option value="File No">File No</form:option>
+										<form:option value="Foil No">Foil No</form:option>
+										<form:option value="Others">Others</form:option>
+									</form:select>
+								</div>
+								<div class="col-md-2 mt-3">
+									<form:input id="titleDocId" class="form-control form-control-sm" path="docId" />
 								</div>
 								<div class="col-md-2">
-									PG:<form:input type="number" class="form-control" id="titlePg"  path="pg" />
+									BK:<form:input class="form-control" id="titleBk"  path="bk" />
 								</div>
 								<div class="col-md-2">
-									Inst No:<form:input type="number" class="form-control" id="titleDocId"  path="docId" />
+									PG:<form:input class="form-control" id="titlePg"  path="pg" />
 								</div>
 								<div class="col-md-3">
 									Date: <form:input type="date" class="form-control" id="titleDt"  path="dt" />
@@ -1542,7 +1719,7 @@
 		        </div>
 		    </div>
             
-            <!-- Judge/Liens Tab -->
+            <!-- Judgment/Liens Tab -->
             <div class="tab-pane fade border border-dark p-2" id="judge-lines" role="tabpanel">
             
             	<!-- Verify Confirmation Modal -->
@@ -1557,13 +1734,14 @@
 					      <div class="modal-body">
 					        	<div class="col-md-4 mb-3">
 									<form:checkbox id="verifyJudgId" class="form-check-input" path="verified"/>
-									<label> Verify</label>
+									<label>Verify</label>
 								</div>
 				       			<strong>Are you sure you want to verify/Non-verify the Judgment!</strong> 
+				       			<div id="error-message" class="text-danger mt-2" style="display: none;">Please add general comments before verifying.</div>
 					      </div>
 					      <div class="modal-footer">
 					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					        <button class="btn btn-xs btn-danger">Save</button>
+					        <button type="button"  id="saveJudgButton" class="btn btn-xs btn-danger">Save</button>
 					      </div>
 					    </div>
 				      </form:form>
@@ -1591,8 +1769,8 @@
 			    </table>
 				
            	    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1 mb-1">
-           	    	<div class="fw-bold text-center w-50">
-				        <span>Judgments and Liens</span>
+           	    	<div class="flex-grow-1 text-center">
+				        <span class="fw-bold">Judgments and Liens</span>
 				    </div>
 			        <div>
 				        <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
@@ -1615,7 +1793,7 @@
 						        <span>(Verified by: <b>${judg.verifiedBy}</b>)</span>
 						        <span>Last Saved: ${judg.modifiedBy} | <b><fmt:formatDate value="${judg.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/></b></span>
 					        </c:if>
-					        <button type="button" id="editTitle" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+					        <button type="button" id="editTitle" class="btn edit-del-btn-xs btn-success float-end" data-bs-toggle="modal"
 	        						data-bs-target="#judgModal" 
                                     data-id="${judg.id}"
                                     data-namesrun="${judg.namesRun}"
@@ -1633,33 +1811,33 @@
                                     data-ucc="${judg.ucc}"
                                     data-other="${judg.other}"
                                     data-casenos="${judg.caseNos}"
-                                    data-blocklot="${judg.blockLot}"
+                                   <%--  data-blocklot="${judg.blockLot}"
                                     data-picjsc="${judg.piCjScComments}"
-                                    <%-- data-comments="${judg.comments}" --%>
+                                    data-comments="${judg.comments}" --%>
                                     data-verified="${judg.verified}"
                                     data-judgcases='${fn:escapeXml(judgCasesJson)}'
                                     data-action="edit">
-                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
                             </button>
 					    </div>
 					    <div class="card-body">
 					    	<div class="bg-light p-2">
 						        <span>Names Run: <b>${judg.namesRun}</b></span>
-						        <span class="ms-4">Bankruptcy: SSN <b>${judg.bankruptcy}</b> 
+						        <span class="ms-4">[Bankruptcy: <b>${judg.bankruptcy}</b> 
 						        	<span class="ms-2">Bankruptcy Result: <b>${judg.bankruptcyRes}</b></span>
-						        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b></span>
+						        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b>]</span>
 						        </span>
 					    	</div>
 						    <table class="table table-striped table-bordered mt-2">
 						        <tbody>
 						            <tr>
-						                <td>JUDG:<strong>${judg.jud}</strong></td>
-						                <td>FTL:<strong>${judg.ftl}</strong></td>
-						                <td>STL:<strong>${judg.stl}</strong></td>
-						                <td>LIENS:<strong>${judg.liens}</strong></td>
-						                <td>LIS:<strong>${judg.lis}</strong></td>
-						                <td>UCC:<strong>${judg.ucc}</strong></td>
-						                <td>OTHER:<strong>${judg.other}</strong></td>
+						                <td>JUDG:<strong>${judg.judgTemp}</strong></td>
+						                <td>FTL:<strong>${judg.ftlTemp}</strong></td>
+						                <td>STL:<strong>${judg.stlTemp}</strong></td>
+						                <td>LIENS:<strong>${judg.lienTemp}</strong></td>
+						                <td>LIS:<strong>${judg.lisTemp}</strong></td>
+						                <td>UCC:<strong>${judg.uccTemp}</strong></td>
+						                <td>OTHER:<strong>${judg.otherTemp}</strong></td>
 						            </tr>
 						            <tr>
 						                <td colspan="7">
@@ -1671,44 +1849,113 @@
 						            </tr>
 						        </tbody>
 						    </table>
-							<table class="table table-sm table-responsive table-bordered">
-								<tbody>
-									<c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
-										<tr>
-											<th colspan="3" class="text-center">Details (${status.index + 1})</th>
-										</tr>
-										<tr>
-											<td><strong>${jCase.caseType}</strong></td>
-											<td>Docket #: <strong>${jCase.caseNo}</strong> </td>
-											<td>Recorded: <strong>${jCase.recordedDt}</strong></td>
-										</tr>
-										<tr>
-											<td>Amount: <strong>$${jCase.amount}</strong></td>
-											<td>DocId:</td>
-											<td>Book/Page bk: <strong>${jCase.pgBkInstNo}</strong> </td>
-										</tr>
-										<tr>
-											<td colspan="2">Plaintiff: <strong>${jCase.plaintiff}</strong></td>
-											<td colspan="2">Defendant: <strong>${jCase.dependent}</strong></td>
-										</tr>
-									</c:forEach>
-								</tbody>
-							</table>
+						    <div class="d-flex justify-content-end">
+							    <button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" 
+							    	data-bs-target="#judgCaseDtlsModal"
+							    	data-judgid="${judg.id}">Add Details</button>
+							</div>
+							
+							<!-- adding the case details  -->
+							<c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
+								<table class="table table-sm table-responsive table-bordered">
+								    <tbody>
+							            <tr>
+							                <td class="text-center" colspan="2" >
+							                	<span class="text-center">Details (${status.index + 1})</span>
+							                </td>
+							            </tr>
+							            <tr>
+							                <td class="text-end" colspan="2" >
+							                    <button type="button" id="editJudgCaseDtls" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal"
+							                        data-bs-target="#judgCaseDtlsModal" 
+							                        data-judgid="${judg.id}"
+							                        data-id="${jCase.id}"
+							                        data-casetype="${jCase.caseType}"
+							                        data-caseno="${jCase.caseNo}"
+							                        data-recordeddt="${jCase.recordedDt}" 
+							                        data-casedocid="${jCase.docId}"
+							                        data-casedoctype="${jCase.caseDocType}"
+							                        data-casepageno="${jCase.casePgNo}"
+							                        data-casebkno="${jCase.caseBkNo}"
+							                        data-caseamt="${jCase.caseAmt}"
+							                        data-plaintiff="${jCase.plaintiff}"
+							                        data-dependent="${jCase.dependent}"
+							                        data-comments="${jCase.comments}">
+							                        <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
+							                    </button>
+							                </td>
+							            </tr>
+							            <tr>
+							                <td>
+							                    <span class="me-4"><strong>${jCase.caseType}</strong></span>
+							                    <span class="me-4">Docket #: <strong>${jCase.caseNo}</strong></span>
+							                    <span>Recorded: 
+							                        <strong><fmt:formatDate value="${jCase.recordedDt}" pattern="MM/dd/yyyy" /></strong>
+							                    </span>
+							                </td>
+							                <td>
+							                    <span class="me-4">Book/Page bk: <strong>${jCase.caseBkNo}</strong>
+							                        Pg: <strong>${jCase.casePgNo}</strong></span>
+							                    <span>Amount: <strong>$${jCase.caseAmt}</strong> </span>
+							                </td>
+							            </tr>
+							            <tr>
+							                <td></td>
+							                <td>${jCase.caseDocType}: <strong>${jCase.docId}</strong></td>
+							            </tr>
+							            <tr>
+							                <td>Plaintiff: <strong>${jCase.plaintiff}</strong></td>
+							                <td>Defendant: <strong>${jCase.dependent}</strong></td>
+							            </tr>
+							            <tr>
+							            	<td colspan="2">Comments: <strong>${jCase.comments}</strong></td>
+							            </tr>
+								    </tbody>
+								</table>
+							</c:forEach>
 						</div>
 				    </div>
 			      </c:forEach>
-				    <div class="bg-light p-2">
+				    <div class="border border-dark p-2 mt-1">
 				   		<form:form  action="/order-management/orders/abstract/${orderId}/updateOrderJudgment" method="post" modelAttribute="judg">
-						    <div class="row ">
-					    		<form:hidden path="id" value="${order.orderJudgLiens[0].id}" />
-		                        <div class="col-md-9">
-		                            Comments:
-		                            <form:textarea class="form-control form-control-sm" id="judgLienComments" rows="4" path="comments" />
+					    	<form:hidden path="id" value="${order.orderJudgLiens[0].id}" />
+					    	
+					    	<c:if test="${order.orderJudgLiens[0].verified == true}">	
+		                        <div class="col-md-12 mb-1">
+		                            <label class="text-center fw-bold d-block">LIEN AGAINST BLOCK & LOT:</label>
+		                            <form:textarea class="form-control form-control-sm" id="blockLot" path="blockLot"
+									    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true" />
 		                        </div>
-		                    </div>
-		                    <div class="d-flex align-items-end mt-1">
-	                           <button class="btn btn-xs btn-success">Save Comments</button>
-	                        </div>
+		                        <div class="col-md-12 mb-1">
+		                            <label class="text-center fw-bold d-block">PI/CJ/SC Comments:</label>
+		                            <form:textarea class="form-control form-control-sm" id="piCjScComments" path="piCjScComments"
+									    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true" />
+		                        </div>
+		                        <div class="col-md-12">
+		                            <label class="text-center fw-bold d-block">General Comments:</label>
+		                            <form:textarea class="form-control form-control-sm" id="judgLienComments" path="comments"
+									    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true" />
+		                        </div>
+	                        </c:if>
+	                        <c:if test="${order.orderJudgLiens[0].verified != true}">	
+		                        <div class="col-md-12 mb-1">
+		                            <label class="text-center fw-bold d-block">LIEN AGAINST BLOCK & LOT:</label>
+		                            <form:textarea class="form-control form-control-sm" id="blockLot" path="blockLot" />
+		                        </div>
+		                        <div class="col-md-12 mb-1">
+		                            <label class="text-center fw-bold d-block">PI/CJ/SC Comments:</label>
+		                            <form:textarea class="form-control form-control-sm" id="piCjScComments" path="piCjScComments" />
+		                        </div>
+		                        <div class="col-md-12">
+		                            <label class="text-center fw-bold d-block">General Comments:</label>
+		                            <form:textarea class="form-control form-control-sm" id="judgLienComments" path="comments" />
+		                        </div>
+		                        <div class="d-flex align-items-end mt-1">
+							        <div class="ms-auto">
+							            <button class="btn btn-xs btn-success">Save Comments</button>
+							        </div>
+							   </div>
+	                        </c:if>
                         </form:form>
 			        </div>
 			    </c:if>
@@ -1757,10 +2004,10 @@
 				                            <label>Estate Result:</label>
 				                            <form:textarea class="form-control form-control-sm" id="estateRes" path="estateRes" />
 				                        </div>
-				                        <div class="col-md-6">
+				                        <%-- <div class="col-md-6">
 				                            <label>Estate Comments:</label> 
 				                            <form:textarea class="form-control form-control-sm" id="estateComments" path="estateComments" />
-				                        </div>
+				                        </div> --%>
 				                    </div>
 			                    </div>
 			                    <div class="border border-dark p-2 mt-2" id="judgCaseDiv">
@@ -1793,15 +2040,21 @@
 				                            <label>OTHER</label>
 				                            <form:input class="form-control form-control-sm" id="other" path="other" />
 				                        </div>
-				                        <div class="col-md-2 mt-3">
+				                        <!-- <div class="col-md-2 mt-3">
 				                        	<button type="button" id="addCaseRow" class="btn btn-primary btn-xs mt-2">Add Details</button>
-				                        </div>
+				                        </div> -->
 				                    </div>
-				                    <div class="case-row-section mb-1 border border-dark p-2">
-				                        <!-- Dynamic content will be added here  -->
-				                    </div>
+				                    <div class="row mb-2 mt-1">
+					                    <div class="col-3 mt-4">
+											<form:checkbox class="form-check-input" path="deleted"/>
+											<label class="text-danger"> Delete</label>
+										</div>
+									</div>
+				                    <!-- <div class="case-row-section mb-1 border border-dark p-2">
+				                        Dynamic content will be added here 
+				                    </div> -->
 			                    </div>
-			                    <div class="border border-dark p-2 mt-2">
+			                    <%-- <div class="border border-dark p-2 mt-2">
 				                    <div class="row mb-1">
 				                        <div class="col-md-6">
 				                            <label>LIEN AGAINST BLOCK & LOT</label>
@@ -1812,7 +2065,7 @@
 				                            <form:textarea class="form-select form-select-sm" id="piCjScComments" path="piCjScComments" />
 				                        </div>
 				                    </div>
-			                    </div>
+			                    </div> --%>
 				            </div>
 				            <div class="modal-footer">
 				                <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -1822,6 +2075,106 @@
 				        </form:form>
 				    </div>
 				</div>  <!-- end of modal -->
+				
+				<!-- Case details modal -->
+				<div class="modal fade" id="judgCaseDtlsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				    <div class="modal-dialog modal-dialog-scrollable modal-xl">
+				        <form:form action="/order-management/orders/abstract/${order.id}/updateOrderJudgmentCaseDtls" method="post" modelAttribute="judgCaseDtls">
+				            <div class="modal-content">
+				                <div class="modal-header">
+				                    <h5 class="modal-title">Add Case Details</h5>
+				                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				                    <form:hidden id="judgmentId" path="judgLien.id" />
+									<form:hidden id="judgCaseDtlsId" path="id" />
+				                </div>
+				                <div class="modal-body">
+				                    <div class="row mb-2">
+										<div class="col-md-4">
+											<label for="amount">Case Type<span class="text-danger">*</span>:</label>
+											<form:select class="form-select form-select-sm" id="caseType" path="caseType" required="true">
+												<option value="" selected>Select</option>
+												<option value="JUDGMENT">JUDGMENT</option>
+												<option value="FORECLOSURE CASE">FORECLOSURE CASE</option>
+												<option value="LIEN">LIEN</option>
+												<option value="FEDERAL TAX LIEN">FEDERAL TAX LIEN</option>
+												<option value="STATE TAX LIEN">STATE TAX LIEN</option>
+												<option value="STATEMENT OF LIEN">STATEMENT OF LIEN</option>
+												<option value="LIS PENDENS">LIS PENDENS</option>
+												<option value="UNIFORM COMMERCIAL CODE(UCC)">UNIFORM COMMERCIAL CODE(UCC)</option>
+												<option value="OTHERS">OTHERS</option>
+											</form:select> 
+										</div>
+				                        <div class="col-md-2">
+				                            <label for="docketNumber">Docket #<span class="text-danger">*</span>:</label>
+				                            <form:input type="text" class="form-control" id="caseNo" path="caseNo" required="true" />
+				                        </div>
+										<div class="col-md-2">
+				                            <label for="recordedDate">Recorded:</label>
+				                            <form:input type="date" class="form-control" id="caseRecordedDt" path="recordedDt" />
+				                        </div>
+				                        <div class="col-md-2">
+				                            <label for="bookPage">Book/Page bk:</label>
+				                            <form:input type="text" class="form-control" id="caseBkNo" path="caseBkNo" />
+				                        </div>
+				                         <div class="col-md-2">
+				                         	<label>Pg:</label>
+											<form:input type="text" class="form-control" id="casePgNo" path="casePgNo"  />
+				                         </div>
+				                    </div>
+				                    <div class="row mb-2">
+				                    	<div class="col-md-6">
+				                    	</div>
+										<div class="col-md-2">
+				                            <label for="amount">Amount:</label>
+				                            <form:input type="text" class="form-control" id="caseAmt" path="caseAmt" />
+				                        </div>
+				                        <div class="col-md-2">
+											Doc Type<span class="text-danger">*</span>:
+											<form:select class="form-select form-select-sm" path="caseDocType" id="caseDocType" required="true">
+												<form:option value="Inst ID">Inst ID</form:option>
+												<form:option value="Doc ID">Doc ID</form:option>
+												<form:option value="CRFN">CRFN</form:option>
+												<form:option value="CRN">CRN</form:option>
+												<form:option value="File No">File No</form:option>
+												<form:option value="Foil No">Foil No</form:option>
+												<form:option value="Others">Others</form:option>
+											</form:select>
+										</div>
+										<div class="col-md-2 mt-3">
+											<form:input class="form-control form-control-sm" id="caseDocId" path="docId" />
+										</div>
+				                    </div>
+				                    <div class="row mb-2">
+				                        <div class="col-md-6">
+				                            <label for="plaintiff">Plaintiff:</label>
+				                            <form:input type="text" class="form-control" id="plaintiff" path="plaintiff" />
+				                        </div>
+				                        <div class="col-md-6">
+				                            <label for="dependent">Defendant:</label>
+				                            <form:input type="text" class="form-control" id="dependent" path="dependent" />
+				                        </div>
+				                    </div>
+				                    <div class="row mb-2">
+				                        <div class="col-md-12">
+				                            <label for="comments">Comments:</label>
+				                            <form:textarea class="form-control" id="caseComments" path="comments" rows="4" />
+				                        </div>
+				                    </div>
+				                    <div class="row mb-2 mt-1">
+					                    <div class="col-3 mt-4">
+											<form:checkbox class="form-check-input" path="deleted"/>
+											<label class="text-danger"> Delete</label>
+										</div>
+									</div>
+				                </div>
+				                <div class="modal-footer">
+				                    <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+				                    <button type="submit" class="btn btn-xs btn-primary">Save</button>
+				                </div>
+				            </div>
+				        </form:form>
+				    </div>
+				</div> <!-- end of judgment case details modal -->
             </div>
             
             
@@ -1876,12 +2229,12 @@
 		                        <td>${status.index + 1}</td>
 		                        <td style="width: 90%; white-space: normal; word-wrap: break-word; word-break: break-word;"><strong>${cr.crRow}</strong></td>
 		                        <td style="width: 20%;">${cr.createdBy}</td>
-		                        <td><button type="button" id="editCr" class="btn btn-xs btn-success" data-bs-toggle="modal"
+		                        <td><button type="button" id="editCr" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal"
 				        						data-bs-target="#crEasementModal" 
 			                                    data-crrowdata="${cr.crRow}"
 			                                    data-id="${cr.id}" 
 			                                    data-verified="${cr.verified}" >
-			                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+			                                    <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 			                            </button>
 			                    </td>
 		                    </tr>
@@ -1937,8 +2290,10 @@
                 </div>
                 <c:if test="${addlInfo.addlInfo != null}">
 	                <div class="bg-primary bg-opacity-10 border border-dark p-1">
-	                   ${addlInfo.addlInfo }
-	                </div>
+					    <div class="col-md-12">
+					        <textarea style="height: 100px; width: 100%; white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" class="form-control" readonly>${addlInfo.addlInfo}</textarea>
+					    </div>
+					</div>
                 </c:if>
                 
                 <!-- Add/Edit CR -->
@@ -1984,7 +2339,7 @@
 				                <div class="modal-body">
 				                    <div class="row mb-2">
 				                        <div class="col-md-10">
-				                            <label for="addlIn">Additional Info:</label>
+				                            <label for="addlIn">Comments:</label>
 				                            <form:textarea style="height: 200px;" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true" />
 				                            <form:hidden id="addlId" path="orderAddlInfo.id" />
 				                        </div>
@@ -2036,7 +2391,9 @@
 				    <div class="bg-light p-2">
 				        <span>Our Ref No: <b>${order.orderRefNo}</b></span>
 				        <span class="ms-4">Search Date: <b><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy" /></b></span>
-				        <span class="ms-4">Land Records Certified/Good Through Date: <b id="goodThroughDate"></b></span>
+				        <span class="ms-4">Land Records Certified/Good Through Date: 
+				        	<b id="goodThroughDate"><fmt:formatDate value="${order.orderPropertyInfo.certifiedDt}" pattern="MM/dd/yyyy"/></b>
+				        </span>
 				    </div>
 				
 				    <table class="table table-sm table-responsive table-bordered mt-1">
@@ -2096,11 +2453,14 @@
 				  <c:forEach var="tax" items="${order.orderTaxAssesments}" varStatus="status">
 				    <div class="card">
 					    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark mt-1 p-1">
+					    	<div>
+					    		<strong>Assessment Information</strong>
+					    	</div>
 					        <span>
 					            <strong><c:if test="${tax.verified}">(Verified by: ${tax.verifiedBy })</c:if></strong>
 					        </span>
 					        <span>Last Saved: ${tax.modifiedBy} | <b><fmt:formatDate value="${tax.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
-					        <button type="button" id="editTaxAssessment" class="btn btn-xs btn-success float-end" data-bs-toggle="modal"
+					        <button type="button" id="editTaxAssessment" class="btn edit-del-btn-xs btn-success float-end" data-bs-toggle="modal"
 		                           data-bs-target="#taxAssesmentModal"
 						           data-id="${tax.id}"
 						           data-parcelid="${tax.parcelId}"
@@ -2116,7 +2476,7 @@
 						           data-taxadded="${tax.addlTaxAdded}" 
 						           data-comments="${tax.comments}"
 						           data-verified="${tax.verified}">
-		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" width="15" height="15">
+		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 	                       </button>
 					    </div>
 					    <div class="card-body">
@@ -2124,9 +2484,8 @@
 						    	<div class="d-flex justify-content-between align-items-center">
 				                    <span>Parcel ID#: <strong>${tax.parcelId}</strong></span>
 			                	</div>
-			                	<p> <strong>Assessment Information</strong> </p>
 			                	<div class="row">
-			                		<div class="col-md-1">
+			                		<div class="col-md-2">
 			                			Assessment year: <strong>${tax.assessYear}</strong>
 			                		</div>
 			                		<div class="col-md-2">
@@ -2141,7 +2500,7 @@
 			                		<div class="col-md-2">
 			                			Exemption Applied: <strong>${tax.exemption}</strong>
 			                		</div>
-			                		<div class="col-md-3">
+			                		<div class="col-md-2">
 			                			Exemption Amount: <strong>$${tax.amount}</strong>
 			                		</div>
 			                	</div>
@@ -2386,19 +2745,12 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
+	document.getElementById('addrChanged').addEventListener('change', function() {
+	    this.form.submit();
+	});
+	
    document.addEventListener("DOMContentLoaded", function() {
 	   
-        const today = new Date(); // Get today's date
-        const targetDate = addBusinessDays(today, 5);
-        const formattedDate = formatDate(targetDate);
-
-        const goodThroughDateElement = document.getElementById('goodThroughDate');
-        if (goodThroughDateElement) {
-            goodThroughDateElement.textContent = formattedDate;
-        } else {
-            console.error("Element with ID 'goodThroughDate' not found.");
-        }
-           
         $('#editRunSheetModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
 
@@ -2406,7 +2758,6 @@
             var middleName = button.data('middlename') || '';
             var firstName = button.data('firstname') || '';
             var year = button.data('year') || '';
-            var judg = button.data('judg') || 'N';
             var verified = button.data('verified') || 'N';
             var runSheetId = button.data('id') !== undefined ? button.data('id') : 0; // Default to 0 if undefined
 
@@ -2414,11 +2765,12 @@
             $('#middleNameInput').val(middleName);
             $('#firstNameInput').val(firstName);
             $('#yearInput').val(year);
-            $('#judgInput').val(judg);
+            $('#judgInput').val(button.data('judg') === true ? '1' : '0');
+            $('#piInput').val(button.data('pi') === true ? '1' : '0');
             $('#verifiedInput').val(verified);
             $('#runSheetIdInput').val(runSheetId);
             $('#estateInput').val(button.data('estate') || '');
-            $('#piInput').val(button.data('pi') || '');
+            
         });
         
         $('#runSheetDelConfModal').on('show.bs.modal', function(event) {
@@ -2442,26 +2794,42 @@
             var button = $(event.relatedTarget);
             var mgType = button.data('mortgagetype') || '';
             $('#mgType').val(mgType);
-      	    //document.querySelector("#addMortgageModal select[name='mortgageType']").value = mgType;
-      	    //document.querySelector("#addMortgageModal input[name='othersType']").checked = button.data('otherstype') || '';
+            
+            //Clear the values
+            document.querySelector("#addMortgageModal input[name='dt']").value = '';
+      	    document.querySelector("#addMortgageModal input[name='maturityDt']").value = '';
+      		document.querySelector("#addMortgageModal input[name='rec']").value = '';
+      		
       		document.querySelector("#addMortgageModal input[name='deleted']").checked = false;
       	    document.querySelector("#addMortgageModal textarea[name='mortagagor']").value = button.data('mortagagor') || '';
       	    document.querySelector("#addMortgageModal textarea[name='trustee']").value = button.data('trustee') || '';
+      	    document.querySelector("#addMortgageModal textarea[name='lender']").value = button.data('lender') || '';
       	    document.querySelector("#addMortgageModal textarea[name='mortagee']").value = button.data('mortagee') || '';
       	    document.querySelector("#addMortgageModal input[name='bk']").value = button.data('bk') || '';
       	    document.querySelector("#addMortgageModal input[name='pg']").value = button.data('pg') || '';
       	    document.querySelector("#addMortgageModal input[name='docId']").value = button.data('docid') || '';
-      	    document.querySelector("#addMortgageModal input[name='dt']").value = button.data('dt')|| '';
-      	    document.querySelector("#addMortgageModal input[name='rec']").value = button.data('rec') || '';
-      	    document.querySelector("#addMortgageModal input[name='maturityDt']").value = button.data('maturitydt') || '';
       	    document.querySelector("#addMortgageModal input[name='amount']").value = button.data('amount') || '';
       	    document.querySelector("#addMortgageModal input[name='blank']").checked = button.data('blank') || false;
       	    document.querySelector("#addMortgageModal input[name='open']").checked = button.data('open') || false;
       	    document.querySelector("#addMortgageModal input[name='close']").checked = button.data('close') || false;
       	    document.querySelector("#addMortgageModal textarea[name='comments']").value = button.data('comments') || '';
-      	  	var mgId = button.data('id') !== undefined ? button.data('id') : 0;
-      	    $('#mgId').val(mgId);
       	    
+      	    const dateValue = button.data('dt') || '';
+	      	const maturedDt = button.data('maturitydt')|| '';
+	      	const recDt = button.data('rec') || '';
+	      	
+	      	if (dateValue) {
+	      		document.querySelector("#addMortgageModal input[name='dt']").value = dateValue.split(' ')[0];
+	      	} 
+	      	if(maturedDt){
+	      	    document.querySelector("#addMortgageModal input[name='maturityDt']").value = maturedDt.split(' ')[0];
+	      	}
+	      	if(recDt){
+	      		document.querySelector("#addMortgageModal input[name='rec']").value = recDt.split(' ')[0];
+	      	}
+
+      	    var mgId = button.data('id') !== undefined ? button.data('id') : 0;
+      	    $('#mgId').val(mgId);
       	    if(mgType === "Others"){ 
       	    	$('#mgOthersTypeDiv').show();
       	    	$('#mgOthersType').val(button.data('otherstype') || '');
@@ -2481,9 +2849,16 @@
         
         $('#currentDeedModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
-            var deedType = button.data('deedtype') || '';
+            var deedType = button.data('deedtype') || ''; //alert('deedType:'+deedType);
+            
+            //Clear the date fields
+      	    document.querySelector("#currentDeedModal input[name='dt']").value = '';
+      		document.querySelector("#currentDeedModal input[name='dueDt']").value = '';
+      		document.querySelector("#currentDeedModal input[name='rec']").value = '';
+            
             document.querySelector("#currentDeedModal input[name='outSale']").checked = button.data('outsale') || false;
       	    document.querySelector("#currentDeedModal select[name='deedType']").value = deedType;
+      	  	document.querySelector("#currentDeedModal input[name='deedSubType']").value = button.data('deedsubtype') || '';
       		document.querySelector("#currentDeedModal input[name='deleted']").checked = false;
       	    document.querySelector("#currentDeedModal textarea[name='grantee']").value = button.data('grantee') || '';
       	    document.querySelector("#currentDeedModal textarea[name='vestee']").value = button.data('vestee') || '';
@@ -2491,29 +2866,53 @@
       	    document.querySelector("#currentDeedModal input[name='bk']").value = button.data('bk') || '';
       	    document.querySelector("#currentDeedModal input[name='pg']").value = button.data('pg') || '';
       	    document.querySelector("#currentDeedModal input[name='docId']").value = button.data('docid') || '';
-      	    document.querySelector("#currentDeedModal input[name='dt']").value = button.data('dt')|| '';
-      	    document.querySelector("#currentDeedModal input[name='dueDt']").value = button.data('duedt')|| '';
+      	    
+	      	const dateValue = button.data('dt') || '';
+	      	const dueDt = button.data('duedt')|| '';
+	      	const recDt = button.data('rec') || '';
+	      	if (dateValue) {
+	      	    document.querySelector("#currentDeedModal input[name='dt']").value = dateValue.split(' ')[0];
+	      	} 
+	      	if(dueDt){
+	      		document.querySelector("#currentDeedModal input[name='dueDt']").value = dueDt.split(' ')[0];
+	      	}
+	      	if(recDt){
+	      		document.querySelector("#currentDeedModal input[name='rec']").value = recDt.split(' ')[0];
+	      	}
       	    document.querySelector("#currentDeedModal input[name='groundRent']").value = button.data('groundrent')|| '';
-      	    document.querySelector("#currentDeedModal input[name='rec']").value = button.data('rec') || '';
       	    document.querySelector("#currentDeedModal select[name='deedAttached']").value = button.data('deedattached') || 0;
-      	    //document.querySelector("#currentDeedModal input[name='deedAttached']").value = button.data('deedattached') || '';
       	    document.querySelector("#currentDeedModal input[name='consideration']").value = button.data('consideration') || '';
       	    document.querySelector("#currentDeedModal input[name='armsLength']").checked = button.data('armslength') || false;
       	    document.querySelector("#currentDeedModal input[name='notArmsLength']").checked = button.data('notarmslength') || false;
       	    document.querySelector("#currentDeedModal textarea[name='comments']").value = button.data('comments') || '';
+      	    
       	    var deedId = button.data('id') !== undefined ? button.data('id') : 0;
       	    $('#deedId').val(deedId);
-      	    
       	    if(deedType === "Others") {
       	    	$('#deedOthersTypeDiv').show();
       	    	$('#deedOthersType').val(button.data('otherstype') || '');
       	    }
         });
         
-       $('#chainOfTitleModal').on('show.bs.modal', function(event) {
+        const titleDeedTypeSelect = document.getElementById("titleDeedType");
+        const titleDeedOthersTypeDiv = document.getElementById("titleDeedOthersTypeDiv");
+        titleDeedTypeSelect.addEventListener("change", function () {
+            if (titleDeedTypeSelect.value === "Others") {
+            	titleDeedOthersTypeDiv.style.display = "block";
+            } else {
+            	titleDeedOthersTypeDiv.style.display = "none";
+            }
+        });
+        
+        $('#chainOfTitleModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget);
+            
+            //CLear date fields on on add
+      		$('#titleDt').val('');
+      		$('#titleRec').val('');
+	      	
       	    $('#titleId').val(button.data('id') !== undefined ? button.data('id') : 0);
-            $('#titleDeedType').val(button.data('deedtype'));
+            $('#titleDeedType').val(button.data('deedtype')); 
             $('#titleGrantee').val(button.data('grantee'));
             $('#titleGrnator').val(button.data('grantor'));
             $('#titleVestee').val(button.data('vestee'));
@@ -2525,11 +2924,23 @@
           
             $('#titleBk').val(button.data('bk'));
             $('#titlePg').val(button.data('pg'));
-            $('#titleDt').val(button.data('dt'));
-            $('#titleRec').val(button.data('rec'));
             $('#titleDocId').val(button.data('docid'));
             $('#titleComments').val(button.data('comments'));
             $('#titleVerified').prop('checked', button.data('verified') === true);
+            
+            const dateValue = button.data('dt') || '';
+	      	const recDt = button.data('rec') || '';
+	      	if (dateValue) {
+	      		$('#titleDt').val(dateValue.split(' ')[0]);
+	      	} 
+	      	if(recDt){
+	      		$('#titleRec').val(recDt.split(' ')[0]);
+	      	}
+	      	var titleDeedType = button.data('deedtype') || '';
+      	    if(titleDeedType === "Others") {
+      	    	$('#titleDeedOthersTypeDiv').show();
+      	    	$('#titleDeedOthersType').val(button.data('otherstype') || '');
+      	    }
         }); 
         
        $('#crEasementModal').on('show.bs.modal', function(event) {
@@ -2578,135 +2989,58 @@
     	    $('#other').val(button.data('other'));
     	    $('#ucc').val(button.data('ucc'));
     	    $('#caseNos').val(button.data('casenos'));
-    	    $('#blockLot').val(button.data('blocklot'));
-    	    $('#piCjScComments').val(button.data('picjsc'));
     	    $('#judgVerified').prop('checked', button.data('verified') === true);
-
-    	    var judgCasesJson = button.data('judgcases');
-    	    var isEdit = button.data('action');
-    	    console.log("judgId " + judgId + " -" + isEdit);
-
-    	    if (judgCasesJson && isEdit === 'edit') {
-    	        var caseRowSection = $('.case-row-section');
-    	        caseRowSection.empty();
-
-    	        var count = 0;
-    	        judgCasesJson.forEach(function(judgCase, index) {
-    	            if (judgCase.judgLienId === judgId) {
-    	                var caseRowDiv = document.createElement("div");
-    	                caseRowDiv.className = "case-row border border-dark mb-1 p-1";
-
-    	                var row1 = document.createElement("div");
-    	                row1.className = "row mb-1";
-
-    	                var caseTypeOptions = [
-    	                    "JUDGMENT", "FORECLOSURE CASE", "LIEN", "FEDDRAL TAX LIEN",
-    	                    "STATE TAX LIEN", "STATEMENT OF LIEN", "LIS PENDENS",
-    	                    "UNIFORM COMMERCIAL CODE(UCC)", "OTHERS"
-    	                ];
-
-    	                var caseTypeCol = document.createElement("div");
-    	                caseTypeCol.className = "col-md-2";
-
-    	                var caseTypeLabel = document.createElement("label");
-    	                caseTypeLabel.textContent = "Case Type";
-
-    	                var caseTypeSelect = document.createElement("select");
-    	                caseTypeSelect.className = "form-select form-select-sm";
-    	                caseTypeSelect.name = "judgCases[" + count + "].caseType";
-
-    	                caseTypeOptions.forEach(function(optionText) {
-    	                    var option = document.createElement("option");
-    	                    option.value = optionText;
-    	                    option.textContent = optionText;
-    	                    if (judgCase.caseType === optionText) {
-    	                        option.selected = true;
-    	                    }
-    	                    caseTypeSelect.appendChild(option);
-    	                });
-
-    	                caseTypeCol.appendChild(caseTypeLabel);
-    	                caseTypeCol.appendChild(caseTypeSelect);
-    	                row1.appendChild(caseTypeCol);
-
-    	                var otherFields = [
-    	                    { name: "caseNo", label: "Case No", value: judgCase.caseNo || "" },
-    	                    { name: "recordedDt", label: "Recorded Date", value: judgCase.recordedDt || "" },
-    	                    { name: "pgBkInstNo", label: "Pg/Bk Inst No", value: judgCase.pgBkInstNo || "" },
-    	                    { name: "amount", label: "Amount", value: judgCase.amount || "" },
-    	                    { name: "plaintiff", label: "Plaintiff", value: judgCase.plaintiff || "" }
-    	                ];
-
-    	                otherFields.forEach((field) => {
-    	                    var colDiv = document.createElement("div");
-    	                    colDiv.className = "col-md-2";
-
-    	                    var label = document.createElement("label");
-    	                    label.textContent = field.label;
-
-    	                    var input = document.createElement("input");
-    	                    input.type = "text";
-    	                    input.className = "form-control form-control-sm";
-    	                    input.name = "judgCases[" + count + "]." + field.name;
-    	                    input.value = field.value;
-
-    	                    colDiv.appendChild(label);
-    	                    colDiv.appendChild(input);
-    	                    row1.appendChild(colDiv);
-    	                });
-
-    	                caseRowDiv.appendChild(row1);
-
-    	                var row2 = document.createElement("div");
-    	                row2.className = "row mb-1";
-    	                var fields = [
-    	                    { label: "Dependent", name: "dependent", value: judgCase.dependent || "" },
-    	                    { label: "Comments", name: "comments", value: judgCase.comments || "" }
-    	                ];
-
-    	                fields.forEach((field) => {
-    	                    var colDiv = document.createElement("div");
-    	                    colDiv.className = "col-md-2";
-
-    	                    var label = document.createElement("label");
-    	                    label.textContent = field.label;
-
-    	                    var input;
-    	                    if (field.name === "comments") {
-    	                        colDiv.className = "col-md-6";
-    	                        input = document.createElement("textarea");
-    	                    } else {
-    	                        input = document.createElement("input");
-    	                        input.type = "text";
-    	                    }
-
-    	                    input.className = "form-control form-control-sm";
-    	                    input.name = "judgCases[" + count + "]." + field.name;
-    	                    input.value = field.value;
-
-    	                    colDiv.appendChild(label);
-    	                    colDiv.appendChild(input);
-    	                    row2.appendChild(colDiv);
-    	                });
-
-    	                var hiddenInput = document.createElement("input");
-    	                hiddenInput.type = "hidden";
-    	                hiddenInput.name = "judgCases[" + count + "].id";
-    	                hiddenInput.value = judgCase.id || "";
-    	                row2.appendChild(hiddenInput);
-
-    	                caseRowDiv.appendChild(row2);
-    	                caseRowSection.append(caseRowDiv);
-    	                count++;
-    	            }
-    	        });
-    	    } else {
-    	        var caseRowSection = $('.case-row-section');
-    	        caseRowSection.empty();
-    	    }
     	});
 
+       //Verifing the general comments before verifying the judgment section
+       const saveButton = document.getElementById("saveJudgButton");
+       const commentsField = document.getElementById("judgLienComments");
+       const errorMessage = document.getElementById("error-message");
+       const modal = document.getElementById("verfJudgModal");
+
+       saveButton.addEventListener("click", function () {
+           if (!commentsField.value.trim()) {
+               errorMessage.style.display = "block";
+           } else {
+               errorMessage.style.display = "none";
+               modal.querySelector("form").submit();
+           }
+       });
+       modal.addEventListener("hidden.bs.modal", function () {
+           errorMessage.style.display = "none";
+       });
        
+       var judgGenComments = "${not empty order.orderJudgLiens ? order.orderJudgLiens[0].comments : ''}";
+	   var judgPiCjComments = "${not empty order.orderJudgLiens ? order.orderJudgLiens[0].piCjScComments : ''}";
+	   var judgBlockLotComments = "${not empty order.orderJudgLiens ? order.orderJudgLiens[0].blockLot : ''}";
+       console.log("Judgment Comments:", judgGenComments);
+       $("#judgLienComments").val(judgGenComments);
+       $("#piCjScComments").val(judgPiCjComments);
+       $("#blockLot").val(judgBlockLotComments);
+       //Verifing the general comments before verifying the judgment section
+     
+       $('#judgCaseDtlsModal').on('show.bs.modal', function(event) {
+    	    var button = $(event.relatedTarget);
+
+    	    var judgId = button.data('judgid');
+    	    var judgCaseDtlsId = button.data('id');
+    	    $('#judgmentId').val(judgId !== undefined ? judgId : 0);
+    	    $('#judgCaseDtlsId').val(judgCaseDtlsId !== undefined ? judgCaseDtlsId : 0);
+    	    $('#caseType').val(button.data('casetype'));
+    	    $('#caseNo').val(button.data('caseno'));
+    	    $('#caseRecordedDt').val(button.data('recordeddt'));
+    	    $('#caseDocId').val(button.data('casedocid'));
+    	    $('#caseDocType').val(button.data('casedoctype'));
+    	    $('#casePageNo').val(button.data('casepageno'));
+    	    $('#caseAmt').val(button.data('caseamt'));
+    	    $('#plaintiff').val(button.data('plaintiff'));
+    	    $('#dependent').val(button.data('dependent'));
+    	    $('#caseComments').val(button.data('comments'));
+    	    const recDt = button.data('recordeddt') || '';
+	      	if (recDt) {
+	      		$('#caseRecordedDt').val(recDt.split(' ')[0]);
+	      	}
+       });     
        
        $('#verfRunSheetModal').on('show.bs.modal', function(event) {
            var button = $(event.relatedTarget);
@@ -2721,6 +3055,11 @@
        $('#verfConfMortgageModal').on('show.bs.modal', function(event) {
            var button = $(event.relatedTarget);
            $('#verifyMortgageId').prop('checked', button.data('verified') === true);
+       });
+       
+       $('#verfLegalInfoModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyLegalInfoId').prop('checked', button.data('verified') === true);
        });
        
        $('#verfChainOfTitleModal').on('show.bs.modal', function(event) {
@@ -2766,130 +3105,7 @@
              }
         }
         
-		var judgComments = "${not empty order.orderJudgLiens ? order.orderJudgLiens[0].comments : ''}";
-        console.log("Judgment Comments:", judgComments);
-        $("#judgLienComments").val(judgComments);
-        
-        $("#addCaseRow").click(function () {
-            let index = $('.case-row').length;
-            var caseRowDiv = document.createElement("div");
-            caseRowDiv.className = "case-row border border-dark mb-1 p-1";
-
-            var row1 = document.createElement("div");
-            row1.className = "row mb-1";
-
-            var fields = [
-                { name: "caseType", label: "Case Type", type: "select" },
-                { name: "caseNo", label: "Case No", type: "text" },
-                { name: "recordedDt", label: "Recorded Date", type: "text" },
-                { name: "pgBkInstNo", label: "Pg/Bk Inst No", type: "text" },
-                { name: "amount", label: "Amount", type: "text" },
-            ];
-
-            fields.forEach((field) => {
-                var colDiv = document.createElement("div");
-                colDiv.className = "col-md-2";
-
-                var label = document.createElement("label");
-                label.textContent = field.label;
-
-                var input;
-
-                if (field.type === "select") {
-                	colDiv.className = "col-md-3";
-                    input = document.createElement("select");
-                    input.className = "form-select form-select-sm";
-                    input.name = "judgCases[" + index + "]." + field.name;
-
-                    // Case Type options
-                    var caseTypes = [
-                        "Select",
-                        "JUDGMENT",
-                        "FORECLOSURE CASE",
-                        "LIEN",
-                        "FEDERAL TAX LIEN",
-                        "STATE TAX LIEN",
-                        "STATEMENT OF LIEN",
-                        "LIS PENDENS",
-                        "UNIFORM COMMERCIAL CODE(UCC)",
-                        "OTHERS"
-                    ];
-
-                    caseTypes.forEach(type => {
-                        var option = document.createElement("option");
-                        option.value = type;
-                        option.textContent = type;
-                        input.appendChild(option);
-                    });
-
-                } else {
-                    input = document.createElement("input");
-                    input.type = field.type;
-                    input.className = "form-control form-control-sm";
-                    input.name = "judgCases[" + index + "]." + field.name;
-                }
-
-                colDiv.appendChild(label);
-                colDiv.appendChild(input);
-                row1.appendChild(colDiv);
-            });
-
-            caseRowDiv.appendChild(row1);
-
-            var row2 = document.createElement("div");
-            row2.className = "row mb-1";
-
-            var fields = [
-                { label: "Dependent", name: "dependent" },
-                { name: "plaintiff", label: "Plaintiff", type: "text" },
-                { label: "Comments", name: "comments" }
-            ];
-
-            fields.forEach((field) => {
-                var colDiv = document.createElement("div");
-                colDiv.className = "col-md-3";
-
-                var label = document.createElement("label");
-                label.textContent = field.label;
-
-                var input;
-                if (field.name === "comments") {
-                    input = document.createElement("textarea");
-                    colDiv.className = "col-md-6";
-                } else {
-                    input = document.createElement("input");
-                    input.type = "text";
-                }
-
-                input.className = "form-control form-control-sm";
-                input.name = "judgCases[" + index + "]." + field.name;
-
-                colDiv.appendChild(label);
-                colDiv.appendChild(input);
-                row2.appendChild(colDiv);
-            });
-
-            caseRowDiv.appendChild(row2);
-
-            var removeBtnCol = document.createElement("div");
-            removeBtnCol.className = "col-md-2 mt-1";
-            var removeBtn = document.createElement("button");
-            removeBtn.type = "button";
-            removeBtn.className = "btn btn-danger btn-xs remove-row";
-            removeBtn.textContent = "Remove Case";
-            removeBtnCol.appendChild(removeBtn);
-            row2.appendChild(removeBtnCol);
-
-            var caseRowSection = $('.case-row-section');
-            caseRowSection.append(caseRowDiv);
-        });
-        
-
-        // Remove row on clicking "X" button
-        $(document).on("click", ".remove-row", function () {
-            $(this).closest(".case-row").remove();
-        });
-    });
+    });   
     
     function addBusinessDays(startDate, daysToAdd) {
         let date = new Date(startDate);

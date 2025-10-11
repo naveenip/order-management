@@ -41,6 +41,8 @@ import org.springframework.stereotype.Service;
 
 import com.order.management.dao.OrderDAO;
 import com.order.management.dao.SearchOrderDao;
+import com.order.management.entity.ClosingUpdate;
+import com.order.management.entity.ClosingUpdateInstDtls;
 import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
@@ -53,6 +55,7 @@ import com.order.management.entity.OrderComments;
 import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJudgLiens;
+import com.order.management.entity.OrderLegalInfo;
 import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.OrderPropertyInfo;
@@ -65,7 +68,9 @@ import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.States;
+import com.order.management.entity.TaxDetails;
 import com.order.management.model.OrderModal;
+import com.order.management.utils.OrderManagementUtils;
 
 @Transactional
 @Service
@@ -230,6 +235,12 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public void updateOrderJudgments(int orderId, OrderJudgLiens judgment) {
 		orderDao.updateOrderJudgments(orderId, judgment);
+	}
+	
+	@Override
+	public void updateOrderJudgCaseDtls(int orderId, int judgId, JudgmentCase judgCaseDtls) {
+		judgCaseDtls.setJudgLien(null);
+		orderDao.updateOrderJudgCaseDtls(orderId, judgId, judgCaseDtls);
 	}
 
 	@Override
@@ -647,8 +658,8 @@ public class OrderServiceImpl implements OrderService {
              detailsTable.setWidth("100%");
              detailsTable.getRow(0).getCell(0).setText("Case #: "+ judgCase.getCaseNo());
              detailsTable.getRow(0).getCell(1).setText("Recorded: "+ judgCase.getRecordedDt());
-             detailsTable.getRow(1).getCell(0).setText("Inst/Book/Page: "+judgCase.getPgBkInstNo());
-             detailsTable.getRow(1).getCell(1).setText("Amount: "+ judgCase.getAmount() + "$");
+             detailsTable.getRow(1).getCell(0).setText("Inst/Book/Page: "+judgCase.getDocId());
+             detailsTable.getRow(1).getCell(1).setText("Amount: "+ judgCase.getCaseAmt() + "$");
              detailsTable.getRow(2).getCell(0).setText("Plaintiff: "+ judgCase.getPlaintiff());
              detailsTable.getRow(2).getCell(1).setText("Defendant: "+judgCase.getDependent());
         }
@@ -911,20 +922,6 @@ public class OrderServiceImpl implements OrderService {
     private static void addPropertyInfoSection(XWPFDocument document, Order order) {
     	 XWPFTable table = document.createTable(6, 4);
          table.setWidth("100%");
-//
-//         XWPFTableRow titleRow = table.getRow(0);
-//         XWPFTableCell titleCell = titleRow.getCell(0);
-//         titleCell.setText("Property Information");
-//         CTTcPr titleCellPr = titleCell.getCTTc().addNewTcPr();
-//         titleCellPr.addNewShd().setFill("D9D9D9"); // Gray background
-//         titleRow.getCell(1).getCTTc().addNewTcPr().addNewVMerge().setVal(STMerge.CONTINUE);
-//         titleCellPr.addNewGridSpan().setVal(BigInteger.valueOf(4)); // Spans 2 columns
-//
-//         XWPFParagraph titleParagraph = titleCell.getParagraphs().get(0);
-//         XWPFRun titleRun = titleParagraph.createRun();
-//         titleRun.setBold(true);
-//         titleRun.setFontSize(11);
-//         titleRun.setFontFamily("Arial");
 
          // Second Row: Borrower/Owner
          XWPFTableRow ownerRow = table.getRow(0);
@@ -979,6 +976,8 @@ public class OrderServiceImpl implements OrderService {
 		boolean isCrAddl= !order.getOrderCRs().isEmpty()&&order.getOrderCRs().stream().allMatch(OrderCRs::isVerified)&&order.getOrderAddlInfo()!=null&& order.getOrderAddlInfo().isVerified();
 		boolean isTax= !order.getOrderTaxAssesments().isEmpty() && order.getOrderTaxAssesments().stream().allMatch(OrderTaxAssesment::isVerified);
 		
+		logger.info("isRunSheet:"+ isRunSheet +" isPropInfo:"+isPropInfo+ " isDeedInfo:"+isDeedInfo+ " isMortgage:"+isMortgage+
+				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCrAddl:"+isCrAddl+ " isTax:"+ isTax); 
 		isEligible = isRunSheet && isPropInfo && isDeedInfo && isMortgage && isTitle && isJudgLiens && isCrAddl && isTax;
 		logger.info("Abstract verification:: "+ isEligible);
 		return isEligible;
@@ -1090,4 +1089,56 @@ public class OrderServiceImpl implements OrderService {
 	public void deleteOrderComments(int orderId, OrderComments orderComments) {
 		orderDao.deleteOrderComments(orderId, orderComments);
 	}
+
+	@Override
+	public void updateOrderLegalInfo(int orderId, OrderLegalInfo legalInfo) {
+		orderDao.updateOrderLegalInfo(orderId, legalInfo);
+	}
+
+	@Override
+	public void verifyOrderLegalInfo(int orderId, boolean verifyFlag) {
+		orderDao.verifyOrderLegalInfo(orderId, verifyFlag);
+	}
+
+	@Override
+	public void updateOrderClosingUpdate(int orderId, ClosingUpdate clud, boolean isSplReq, boolean isComments, boolean isVerification) {
+		orderDao.updateOrderClosingUpdate(orderId, clud, isSplReq, isComments, isVerification);
+	}
+
+	@Override
+	public void updateOrderClosingUpdateInstDtls(int orderId, ClosingUpdateInstDtls cludInstDtls) {
+		orderDao.updateOrderClosingUpdateInstDtls(orderId, cludInstDtls.getClosingUpdate().getId(), cludInstDtls);
+	}
+
+
+	@Override
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification) {
+		orderDao.updateOrderTaxDetials(orderId, taxDtls, isSplReq, isVerification);
+	}
+
+	@Override
+	public boolean isClosingUpdateAbstractDownload(int orderId) {
+		Order order = getOrderDetails(orderId);
+		boolean isEligible = true;
+		boolean isRunSheet= !order.getOrderRunSheet().isEmpty() && order.getOrderRunSheet().stream().allMatch(OrderRunSheet::isVerified);
+		boolean isClud= order.getClosingUpdate()!=null && order.getClosingUpdate().isVerified();
+		boolean isTax= order.getTaxDtls()!=null && order.getTaxDtls().isVerified();
+		
+		isEligible = isRunSheet && isClud && isTax;
+		logger.info("Closing Update Abstract verification:: "+ isEligible);
+		return isEligible;
+	}
+
+	@Override
+	public void downloadCLosingUpdateAbstract(int orderId, String fileName) {
+		Order order = getOrderDetails(orderId);
+		try {
+			OrderManagementUtils.generateClosingUpdateReport(order, fileName);
+		} catch (Exception e) {
+			logger.error("Exception while genertaing the report");
+			logger.error(e);
+		}
+	}
+
+	
 }

@@ -14,6 +14,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
@@ -62,25 +63,25 @@ public class OrderJudgLiens {
 	private String estateComments;
 	
 	@Column (name="judg")
-	private String jud;
+	private int jud;
 	
 	@Column (name="ftl")
-	private String ftl;
+	private int ftl = 0;
 	
 	@Column (name="stl")
-	private String stl;
+	private int stl = 0;
 	
 	@Column (name="liens")
-	private String liens;
+	private int liens = 0;
 	
 	@Column (name="lis")
-	private String lis;
+	private int lis = 0;
 	
 	@Column (name="ucc")
-	private String ucc;
+	private int ucc = 0;
 	
 	@Column (name="other")
-	private String other;
+	private int other = 0;
 	
 	@Column(name="case_nos")
 	private String caseNos;
@@ -113,6 +114,35 @@ public class OrderJudgLiens {
 	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
 	@Column (name="modified_ts")
 	private Date modifiedTs;
+	
+	@Transient
+	private boolean deleted;
+	
+	@Transient
+	private int judgTemp;
+	@Transient
+	private int ftlTemp;
+	@Transient
+	private int stlTemp;
+	@Transient
+	private int lisTemp;
+	@Transient
+	private int lienTemp;
+	@Transient
+	private int uccTemp;
+	@Transient
+	private int otherTemp;
+	
+	public void addJudgCase(JudgmentCase judgCase) {
+		judgCases.add(judgCase);
+    	judgCase.setJudgLien(this);
+    }
+    
+	public boolean removeJudgCase(JudgmentCase judgCase) {
+		boolean b = judgCases.remove(judgCase);
+    	judgCase.setJudgLien(null);
+    	return b;
+    }
 
 	public int getId() {
 		return id;
@@ -120,6 +150,10 @@ public class OrderJudgLiens {
 
 	public Order getOrder() {
 		return order;
+	}
+
+	public List<JudgmentCase> getJudgCases() {
+		return judgCases;
 	}
 
 	public String getNamesRun() {
@@ -150,31 +184,31 @@ public class OrderJudgLiens {
 		return estateComments;
 	}
 
-	public String getJud() {
+	public int getJud() {
 		return jud;
 	}
 
-	public String getFtl() {
+	public int getFtl() {
 		return ftl;
 	}
 
-	public String getStl() {
+	public int getStl() {
 		return stl;
 	}
 
-	public String getLiens() {
+	public int getLiens() {
 		return liens;
 	}
 
-	public String getLis() {
+	public int getLis() {
 		return lis;
 	}
 
-	public String getUcc() {
+	public int getUcc() {
 		return ucc;
 	}
 
-	public String getOther() {
+	public int getOther() {
 		return other;
 	}
 
@@ -218,12 +252,20 @@ public class OrderJudgLiens {
 		return modifiedTs;
 	}
 
+	public boolean isDeleted() {
+		return deleted;
+	}
+
 	public void setId(int id) {
 		this.id = id;
 	}
 
 	public void setOrder(Order order) {
 		this.order = order;
+	}
+
+	public void setJudgCases(List<JudgmentCase> judgCases) {
+		this.judgCases = judgCases;
 	}
 
 	public void setNamesRun(String namesRun) {
@@ -254,31 +296,31 @@ public class OrderJudgLiens {
 		this.estateComments = estateComments;
 	}
 
-	public void setJud(String jud) {
+	public void setJud(int jud) {
 		this.jud = jud;
 	}
 
-	public void setFtl(String ftl) {
+	public void setFtl(int ftl) {
 		this.ftl = ftl;
 	}
 
-	public void setStl(String stl) {
+	public void setStl(int stl) {
 		this.stl = stl;
 	}
 
-	public void setLiens(String liens) {
+	public void setLiens(int liens) {
 		this.liens = liens;
 	}
 
-	public void setLis(String lis) {
+	public void setLis(int lis) {
 		this.lis = lis;
 	}
 
-	public void setUcc(String ucc) {
+	public void setUcc(int ucc) {
 		this.ucc = ucc;
 	}
 
-	public void setOther(String other) {
+	public void setOther(int other) {
 		this.other = other;
 	}
 
@@ -322,22 +364,64 @@ public class OrderJudgLiens {
 		this.modifiedTs = modifiedTs;
 	}
 
-	public List<JudgmentCase> getJudgCases() {
-		return judgCases;
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
 	}
 
-	public void setJudgCases(List<JudgmentCase> judgCases) {
-		this.judgCases = judgCases;
+	public int getJudgTemp() {
+		return judgTemp;
 	}
 
-	public void addJudgCase(JudgmentCase judgCase) {
-		judgCases.add(judgCase);
-    	judgCase.setJudgLien(this);
-    }
-    
-	public void removeJudgCase(JudgmentCase judgCase) {
-		judgCases.remove(judgCase);
-    	judgCase.setJudgLien(null);
-    }
-    
+	public int getFtlTemp() {
+		return ftlTemp;
+	}
+
+	public int getStlTemp() {
+		return stlTemp;
+	}
+
+	public int getLisTemp() {
+		return lisTemp;
+	}
+
+	public int getLienTemp() {
+		return lienTemp;
+	}
+
+	public int getUccTemp() {
+		return uccTemp;
+	}
+
+	public int getOtherTemp() {
+		return otherTemp;
+	}
+
+	public void setJudgTemp(int judgTemp) {
+		this.judgTemp = judgTemp;
+	}
+
+	public void setFtlTemp(int ftlTemp) {
+		this.ftlTemp = ftlTemp;
+	}
+
+	public void setStlTemp(int stlTemp) {
+		this.stlTemp = stlTemp;
+	}
+
+	public void setLisTemp(int lisTemp) {
+		this.lisTemp = lisTemp;
+	}
+
+	public void setLienTemp(int lienTemp) {
+		this.lienTemp = lienTemp;
+	}
+
+	public void setUccTemp(int uccTemp) {
+		this.uccTemp = uccTemp;
+	}
+
+	public void setOtherTemp(int otherTemp) {
+		this.otherTemp = otherTemp;
+	}
+	
 }

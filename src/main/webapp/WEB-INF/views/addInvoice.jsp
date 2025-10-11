@@ -76,6 +76,7 @@
 	    </div>
 	</div>
 	
+	<c:if test="${order.orderInvoice.verified != true}">
 		<div class="border border-dark p-1 my-2">
 			<form:form action="saveOrderInvoice" method="post" modelAttribute="order">
 				<form:hidden path="id" />
@@ -105,7 +106,7 @@
 			        </div>
 			        <div class="col-md-2">
 			            <label class="form-label">Total Additional Cost</label>
-			            <form:input class="form-control form-control-sm" path="orderInvoice.totAddlCost" type="number" step="1"/>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.totAddlCost" value="${totAddlCost}" readonly="true"/>
 			        </div>
 			        <div class="col-md-2">
 			            <label class="form-label">Fee Approval from Client</label>
@@ -137,8 +138,72 @@
 				</div>
 			</form:form>
 		</div>
+	</c:if>
+	<c:if test="${order.orderInvoice.verified == true}">
+		<div class="border border-dark p-1 my-2">
+			<form:form action="saveOrderInvoice" method="post" modelAttribute="order">
+				<form:hidden path="id" />
+				<div class="row mb-1">
+					<div class="col-md-2">
+			            <label class="form-label">Invoice Attached</label>
+			            <form:select class="form-select form-select-sm" path="orderInvoice.invAttached" readonly="true">
+			                <form:option value="1">Yes</form:option>
+			                <form:option value="0">No</form:option>
+			            </form:select>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Exemption's (if any)</label>
+			            <form:select class="form-select form-select-sm" path="orderInvoice.exemptions" readonly="true">>
+			                <form:option value="1">Yes</form:option>
+			                <form:option value="0">No</form:option>
+			            </form:select>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Payment Status</label>
+			            <form:select class="form-select form-select-sm"  path="orderInvoice.payStatus" readonly="true">>
+			                <form:option value="PEND">Pending</form:option>
+			                <form:option value="RCVD">Received</form:option>
+			                <form:option value="HOLD">Hold</form:option>
+			                <form:option value="OTHER">Other</form:option>
+			            </form:select>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Total Additional Cost</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.totAddlCost" value="${totAddlCost}" readonly="true"/>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Fee Approval from Client</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.feeApproval" type="number" step="1" readonly="true"/>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Search Cost</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.searchCost" type="number" step="1" readonly="true"/>
+			        </div>
+				</div>
+				<div class="row mb-1">
+					<div class="col-md-2">
+			            <label class="form-label">Other Cost</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.otherCost" type="number" step="1" readonly="true"/>
+			        </div>
+			        <div class="col-md-2">
+			            <label class="form-label">Total Charges</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.totChg" type="number" step="1" readonly="true" />
+			        </div>
+				</div>
+		
+		        <div class="container-fluid d-flex justify-content-end align-items-center mt-2 gap-2">
+				    <button type="button" class="btn btn-xs btn-warning"
+				        data-bs-toggle="modal"
+				        data-bs-target="#verfInvModal"
+				        data-verified="${order.orderInvoice.verified}">Verify</button>
+				
+				    <!-- <button class="btn btn-xs btn-warning">Update Invoice</button> -->
+				</div>
+			</form:form>
+		</div>
+	</c:if>
 	
-	 <!-- Verification Confirmation Modal -->
+	     <!-- Verification Confirmation Modal -->
 		<div class="modal fade" id="verfInvModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 			<div class="modal-dialog">
 				<form:form action="/order-management/orders/invoice/verify" method="post" modelAttribute="order">

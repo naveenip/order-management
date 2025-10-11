@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
+<%@ taglib uri="http://www.springframework.org/security/tags" prefix="sec"%>    
+    
+    
 <!DOCTYPE html>
 <html>
 <head>
@@ -28,8 +31,10 @@
                         Orders
                     </div>
                     <div class="list-group list-group-flush">
-                        <a href="${pageContext.request.contextPath}/orders/create"
-                        	class="list-group-item list-group-item-action">Create Order</a>
+                    	<sec:authorize access="hasRole('MANAGER')">
+	                        <a href="${pageContext.request.contextPath}/orders/create"
+	                        	class="list-group-item list-group-item-action">Create Order</a>
+                        </sec:authorize>
                         <a href="${pageContext.request.contextPath}/orders/search"
                         	class="list-group-item list-group-item-action">Orders Search</a>
                         <a href="${pageContext.request.contextPath}/orders/statusTab" 

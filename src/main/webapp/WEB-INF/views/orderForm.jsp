@@ -40,7 +40,8 @@
 
 						<div class="row mb-1">
 							<div class="col-md-2"> Our Ref No<span class="text-danger">*</span>:
-								<form:input type="text" class="form-control form-control-sm" path="orderRefNo" required="true" />
+								<form:input type="text" class="form-control form-control-sm" path="orderRefNo" 
+											value="${orderRefNoPrefix}" required="true"/>
 							</div>
 							<div class="col-md-2"> Client ID<span class="text-danger">*</span>:
 								<form:input type="text" class="form-control form-control-sm"

@@ -3,7 +3,10 @@ package com.order.management.service;
 import java.util.List;
 import java.util.Map;
 
+import com.order.management.entity.ClosingUpdate;
+import com.order.management.entity.ClosingUpdateInstDtls;
 import com.order.management.entity.InvoiceComments;
+import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderAdditionalCosts;
 import com.order.management.entity.OrderAdditionalInfo;
@@ -14,6 +17,7 @@ import com.order.management.entity.OrderComments;
 import com.order.management.entity.OrderDeedInfo;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJudgLiens;
+import com.order.management.entity.OrderLegalInfo;
 import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.OrderQueryInvDtls;
@@ -23,6 +27,7 @@ import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
+import com.order.management.entity.TaxDetails;
 import com.order.management.model.OrderModal;
 
 public interface OrderService {
@@ -63,9 +68,12 @@ public interface OrderService {
 	public void verifyOrderDeedInfo(int orderId, boolean verifyFlag);
 	public void updateOrderMortgageInfo(int orderId, OrderMortgageInfo mortgageInfo);
 	public void verifyOrderMortgageInfo(int orderId, boolean verifyFlag);
+	public void updateOrderLegalInfo(int orderId, OrderLegalInfo legalInfo);
+	public void verifyOrderLegalInfo(int orderId, boolean verifyFlag);
 	public void updateOrderChainOfTitle(int orderId, OrderChainOfTitle title);
 	public void verifyOrderChainOfTitle(int orderId, boolean verifyFlag);
 	public void updateOrderJudgments(int orderId, OrderJudgLiens judgment);
+	public void updateOrderJudgCaseDtls(int orderId, int judgId, JudgmentCase judgCaseDtls);
 	public void verifyOrderJudgments(int orderId, boolean verifyFlag);
 	public void updateOrderCRs(int orderId, OrderCRs cr);
 	public void verifyOrderCRs(int orderId, boolean verifyFlag);
@@ -91,4 +99,9 @@ public interface OrderService {
 	public void updateOrderComments(int orderId, OrderComments orderComments);
 	public void deleteOrderComments(int orderId, OrderComments orderComments);
 	
+	public void updateOrderClosingUpdate(int orderId, ClosingUpdate clud, boolean isSplReq, boolean isComments, boolean isVerification);
+	public void updateOrderClosingUpdateInstDtls(int orderId, ClosingUpdateInstDtls cludInstDtls);
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification);
+	public boolean isClosingUpdateAbstractDownload(int orderId);
+	public void downloadCLosingUpdateAbstract(int orderId, String fileName);
 }

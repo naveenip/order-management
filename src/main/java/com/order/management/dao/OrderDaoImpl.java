@@ -1,10 +1,7 @@
 package com.order.management.dao;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -21,6 +18,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Repository;
 
+import com.order.management.entity.ClosingUpdate;
+import com.order.management.entity.ClosingUpdateInstDtls;
 import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
@@ -35,6 +34,7 @@ import com.order.management.entity.OrderGeneralChk;
 import com.order.management.entity.OrderInvoice;
 import com.order.management.entity.OrderJLChk;
 import com.order.management.entity.OrderJudgLiens;
+import com.order.management.entity.OrderLegalInfo;
 import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.OrderPropertyInfo;
@@ -50,6 +50,7 @@ import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.OrderWorkSheet;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.States;
+import com.order.management.entity.TaxDetails;
 
 @Repository 
 public class OrderDaoImpl implements OrderDAO {
@@ -524,10 +525,6 @@ public class OrderDaoImpl implements OrderDAO {
 				runSheetEn.setVerifiedBy(loggedInUser);
 				runSheetEn.setModifiedBy(loggedInUser);
 				runSheetEn.setModifiedTs(timeNow);
-				
-				if(orderRunSheet.isAddrChanged()) {
-					runSheetEn.setAddrChanged(true);
-				}
 			});
 			
 		}
@@ -545,13 +542,16 @@ public class OrderDaoImpl implements OrderDAO {
 				   runSheetEn.setFirstName(orderRunSheet.getFirstName());
 				   runSheetEn.setMiddleName(orderRunSheet.getMiddleName());
 				   runSheetEn.setLastName(orderRunSheet.getLastName());
-				   runSheetEn.setJudg(orderRunSheet.getJudg());
+				   runSheetEn.setJudg(orderRunSheet.isJudg());
 				   runSheetEn.setYear(orderRunSheet.getYear());
 				   runSheetEn.setModifiedBy(loggedInUser);
 				   runSheetEn.setModifiedTs(timeNow);
 				   runSheetEn.setEstate(orderRunSheet.getEstate());
 				   runSheetEn.setPi(orderRunSheet.isPi());
 				   runSheetEn.setAddrChanged(orderRunSheet.isAddrChanged());
+				   if(orderRunSheet.isAddrChanged()) {
+						runSheetEn.setAddrChanged(true);
+					}
 			   });
 		}
 		
@@ -623,6 +623,7 @@ public class OrderDaoImpl implements OrderDAO {
 		} else {
 			propInfoEn.setAcres(propInfo.getAcres());
 			propInfoEn.setBlock(propInfo.getBlock());
+			propInfoEn.setCertifiedDt(propInfo.getCertifiedDt());
 			propInfoEn.setLot(propInfo.getLot());
 			propInfoEn.setModifiedBy(loggedInUser);
 			propInfoEn.setModifiedTs(timeNow);
@@ -634,6 +635,7 @@ public class OrderDaoImpl implements OrderDAO {
 			propInfoEn.setSection(propInfo.getSection());
 			propInfoEn.setSubDiv(propInfo.getSubDiv());
 			propInfoEn.setUnitNo(propInfo.getUnitNo());
+			propInfoEn.setJudgCertifiedDt(propInfo.getJudgCertifiedDt());
 			if(propInfo.isVerified()) {
 				propInfoEn.setVerified(true);
 				propInfoEn.setVerifiedBy(loggedInUser);
@@ -677,6 +679,7 @@ public class OrderDaoImpl implements OrderDAO {
 					   deedEn.setConsideration(deedInfo.getConsideration());
 					   deedEn.setDeedAttached(deedInfo.isDeedAttached());
 					   deedEn.setDeedType(deedInfo.getDeedType());
+					   deedEn.setDeedSubType(deedInfo.getDeedSubType());
 					   deedEn.setDocId(deedInfo.getDocId());
 					   deedEn.setDocType(deedInfo.getDocType());
 					   deedEn.setDueDt(deedInfo.getDueDt());
@@ -725,7 +728,7 @@ public class OrderDaoImpl implements OrderDAO {
 						  if(mortgage.isDeleted()) {
 							   boolean deleted = orderEn.removeMortgageInfo(m);
 							   if(deleted) {
-								   logger.info("Deleted the Mortgage having the ID " +m.getId());
+								   logger.info("Deleted the Deed/Mortgage having the ID " +m.getId());
 							   }
 						   } else {
 							   	  m.setAmount(mortgage.getAmount());
@@ -734,6 +737,7 @@ public class OrderDaoImpl implements OrderDAO {
 								  m.setClose(mortgage.isClose());
 								  m.setComments(mortgage.getComments());
 								  m.setDocId(mortgage.getDocId());
+								  m.setDocType(mortgage.getDocType());
 								  m.setDt(mortgage.getDt());
 								  m.setMaturityDt(mortgage.getMaturityDt());
 								  m.setModifiedBy(loggedInUser);
@@ -746,6 +750,7 @@ public class OrderDaoImpl implements OrderDAO {
 								  m.setPg(mortgage.getPg());
 								  m.setRec(mortgage.getRec());
 								  m.setTrustee(mortgage.getTrustee());
+								  m.setLender(mortgage.getLender());
 						   }
 					  });
 		}
@@ -788,6 +793,7 @@ public class OrderDaoImpl implements OrderDAO {
 							  t.setDeedAttached(title.getDeedAttached());
 							  t.setDeedType(title.getDeedType());
 							  t.setDocId(title.getDocId());
+							  t.setDocType(title.getDocType());
 							  t.setDt(title.getDt());
 							  t.setGrantee(title.getGrantee());
 							  t.setGrantor(title.getGrantor());
@@ -796,6 +802,7 @@ public class OrderDaoImpl implements OrderDAO {
 							  t.setNotArmsLength(title.isNotArmsLength());
 							  t.setPg(title.getPg());
 							  t.setRec(title.getRec());
+							  t.setTitleDeedOthersType(title.getTitleDeedOthersType());
 						  }
 						 
 					  });
@@ -824,10 +831,17 @@ public class OrderDaoImpl implements OrderDAO {
 					  .filter(j -> j.getId()==judgment.getId())
 					  .findFirst()
 					  .ifPresent(j -> {
+						  logger.info("Found the judgment object to update");
 						  
-						  if(judgment.getComments() != null) {
-							  logger.info("Judgment Comments Update Before");
+						  if(judgment.isDeleted()) {
+							  boolean isJudgDel = orderEn.removeJudgLiens(j);  
+							  if(isJudgDel) logger.info("Deleted the judgment with the id "+ judgment.getId());
+						  }
+						  else if(judgment.getComments() != null  || judgment.getPiCjScComments() != null || judgment.getBlockLot() != null) {
+							  logger.info("UPdating the Judgment Generic/PICJSC/BlockLot Comments");
 							  j.setComments(judgment.getComments());
+							  j.setBlockLot(judgment.getBlockLot());
+							  j.setPiCjScComments(judgment.getPiCjScComments());
 						  } else {
 							  j.setBankruptcy(judgment.getBankruptcy());
 							  j.setBankruptcyRes(judgment.getBankruptcyRes());
@@ -850,50 +864,104 @@ public class OrderDaoImpl implements OrderDAO {
 							  j.setUcc(judgment.getUcc());
 						  }
 						  
-						  List<JudgmentCase> judgCaseEn = j.getJudgCases();
-						  List<JudgmentCase> judgCases =  judgment.getJudgCases()==null? new ArrayList<JudgmentCase>() : judgment.getJudgCases();
-						  if(!judgCases.isEmpty()) {
-							  if(judgCaseEn.isEmpty()) {
-								 judgCases.forEach(c -> {
-									c.setCreatedBy(loggedInUser);
-									c.setCreatedTs(timeNow);
-									c.setModifiedBy(loggedInUser);
-									c.setModifiedTs(timeNow);
-									j.addJudgCase(c);
-								 });
-							  } else {
-								  Map<Integer, JudgmentCase> judgMap = judgCaseEn.stream()
-										  										 .collect(Collectors.toMap(JudgmentCase::getId, judg -> judg));
-								  judgCases.forEach(c -> {
-									  
-									  if(c.getId() == 0) {
-										  c.setCreatedBy(loggedInUser);
-										  c.setCreatedTs(timeNow);
-										  c.setModifiedBy(loggedInUser);
-										  c.setModifiedTs(timeNow);
-										  j.addJudgCase(c);
-									  } else {
-										  JudgmentCase caseEn = judgMap.get(c.getId());
-										  caseEn.setAmount(c.getAmount());
-										  caseEn.setCaseNo(c.getCaseNo());
-										  caseEn.setCaseType(c.getCaseType());
-										  caseEn.setComments(c.getComments());
-										  caseEn.setDependent(c.getDependent());
-										  caseEn.setModifiedBy(loggedInUser);
-										  caseEn.setModifiedTs(timeNow);
-										  caseEn.setPgBkInstNo(c.getPgBkInstNo());
-										  caseEn.setPlaintiff(c.getPlaintiff());
-										  caseEn.setRecordedDt(c.getRecordedDt());
-									  }
-								  });
-							  }
-						  }
+//						  List<JudgmentCase> judgCaseEn = j.getJudgCases();
+//						  List<JudgmentCase> judgCases =  judgment.getJudgCases()==null? new ArrayList<JudgmentCase>() : judgment.getJudgCases();
+//						  if(!judgCases.isEmpty()) {
+//							  if(judgCaseEn.isEmpty()) {
+//								 judgCases.forEach(c -> {
+//									c.setCreatedBy(loggedInUser);
+//									c.setCreatedTs(timeNow);
+//									c.setModifiedBy(loggedInUser);
+//									c.setModifiedTs(timeNow);
+//									j.addJudgCase(c);
+//								 });
+//							  } else {
+//								  Map<Integer, JudgmentCase> judgMap = judgCaseEn.stream()
+//										  										 .collect(Collectors.toMap(JudgmentCase::getId, judg -> judg));
+//								  judgCases.forEach(c -> {
+//									  
+//									  if(c.getId() == 0) {
+//										  c.setCreatedBy(loggedInUser);
+//										  c.setCreatedTs(timeNow);
+//										  c.setModifiedBy(loggedInUser);
+//										  c.setModifiedTs(timeNow);
+//										  j.addJudgCase(c);
+//									  } else {
+//										  JudgmentCase caseEn = judgMap.get(c.getId());
+//										  caseEn.setCaseAmt(c.getCaseAmt());
+//										  caseEn.setCaseNo(c.getCaseNo());
+//										  caseEn.setCaseType(c.getCaseType());
+//										  caseEn.setComments(c.getComments());
+//										  caseEn.setDependent(c.getDependent());
+//										  caseEn.setModifiedBy(loggedInUser);
+//										  caseEn.setModifiedTs(timeNow);
+//										  caseEn.setPgBkInstNo(c.getPgBkInstNo());
+//										  caseEn.setPlaintiff(c.getPlaintiff());
+//										  caseEn.setRecordedDt(c.getRecordedDt());
+//									  }
+//								  });
+//							  }
+//						  }
 						  
 					  });
 		}
 		
 		entityManager.merge(orderEn);
-		logger.info("Judgment case details are updated successfully for order with the ID :: "+ orderId);
+		logger.info("Judgment name details are updated successfully for order with the ID :: "+ orderId);
+	}
+	
+	@Override
+	public void updateOrderJudgCaseDtls(int orderId, int judgId, JudgmentCase judgCaseDtls) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+
+		List<OrderJudgLiens> judgmentEn = orderEn.getOrderJudgLiens();
+		judgmentEn.stream()
+		.filter(j -> j.getId()==judgId)
+		.findFirst()
+		.ifPresent(j -> {
+			List<JudgmentCase> judgCaseListEn = j.getJudgCases();
+			if(judgCaseDtls.getId()==0) {
+				logger.info("Adding the new case to judgment");
+				judgCaseDtls.setCreatedBy(loggedInUser);
+				judgCaseDtls.setCreatedTs(timeNow);
+				judgCaseDtls.setModifiedBy(loggedInUser);
+				judgCaseDtls.setModifiedTs(timeNow);
+				j.addJudgCase(judgCaseDtls);
+			} else {
+				judgCaseListEn.stream()
+				.filter(judgCase -> judgCase.getId()==judgCaseDtls.getId())
+				.findFirst()
+				.ifPresent(caseEn -> {
+					logger.info("Case details found to update the details");
+					if(judgCaseDtls.isDeleted()) {
+						boolean deleted = j.removeJudgCase(caseEn);
+						if(deleted) {
+							logger.info("Deleted the judgment case details having the ID " +judgCaseDtls.getId());
+						}
+					} else {
+						caseEn.setCaseType(judgCaseDtls.getCaseType());
+						caseEn.setCaseNo(judgCaseDtls.getCaseNo());
+						caseEn.setRecordedDt(judgCaseDtls.getRecordedDt());
+						caseEn.setCasePgNo(judgCaseDtls.getCasePgNo());
+						caseEn.setCaseBkNo(judgCaseDtls.getCaseBkNo());
+						caseEn.setCaseDocType(judgCaseDtls.getCaseDocType());
+						caseEn.setDocId(judgCaseDtls.getDocId());
+						caseEn.setCaseAmt(judgCaseDtls.getCaseAmt());
+						caseEn.setPlaintiff(judgCaseDtls.getPlaintiff());
+						caseEn.setDependent(judgCaseDtls.getDependent());
+						caseEn.setComments(judgCaseDtls.getComments());
+						caseEn.setModifiedBy(loggedInUser);
+						caseEn.setModifiedTs(timeNow);
+					}
+				});
+			}
+		});
+
+		entityManager.merge(orderEn);
+		logger.info("Judgment case details are updated successfully for order with the ID :: "+ orderId + " and Judgment id :: "+ judgId);
 	}
 
 	@Override
@@ -1533,6 +1601,190 @@ public class OrderDaoImpl implements OrderDAO {
 				logger.info("Order comments with the ID:"+ orderComments.getId() +" deleted successfully");
 			}
 		}
+	}
+
+	@Override
+	public void updateOrderLegalInfo(int orderId, OrderLegalInfo legalInfo) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+		
+		OrderLegalInfo legalInfoEn = orderEn.getOrderLegalInfo();
+		if(legalInfoEn==null) {
+			legalInfo.setCreatedBy(loggedInUser);
+			legalInfo.setCreatedTs(timeNow);
+			legalInfo.setModifiedBy(loggedInUser);
+			legalInfo.setModifiedTs(timeNow);
+			orderEn.setOrderLegalInfo(legalInfo);
+		} else {
+			legalInfoEn.setModifiedBy(loggedInUser);
+			legalInfoEn.setModifiedTs(timeNow);
+			if(legalInfo.isVerified()) {
+				legalInfoEn.setVerified(true);
+				legalInfoEn.setVerifiedBy(loggedInUser);
+				logger.info("Legal Info verified successfully for order with the ID :: "+ orderId);
+			} else {
+				legalInfoEn.setLegalInfo(legalInfo.getLegalInfo());
+			}
+		}
+		
+		entityManager.merge(orderEn);
+		logger.info("Legal info details are updated successfully for order with the ID :: "+ orderId);
+	}
+
+	@Override
+	public void verifyOrderLegalInfo(int orderId, boolean verifyFlag) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		OrderLegalInfo legalInfo = orderEn.getOrderLegalInfo();
+		legalInfo.setVerified(verifyFlag);
+		legalInfo.setVerifiedBy(loggedInUser);
+		legalInfo.setModifiedBy(loggedInUser);
+		legalInfo.setModifiedTs(new Date());
+		
+		entityManager.merge(orderEn);
+		logger.info("Legal info verified successfully for order with the ID :: "+ orderId);
+	}
+
+	@Override
+	public void updateOrderClosingUpdate(int orderId, ClosingUpdate clud,
+			boolean isSplReq, boolean isComments, boolean isVerifictaion) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+		
+		ClosingUpdate cludEn = orderEn.getClosingUpdate();
+		if(cludEn==null) {
+			clud.setCreatedBy(loggedInUser);
+			clud.setCreatedTs(timeNow);
+			clud.setModifiedBy(loggedInUser);
+			clud.setModifiedTs(timeNow);
+			orderEn.setClosingUpdate(clud);
+			logger.info("New closing updated entry added");
+		} else {
+			if(isSplReq) {
+				cludEn.setSplReq(clud.getSplReq());;
+				logger.info("Special requirement of closing update with the ID "+ clud.getId() + " updated.");
+			}
+			else if (isComments) {
+				cludEn.setGeneralComments(clud.getGeneralComments());
+				logger.info("General comments of closing update with the ID "+ clud.getId() + " updated.");
+			} else if (isVerifictaion) {
+				cludEn.setVerified(clud.isVerified());
+				cludEn.setVerifiedBy(loggedInUser);
+				logger.info("CLUD details are verified/unverfied successfully for closing update with the ID :: "+ clud.getId());
+			} else {
+				cludEn.setSearchDt(clud.getSearchDt());
+				cludEn.setHighlighted(clud.isHighlighted());
+				cludEn.setIncomplete(clud.isIncomplete());
+				cludEn.setLandRecordEffCurrDt(clud.getLandRecordEffCurrDt());
+				cludEn.setLandRecordEffPriorDt(clud.getLandRecordEffPriorDt());
+				cludEn.setLandRecordEffUnverifiedDt(clud.getLandRecordEffUnverifiedDt());
+				cludEn.setJudgLienCurrDt(clud.getJudgLienCurrDt());
+				cludEn.setJudgLienPriorDt(clud.getJudgLienPriorDt());
+				cludEn.setJudgLienUnverifiedDt(clud.getJudgLienUnverifiedDt());
+				cludEn.setProbatesCurrDt(clud.getProbatesCurrDt());
+				cludEn.setProbatesPriorDt(clud.getProbatesPriorDt());
+				cludEn.setUccCurrDt(clud.getUccCurrDt());
+				cludEn.setUccPriorDt(clud.getUccPriorDt());
+				cludEn.setOtherType(clud.getOtherType());
+				cludEn.setOtherTypeCurrDt(clud.getOtherTypeCurrDt());
+				cludEn.setOtherTypePriorDt(clud.getOtherTypePriorDt());
+				logger.info("closing update date details updated having the ID :: "+ clud.getId());
+			}
+			cludEn.setModifiedTs(timeNow);
+			cludEn.setModifiedBy(loggedInUser);
+		}
+		
+		entityManager.merge(orderEn);
+		logger.info("CLUD details are updated successfully for order with the ID :: "+ orderId);
+	}
+
+	@Override
+	public void updateOrderClosingUpdateInstDtls(int orderId, int cludId, ClosingUpdateInstDtls cludInstDtls) {
+		logger.info("updateOrderClosingUpdateInstDtls DAO layer");
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+
+		ClosingUpdate cludEn = orderEn.getClosingUpdate();
+		List<ClosingUpdateInstDtls> instDtlsListEn = cludEn.getInstrDtls();
+		if(instDtlsListEn.isEmpty() || cludInstDtls.getId()==0) {
+			cludInstDtls.setCreatedBy(loggedInUser);
+			cludInstDtls.setCreatedTs(timeNow);
+			cludInstDtls.setModifiedBy(loggedInUser);
+			cludInstDtls.setModifiedTs(timeNow);
+			cludEn.addInstDtls(cludInstDtls);
+		} else {
+			instDtlsListEn.stream()
+					  .filter(i -> i.getId()==cludInstDtls.getId())
+					  .findFirst()
+					  .ifPresent(i -> {
+						  
+						  if(cludInstDtls.isDeleted()) {
+							   boolean deleted = cludEn.removeInstDtls(i);
+							   if(deleted) {
+								   logger.info("Deleted the instruments having the ID " + i.getId());
+							   }
+						  }
+						  else {
+							  i.setComments(cludInstDtls.getComments());
+							  i.setDependant(cludInstDtls.getDependant());
+							  i.setHighlighted(cludInstDtls.isHighlighted());
+							  i.setInstNo(cludInstDtls.getInstNo());
+							  i.setInstType(cludInstDtls.getInstType());
+							  i.setPlaintiff(cludInstDtls.getPlaintiff());
+							  i.setRecDt(cludInstDtls.getRecDt());
+							  i.setModifiedBy(loggedInUser);
+							  i.setModifiedTs(timeNow);
+						  }
+						 
+					  });
+		}
+		
+		entityManager.merge(orderEn);
+		logger.info("Instruments details are updated successfully for closing update with the ID:: "+ cludId);
+	}
+
+
+	@Override
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+		
+		TaxDetails taxDtlsEn = orderEn.getTaxDtls();
+		if(taxDtlsEn==null) {
+			taxDtls.setCreatedBy(loggedInUser);
+			taxDtls.setCreatedTs(timeNow);
+			taxDtls.setModifiedBy(loggedInUser);
+			taxDtls.setModifiedTs(timeNow);
+			orderEn.setTaxDtls(taxDtls);
+		} else {
+			if(isSplReq) {
+				taxDtlsEn.setSplReq(taxDtls.getSplReq());
+				logger.info("Sepcial requirements are updated successfully for tax details with the ID :: "+ taxDtls.getId());
+			}
+			else if(isVerification) {
+				taxDtlsEn.setVerified(taxDtls.isVerified());
+				taxDtlsEn.setVerifiedBy(loggedInUser);
+				logger.info("CLUD TAX details are verified successfully for tax details with the ID :: "+ taxDtls.getId());
+			} 
+			else {
+				taxDtlsEn.setTotTaxDue(taxDtls.getTotTaxDue());
+				taxDtlsEn.setTotTaxPaid(taxDtls.getTotTaxPaid());
+			}
+			taxDtlsEn.setModifiedBy(loggedInUser);
+			taxDtlsEn.setModifiedTs(timeNow);
+		}
+		
+		entityManager.merge(orderEn);
+		logger.info("CLUD TAX details are updated successfully for order with the ID :: "+ orderId);
 	}
 
 }
