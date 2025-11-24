@@ -87,7 +87,7 @@ public interface OrderDAO {
 	public void updateOrderAdditionalInfo(int orderId, OrderAdditionalInfo addlData);
 	public void verifyOrderAdditionalInfo(int orderId, boolean verifyFlag);
 	
-	public void updateOrderTax(int orderId, OrderTaxAssesment tax);
+	public void updateOrderTaxAssesment(int orderId, OrderTaxAssesment tax);
 	public void verifyOrderTax(int orderId, boolean verifyFlag);
 	
 	public void saveUserAction(int orderId, OrderUserActions userAction);
@@ -98,5 +98,5 @@ public interface OrderDAO {
 	public void updateOrderClosingUpdate(int orderId, ClosingUpdate clud, boolean isSplReq, boolean isComments, boolean isVerifictaion);
 	public void updateOrderClosingUpdateInstDtls(int orderId, int cludId, ClosingUpdateInstDtls cludInstDtls);
 	
-	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerifictaion);
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerifictaion, boolean isComments);
 }

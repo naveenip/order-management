@@ -5,9 +5,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +39,9 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STFldCharType;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -84,9 +90,31 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	private SearchOrderDao searchOrderDao;
 	
+	@Value("${gn.report.path}")
+	private String gnReportPath;
+	
 	@Override
 	public Map<String, List<Order>> getOrders() {
+		Map<String, List<Order>>  ordersListMap = new HashMap<String, List<Order>>();
 		List<Order> orders =  orderDao.getAllOrders();
+		setQTime(orders);
+		
+//		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        String roles = authentication.getAuthorities().stream()
+//                .map(GrantedAuthority::getAuthority)
+//                .collect(Collectors.joining(", "));
+       
+    	List<Order> filteredOrders = orders.stream()
+			    .filter(order -> !"Completed".equalsIgnoreCase(order.getStatus()) 
+			    		      && !"DELETED".equalsIgnoreCase(order.getStatus()))
+			    .collect(Collectors.toList());
+    	ordersListMap = filteredOrders.stream().collect(Collectors.groupingBy(Order::getOrderCategory));
+    	logger.info("filtred the orders");
+        
+		return ordersListMap;
+	}
+
+	private void setQTime(List<Order> orders) {
 		orders.forEach(o -> {
 			o.getOrderStatusHistory().forEach(s -> {
 				long qTime = new Date().getTime() - s.getCreatedTs().getTime();
@@ -97,7 +125,6 @@ public class OrderServiceImpl implements OrderService {
 		        s.setqTime(qTimeStr);
 			});
 		});
-		return orders.stream().collect(Collectors.groupingBy(Order::getOrderCategory));
 	}
 
 	@Override
@@ -134,6 +161,7 @@ public class OrderServiceImpl implements OrderService {
 
 	private OrderTaskDtls createNewTask(Date timeNow, String taskDesc) {
 		OrderTaskDtls task = new OrderTaskDtls();
+		task.setCategory("Mandatory");
 		task.setCreatedBy("System");
 		task.setCreatedTs(timeNow);
 		task.setStatus("Open");
@@ -157,7 +185,7 @@ public class OrderServiceImpl implements OrderService {
 		List<Order> orders =  searchOrderDao.searchMatchingOrders(order.getOrderRefNo(), order.getCustRefNo(),
 				order.getAddress(), order.getState(), order.getCounty(),
 				order.getBorrowerName(), order.getParcelId(), order.getBuyerName(), order.getCreatedTs(), order.getToDt());
-
+		setQTime(orders);
 
 		return orders.stream().collect(Collectors.groupingBy(Order::getOrderCategory));
 	}
@@ -255,7 +283,7 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public void updateOrderTax(int orderId, OrderTaxAssesment tax) {
-		orderDao.updateOrderTax(orderId, tax);
+		orderDao.updateOrderTaxAssesment(orderId, tax);
 	}
 
 	@Override
@@ -313,139 +341,139 @@ public class OrderServiceImpl implements OrderService {
 		orderDao.updateCEDtls(orderId, ceDtls);
 	}
 	
-	@Override
-	public void downloadOrderInvoice(int orderId, String filePath) {
-		Order order = orderDao.getOrderById(orderId);
-		OrderInvoice invoice = order.getOrderInvoice();
-		
-		LocalDate today = LocalDate.now();
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
-		String formattedDate = today.format(formatter);
-
-		try (XWPFDocument document = new XWPFDocument();
-				FileOutputStream out = new FileOutputStream(filePath)) {
-
-			XWPFParagraph logoAndHeading = document.createParagraph();
-			logoAndHeading.setAlignment(ParagraphAlignment.LEFT);
-
-			XWPFRun logoRun = logoAndHeading.createRun();
-			String imagePath = "/opt/reports/logo.png";
-			FileInputStream imageStream = new FileInputStream(imagePath);
-			try {
-				logoRun.addPicture(imageStream,
-						XWPFDocument.PICTURE_TYPE_PNG,
-						imagePath,
-						100 * 9525,
-						100 * 9525);
-			} catch (InvalidFormatException e) {
-				e.printStackTrace();
-			} 
-
-			imageStream.close();
-
-			logoRun.addTab();
-			logoRun.addTab();
-			XWPFRun titleRun = logoAndHeading.createRun();
-			titleRun.setText("INVOICE");
-			titleRun.setBold(true);
-			titleRun.setFontSize(25);
-			titleRun.setColor("ebba34");
-
-			//Add a date & Invoice No
-			XWPFParagraph dateSec = document.createParagraph();
-			dateSec.setAlignment(ParagraphAlignment.RIGHT);
-
-			XWPFRun dateSecRun = dateSec.createRun();
-			dateSecRun.setText("Date: " + formattedDate);
-			dateSecRun.addBreak();
-			dateSecRun.setText("Invoice No: 323INV001");
-			dateSecRun.setFontSize(12);
-
-			// Add TO address
-			XWPFParagraph subtitle = document.createParagraph();
-			subtitle.setAlignment(ParagraphAlignment.LEFT);
-
-			XWPFRun subtitleRun = subtitle.createRun();
-			subtitleRun.setText("TO,");
-			subtitleRun.addBreak();
-			subtitleRun.setText("AVENUE 365 LENDER SERVICES, LLC");
-			subtitleRun.addBreak();
-			subtitleRun.setText("One Oxford Valley | 2300 East Lincoln Highway | Suite 700");
-			subtitleRun.addBreak();
-			subtitleRun.setText("Langhorne, PA 19047");
-			subtitleRun.setFontSize(12);
-			subtitleRun.addBreak();
-
-
-			// Add a table
-			XWPFTable table = document.createTable();
-			table.setTableAlignment(TableRowAlign.CENTER);
-			XWPFTableRow row1 = table.getRow(0);
-			row1.getCell(0).setText("Invoice Attached");
-			row1.addNewTableCell().setText("Exemptions (if any)");
-			row1.addNewTableCell().setText("Payment Status");
-			row1.addNewTableCell().setText("Total Additional Cost");
-			row1.addNewTableCell().setText("Fee Approval from Client");
-			row1.addNewTableCell().setText("Search Cost");
-			row1.addNewTableCell().setText("Other Cost");
-			row1.addNewTableCell().setText("Total Charges");
-			
-			for (XWPFTableCell cell : row1.getTableCells()) {
-				XWPFParagraph paragraph = cell.getParagraphs().get(0);
-				XWPFRun run = paragraph.createRun();
-				run.setBold(true);
-				run.setText(cell.getText()); 
-				for (int i = 0; i < paragraph.getRuns().size(); i++) {
-					paragraph.removeRun(0);
-				}
-				paragraph.addRun(run);
-			}
-
-			XWPFTableRow row2 = table.createRow();
-			row2.getCell(0).setText( (invoice.isInvAttached()) ? "Yes" : "No");
-			row2.getCell(1).setText( invoice.isExemptions()? "Yes" : "No");
-			row2.getCell(2).setText(invoice.getPayStatus());
-			row2.getCell(3).setText(invoice.getTotAddlCost().toString());
-			row2.getCell(4).setText(invoice.getFeeApproval().toString());
-			row2.getCell(5).setText(invoice.getSearchCost().toString());
-			row2.getCell(6).setText(invoice.getOtherCost().toString());
-			String total = (invoice.getSearchCost()!=null?invoice.getSearchCost():BigDecimal.ZERO)
-							.add(invoice.getOtherCost()!=null? invoice.getOtherCost(): BigDecimal.ZERO)
-							.add(invoice.getTotAddlCost()!=null? invoice.getTotAddlCost(): BigDecimal.ZERO).toString();
-			row2.getCell(7).setText(total);
-
-
-			// Add a footer text
-			XWPFParagraph paragraph = document.createParagraph();
-			paragraph.setAlignment(ParagraphAlignment.CENTER);
-			XWPFRun footerParaRun = paragraph.createRun();
-			footerParaRun.addBreak();
-			footerParaRun.addBreak();
-			footerParaRun.addBreak();
-			footerParaRun.addBreak();
-			footerParaRun.setText("Make all checks payable to 'GN² Solutions");
-			footerParaRun.addBreak();
-			footerParaRun.setText("Thank you for your business!");
-			footerParaRun.addBreak();
-			footerParaRun.setText("Now accepting payments via: Check, ACH, Wire, Credit Card, & Paymints.io");
-			footerParaRun.addBreak();
-			footerParaRun.setText("All payments are due within 15 days or are subject to eighteen percent per annum interest and costs of collection.");
-			footerParaRun.addBreak();
-			footerParaRun.setText("All returned checks are subject to a thirty-dollar bank fee.");
-			footerParaRun.addBreak();
-			footerParaRun.setText("GN² Solutions");
-			footerParaRun.addBreak();
-			footerParaRun.setText("117 RPC Layout, Bangalore, Karnataka, India-560040. +91-(974) 314-8933 Ph:  Fax:  E-mail: orders@gn2solutions.com");
-			footerParaRun.setFontSize(10);
-
-			// Save the document
-			document.write(out);
-			logger.info("Invoice word document written successfully: " + filePath);
-
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-	}
+//	@Override
+//	public void downloadOrderInvoice(int orderId, String filePath) {
+//		Order order = orderDao.getOrderById(orderId);
+//		OrderInvoice invoice = order.getOrderInvoice();
+//		
+//		LocalDate today = LocalDate.now();
+//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
+//		String formattedDate = today.format(formatter);
+//
+//		try (XWPFDocument document = new XWPFDocument();
+//				FileOutputStream out = new FileOutputStream(filePath)) {
+//
+//			XWPFParagraph logoAndHeading = document.createParagraph();
+//			logoAndHeading.setAlignment(ParagraphAlignment.LEFT);
+//
+//			XWPFRun logoRun = logoAndHeading.createRun();
+//			String imagePath = "/opt/reports/logo.png";
+//			FileInputStream imageStream = new FileInputStream(imagePath);
+//			try {
+//				logoRun.addPicture(imageStream,
+//						XWPFDocument.PICTURE_TYPE_PNG,
+//						imagePath,
+//						100 * 9525,
+//						100 * 9525);
+//			} catch (InvalidFormatException e) {
+//				e.printStackTrace();
+//			} 
+//
+//			imageStream.close();
+//
+//			logoRun.addTab();
+//			logoRun.addTab();
+//			XWPFRun titleRun = logoAndHeading.createRun();
+//			titleRun.setText("INVOICE");
+//			titleRun.setBold(true);
+//			titleRun.setFontSize(25);
+//			titleRun.setColor("ebba34");
+//
+//			//Add a date & Invoice No
+//			XWPFParagraph dateSec = document.createParagraph();
+//			dateSec.setAlignment(ParagraphAlignment.RIGHT);
+//
+//			XWPFRun dateSecRun = dateSec.createRun();
+//			dateSecRun.setText("Date: " + formattedDate);
+//			dateSecRun.addBreak();
+//			dateSecRun.setText("Invoice No: 323INV001");
+//			dateSecRun.setFontSize(12);
+//
+//			// Add TO address
+//			XWPFParagraph subtitle = document.createParagraph();
+//			subtitle.setAlignment(ParagraphAlignment.LEFT);
+//
+//			XWPFRun subtitleRun = subtitle.createRun();
+//			subtitleRun.setText("TO,");
+//			subtitleRun.addBreak();
+//			subtitleRun.setText("AVENUE 365 LENDER SERVICES, LLC");
+//			subtitleRun.addBreak();
+//			subtitleRun.setText("One Oxford Valley | 2300 East Lincoln Highway | Suite 700");
+//			subtitleRun.addBreak();
+//			subtitleRun.setText("Langhorne, PA 19047");
+//			subtitleRun.setFontSize(12);
+//			subtitleRun.addBreak();
+//
+//
+//			// Add a table
+//			XWPFTable table = document.createTable();
+//			table.setTableAlignment(TableRowAlign.CENTER);
+//			XWPFTableRow row1 = table.getRow(0);
+//			row1.getCell(0).setText("Invoice Attached");
+//			row1.addNewTableCell().setText("Exemptions (if any)");
+//			row1.addNewTableCell().setText("Payment Status");
+//			row1.addNewTableCell().setText("Total Additional Cost");
+//			row1.addNewTableCell().setText("Fee Approval from Client");
+//			row1.addNewTableCell().setText("Search Cost");
+//			row1.addNewTableCell().setText("Other Cost");
+//			row1.addNewTableCell().setText("Total Charges");
+//			
+//			for (XWPFTableCell cell : row1.getTableCells()) {
+//				XWPFParagraph paragraph = cell.getParagraphs().get(0);
+//				XWPFRun run = paragraph.createRun();
+//				run.setBold(true);
+//				run.setText(cell.getText()); 
+//				for (int i = 0; i < paragraph.getRuns().size(); i++) {
+//					paragraph.removeRun(0);
+//				}
+//				paragraph.addRun(run);
+//			}
+//
+//			XWPFTableRow row2 = table.createRow();
+//			row2.getCell(0).setText( (invoice.isInvAttached()) ? "Yes" : "No");
+//			row2.getCell(1).setText( invoice.isExemptions()? "Yes" : "No");
+//			row2.getCell(2).setText(invoice.getPayStatus());
+//			row2.getCell(3).setText(invoice.getTotAddlCost().toString());
+//			row2.getCell(4).setText(invoice.getFeeApproval().toString());
+//			row2.getCell(5).setText(invoice.getSearchCost().toString());
+//			row2.getCell(6).setText(invoice.getOtherCost().toString());
+//			String total = (invoice.getSearchCost()!=null?invoice.getSearchCost():BigDecimal.ZERO)
+//							.add(invoice.getOtherCost()!=null? invoice.getOtherCost(): BigDecimal.ZERO)
+//							.add(invoice.getTotAddlCost()!=null? invoice.getTotAddlCost(): BigDecimal.ZERO).toString();
+//			row2.getCell(7).setText(total);
+//
+//
+//			// Add a footer text
+//			XWPFParagraph paragraph = document.createParagraph();
+//			paragraph.setAlignment(ParagraphAlignment.CENTER);
+//			XWPFRun footerParaRun = paragraph.createRun();
+//			footerParaRun.addBreak();
+//			footerParaRun.addBreak();
+//			footerParaRun.addBreak();
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("Make all checks payable to 'GN² Solutions");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("Thank you for your business!");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("Now accepting payments via: Check, ACH, Wire, Credit Card, & Paymints.io");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("All payments are due within 15 days or are subject to eighteen percent per annum interest and costs of collection.");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("All returned checks are subject to a thirty-dollar bank fee.");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("GN² Solutions");
+//			footerParaRun.addBreak();
+//			footerParaRun.setText("117 RPC Layout, Bangalore, Karnataka, India-560040. +91-(974) 314-8933 Ph:  Fax:  E-mail: orders@gn2solutions.com");
+//			footerParaRun.setFontSize(10);
+//
+//			// Save the document
+//			document.write(out);
+//			logger.info("Invoice word document written successfully: " + filePath);
+//
+//		} catch (IOException e) {
+//			e.printStackTrace();
+//		}
+//	}
 
 	@Override
 	public void downloadOrderAbstractReport(int orderId, String filePath) {
@@ -967,14 +995,14 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public boolean verifyAbstractDownloadCriteria(Order order) {
 		boolean isEligible = true;
-		boolean isRunSheet= !order.getOrderRunSheet().isEmpty() && order.getOrderRunSheet().stream().allMatch(OrderRunSheet::isVerified);
+		boolean isRunSheet= !order.getOrderRunSheet().isEmpty() && order.getOrderRunSheet().stream().anyMatch(OrderRunSheet::isVerified);
 		boolean isPropInfo= order.getOrderPropertyInfo()!=null && order.getOrderPropertyInfo().isVerified();
-		boolean isDeedInfo= !order.getOrderDeedInfo().isEmpty() && order.getOrderDeedInfo().stream().allMatch(OrderDeedInfo::isVerified);
-		boolean isMortgage= !order.getOrderMortgageInfo().isEmpty() && order.getOrderMortgageInfo().stream().allMatch(OrderMortgageInfo::isVerified);
-		boolean isTitle= !order.getOrderChainOfTitle().isEmpty() && order.getOrderChainOfTitle().stream().allMatch(OrderChainOfTitle::isVerified);
-		boolean isJudgLiens= !order.getOrderJudgLiens().isEmpty() && order.getOrderJudgLiens().stream().allMatch(OrderJudgLiens::isVerified);
-		boolean isCrAddl= !order.getOrderCRs().isEmpty()&&order.getOrderCRs().stream().allMatch(OrderCRs::isVerified)&&order.getOrderAddlInfo()!=null&& order.getOrderAddlInfo().isVerified();
-		boolean isTax= !order.getOrderTaxAssesments().isEmpty() && order.getOrderTaxAssesments().stream().allMatch(OrderTaxAssesment::isVerified);
+		boolean isDeedInfo= !order.getOrderDeedInfo().isEmpty() && order.getOrderDeedInfo().stream().anyMatch(OrderDeedInfo::isVerified);
+		boolean isMortgage= !order.getOrderMortgageInfo().isEmpty() && order.getOrderMortgageInfo().stream().anyMatch(OrderMortgageInfo::isVerified);
+		boolean isTitle= !order.getOrderChainOfTitle().isEmpty() && order.getOrderChainOfTitle().stream().anyMatch(OrderChainOfTitle::isVerified);
+		boolean isJudgLiens= !order.getOrderJudgLiens().isEmpty() && order.getOrderJudgLiens().stream().anyMatch(OrderJudgLiens::isVerified);
+		boolean isCrAddl= !order.getOrderCRs().isEmpty()&&order.getOrderCRs().stream().anyMatch(OrderCRs::isVerified)&&order.getOrderAddlInfo()!=null&& order.getOrderAddlInfo().isVerified();
+		boolean isTax= !order.getOrderTaxAssesments().isEmpty() && order.getOrderTaxAssesments().stream().anyMatch(OrderTaxAssesment::isVerified);
 		
 		logger.info("isRunSheet:"+ isRunSheet +" isPropInfo:"+isPropInfo+ " isDeedInfo:"+isDeedInfo+ " isMortgage:"+isMortgage+
 				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCrAddl:"+isCrAddl+ " isTax:"+ isTax); 
@@ -1065,19 +1093,73 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public Map<String, List<Order>> getStatusWiseOrders() {
+	public List<Map<String, Object>> getStatusWiseOrders(String status, String state, String county) {
 		List<Order> orders =  orderDao.getAllOrders();
-		orders.forEach(o -> {
-			o.getOrderStatusHistory().forEach(s -> {
-				long qTime = new Date().getTime() - s.getCreatedTs().getTime();
-				long days = TimeUnit.MILLISECONDS.toDays(qTime);
-		        long hours = TimeUnit.MILLISECONDS.toHours(qTime) % 24;
-		        String qTimeStr = days+"days "+hours +"hr";
-		        logger.info("Calculated qtime: "+ qTimeStr);
-		        s.setqTime(qTimeStr);
-			});
-		});
-		return orders.stream().collect(Collectors.groupingBy(Order::getStatus));
+		
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String roles = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.joining(", "));
+		
+        logger.info("Before calclating the queue time");
+        setQTime(orders);
+		
+		Map<String, List<Order>> ordersMap =  orders.stream().collect(Collectors.groupingBy(Order::getStatus));
+
+		logger.info("Applying the filters if any for the status:"+ status);
+		List<Order> filteredOrders = ordersMap.get(status);
+        if (state != null && !state.isEmpty()) {
+            filteredOrders = filteredOrders.stream()
+                    .filter(o -> state.equalsIgnoreCase(o.getState()))
+                    .collect(Collectors.toList());
+        }
+        if (county != null && !county.isEmpty()) {
+            filteredOrders = filteredOrders.stream()
+                    .filter(o -> county.equalsIgnoreCase(o.getCounty()))
+                    .collect(Collectors.toList());
+        }
+
+		List<Map<String, Object>> tabs = new ArrayList<>();
+	    tabs.add(tab("Open", "Open Orders", "Open", ordersMap.get("Open")));
+	    tabs.add(tab("Process", "In Process", "Process", ordersMap.get("Process")));
+	    tabs.add(tab("To_be_proof", "To Be Proof", "To be proof", ordersMap.get("To be proof")));
+	    tabs.add(tab("Wait_Judg", "Waiting for Judgment", "Wait Judgment", ordersMap.get("Wait Judgment")));
+	    tabs.add(tab("Abstract", "Abstract Orders", "Abstract", ordersMap.get("Abstract")));
+	    tabs.add(tab("Abst_proof", "Abstract Proof", "Abstract Proof", ordersMap.get("Abstract Proof")));
+	    tabs.add(tab("Copies", "Copies", "Copies", ordersMap.get("Copies")));
+	    tabs.add(tab("Taxes", "Taxes", "Taxes", ordersMap.get("Taxes")));
+	    tabs.add(tab("Judg_ordered", "Judgment Ordered", "Judgment Ordered", ordersMap.get("Judgment Ordered")));
+	    tabs.add(tab("Judg_rcvd", "Judgment Received", "Judgment Received", ordersMap.get("Judgment Received")));
+	    tabs.add(tab("Move_to_ce", "Move to CE", "Move to CE", ordersMap.get("Move to CE")));
+	    tabs.add(tab("Rcvd", "Received Orders", "Received", ordersMap.get("Received")));
+	    
+	    if(roles.contains("ROLE_MANAGER")) {
+	    	tabs.add(tab("Completed", "Completed", "Completed", ordersMap.get("Completed")));
+		    tabs.add(tab("Sent", "Sent Orders", "Sent", ordersMap.get("Sent")));
+		    tabs.add(tab("Addl_info", "Additional Info", "Additional Info", ordersMap.get("Additional Info")));
+		    tabs.add(tab("Fee_approval", "Fee Approval", "Fee Approval", ordersMap.get("Fee Approval")));
+		    tabs.add(tab("Cancelled", "Cancelled", "Cancelled", ordersMap.get("Cancelled")));
+	    } else {
+	    	logger.info("Excluding few of status orders as user is not having the MANAGER role");
+	    }
+	    
+	    // update filtered tab
+        for (Map<String, Object> tab : tabs) {
+            if (tab.get("status").equals(status)) {
+                tab.put("orders",filteredOrders);
+            }
+        }
+		
+		return tabs;
+	}
+	
+	private Map<String, Object> tab(String id, String title, String statusCode, List<Order> orders) {
+	    Map<String, Object> map = new HashMap<>();
+	    map.put("id", id);
+	    map.put("title", title);
+	    map.put("status", statusCode);
+	    map.put("orders", orders);
+	    return map;
 	}
 
 	@Override
@@ -1112,8 +1194,8 @@ public class OrderServiceImpl implements OrderService {
 
 
 	@Override
-	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification) {
-		orderDao.updateOrderTaxDetials(orderId, taxDtls, isSplReq, isVerification);
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification, boolean  isComments) {
+		orderDao.updateOrderTaxDetials(orderId, taxDtls, isSplReq, isVerification, isComments);
 	}
 
 	@Override
@@ -1130,15 +1212,48 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public void downloadCLosingUpdateAbstract(int orderId, String fileName) {
+	public String downloadClosingUpdateAbstract(int orderId) {
 		Order order = getOrderDetails(orderId);
+		LocalDateTime now = LocalDateTime.now();
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
+		String formattedDate = now.format(formatter);
+		logger.info("gnReportPath: "+ gnReportPath);
+		
+		String fileName="/opt/reports/Closing_update_report_"+ order.getOrderRefNo() +"_"+ formattedDate+".docx";
 		try {
 			OrderManagementUtils.generateClosingUpdateReport(order, fileName);
 		} catch (Exception e) {
 			logger.error("Exception while genertaing the report");
 			logger.error(e);
 		}
+		return fileName;
 	}
 
+	@Override
+	public String downloadGeneralOrderAbstract(int orderId) {
+		Order order = getOrderDetails(orderId);
+		LocalDateTime now = LocalDateTime.now();
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
+		String formattedDate = now.format(formatter);
+		String fileName="/opt/reports/Abstract_report_"+ order.getOrderRefNo() +"_"+ formattedDate+".docx";
+		try {
+			OrderManagementUtils.generateAbstractReport(order, fileName);
+		} catch (Exception e) {
+			logger.error("Exception while generating the general report: ", e);
+		}
+		return fileName;
+	}
+
+	@Override
+	public void downloadOrderInvoice(int orderId, String filePath) {
+		Order order = getOrderDetails(orderId);
+		try {
+			OrderManagementUtils.generateOrderInvoice(order, filePath);
+		} catch (Exception e) {
+			logger.error("Exception while generating the invoice: ", e);
+		}
+	}
+
+	
 	
 }

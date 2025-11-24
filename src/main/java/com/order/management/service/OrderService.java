@@ -1,7 +1,9 @@
 package com.order.management.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
@@ -91,7 +93,7 @@ public interface OrderService {
 	public void downloadOrderInvoice(int orderId, String filePath);
 
 	public List<Order> searchRushOrder(OrderModal order);
-	public Map<String, List<Order>> getStatusWiseOrders();
+	public List<Map<String, Object>> getStatusWiseOrders(String status, String state, String county);
 	
 	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
 	public void deleteOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
@@ -101,7 +103,10 @@ public interface OrderService {
 	
 	public void updateOrderClosingUpdate(int orderId, ClosingUpdate clud, boolean isSplReq, boolean isComments, boolean isVerification);
 	public void updateOrderClosingUpdateInstDtls(int orderId, ClosingUpdateInstDtls cludInstDtls);
-	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification);
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification, boolean  isComments);
 	public boolean isClosingUpdateAbstractDownload(int orderId);
-	public void downloadCLosingUpdateAbstract(int orderId, String fileName);
+	public String downloadClosingUpdateAbstract(int orderId);
+	public String downloadGeneralOrderAbstract(int orderId);
+	
+//	void rebuildJudgmentsCaseDtls(Order order, List<String> caseTypes);
 }

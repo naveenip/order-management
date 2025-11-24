@@ -19,7 +19,7 @@
  
  
  <div class="container my-2">
- 	<a href="javascript:history.back()">Back</a>
+ 	<a href="/order-management/orders/${order.id}">Back</a>
  </div>
 
 <div class="container my-3 border border-dark p-2">
@@ -28,7 +28,7 @@
 			<c:if test="${not empty order.orderInvoice}">
 	       		<c:if test="${order.orderInvoice.verified}">
 		            <span  class="text-success mx-auto">Verified by: <b>${order.orderInvoice.verifiedBy}</b></span>
-				</c:if>
+				</c:if>	
 				<span  class="text-success mx-auto">Last Saved By:
 				 <b>${order.orderInvoice.modifiedBy} |
 				 	<fmt:formatDate value="${order.orderInvoice.modifiedTs}" pattern="MM/dd/yyyy"/>
@@ -45,22 +45,22 @@
             </div>
         </div>
 		
-	    <h4 class="mb-4">Order Details</h4>
-	    <div class="row mb-3">
-	        <div class="col-md-3">
+	    <!-- <h5 class="mb-1">Order Information</h5> -->
+	    <div class="row mt-1">
+	        <div class="col-3">
 	            <p><strong>Client ID:</strong> ${order.clientId}</p>
 	        </div>
-	        <div class="col-md-3">
+	        <div class="col-3">
 	            <p><strong>Client Email ID:</strong> ${order.clientEmailId}</p>
 	        </div>
-	        <div class="col-md-3">
+	        <div class="col-3">
 	            <p><strong>Our Reference No:</strong> ${order.orderRefNo}</p>
 	        </div>
-	        <div class="col-md-3">
+	        <div class="col-3">
 	            <p><strong>Cust Ref No:</strong> ${order.custRefNo}</p>
 	        </div>
 	    </div>
-	    <div class="row mb-3">
+	    <div class="row">
 	        <div class="col-md-3">
 	            <p><strong>Received Date:</strong><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/></p>
 	        </div>
@@ -75,12 +75,16 @@
 	        </div>
 	    </div>
 	</div>
-	
+	 
 	<c:if test="${order.orderInvoice.verified != true}">
 		<div class="border border-dark p-1 my-2">
 			<form:form action="saveOrderInvoice" method="post" modelAttribute="order">
 				<form:hidden path="id" />
 				<div class="row mb-1">
+					<div class="col-md-2">
+			            <label class="form-label">Invoice No</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.invNo"/>
+			        </div>
 					<div class="col-md-2">
 			            <label class="form-label">Invoice Attached</label>
 			            <form:select class="form-select form-select-sm" path="orderInvoice.invAttached">
@@ -112,14 +116,14 @@
 			            <label class="form-label">Fee Approval from Client</label>
 			            <form:input class="form-control form-control-sm" path="orderInvoice.feeApproval" type="number" step="1"/>
 			        </div>
-			        <div class="col-md-2">
-			            <label class="form-label">Search Cost</label>
-			            <form:input class="form-control form-control-sm" path="orderInvoice.searchCost" type="number" step="1"/>
-			        </div>
 				</div>
 				<div class="row mb-1">
 					<div class="col-md-2">
-			            <label class="form-label">Other Cost</label>
+			            <label class="form-label">Search Cost</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.searchCost" type="number" step="1"/>
+			        </div>
+					<div class="col-md-2">
+			            <label class="form-label">Copies Cost</label>
 			            <form:input class="form-control form-control-sm" path="orderInvoice.otherCost" type="number" step="1"/>
 			        </div>
 			        <div class="col-md-2">
@@ -145,22 +149,29 @@
 				<form:hidden path="id" />
 				<div class="row mb-1">
 					<div class="col-md-2">
+			            <label class="form-label">Invoice No</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.invNo" readonly="true"/>
+			        </div>
+					<div class="col-md-2">
 			            <label class="form-label">Invoice Attached</label>
-			            <form:select class="form-select form-select-sm" path="orderInvoice.invAttached" readonly="true">
+			            <form:select class="form-select form-select-sm" path="orderInvoice.invAttached" 
+			            			 style="pointer-events: none; background-color: #e9ecef;">
 			                <form:option value="1">Yes</form:option>
 			                <form:option value="0">No</form:option>
 			            </form:select>
 			        </div>
 			        <div class="col-md-2">
 			            <label class="form-label">Exemption's (if any)</label>
-			            <form:select class="form-select form-select-sm" path="orderInvoice.exemptions" readonly="true">>
+			            <form:select class="form-select form-select-sm" path="orderInvoice.exemptions"
+			            			 style="pointer-events: none; background-color: #e9ecef;">
 			                <form:option value="1">Yes</form:option>
 			                <form:option value="0">No</form:option>
 			            </form:select>
 			        </div>
 			        <div class="col-md-2">
 			            <label class="form-label">Payment Status</label>
-			            <form:select class="form-select form-select-sm"  path="orderInvoice.payStatus" readonly="true">>
+			            <form:select class="form-select form-select-sm"  path="orderInvoice.payStatus"
+			                         style="pointer-events: none; background-color: #e9ecef;">
 			                <form:option value="PEND">Pending</form:option>
 			                <form:option value="RCVD">Received</form:option>
 			                <form:option value="HOLD">Hold</form:option>
@@ -175,14 +186,14 @@
 			            <label class="form-label">Fee Approval from Client</label>
 			            <form:input class="form-control form-control-sm" path="orderInvoice.feeApproval" type="number" step="1" readonly="true"/>
 			        </div>
-			        <div class="col-md-2">
-			            <label class="form-label">Search Cost</label>
-			            <form:input class="form-control form-control-sm" path="orderInvoice.searchCost" type="number" step="1" readonly="true"/>
-			        </div>
 				</div>
 				<div class="row mb-1">
 					<div class="col-md-2">
-			            <label class="form-label">Other Cost</label>
+			            <label class="form-label">Search Cost</label>
+			            <form:input class="form-control form-control-sm" path="orderInvoice.searchCost" type="number" step="1" readonly="true"/>
+			        </div>
+					<div class="col-md-2">
+			            <label class="form-label">Copies Cost</label>
 			            <form:input class="form-control form-control-sm" path="orderInvoice.otherCost" type="number" step="1" readonly="true"/>
 			        </div>
 			        <div class="col-md-2">

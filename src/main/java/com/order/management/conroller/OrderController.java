@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.google.gson.Gson;
 import com.order.management.entity.InvoiceComments;
@@ -57,6 +59,9 @@ public class OrderController {
 	
 	@Autowired
 	private OrderService orderService;
+	
+	@Autowired
+	HashMap<String, String> actionDescMap;
 	
 	@GetMapping("/dashboard")
 	public String home(HttpSession session) {
@@ -203,11 +208,10 @@ public class OrderController {
 //				userActionTypeMap.put(a.getType(), newList);
 //			}
 		}
-		
-		
-		
 		model.addAttribute("userActions", new Gson().toJson(actionsMapList));
-		model.addAttribute("userActionType", userActionType);
+		
+		logger.info("User Action Type:"+ userActionType);
+		model.addAttribute("userActionType", actionDescMap.get(userActionType));
 		
 		return "viewOrderAndUpdate";
 	}
@@ -326,24 +330,62 @@ public class OrderController {
 		return "redirect:/orders/"+orderId;
 	}
 	
+//	@GetMapping("/statusTab")
+//	public String showStatusTab(Model model,
+//			@RequestParam(name = "status", defaultValue = "OPEN") String selectedStatus,
+//            @RequestParam(required = false) String state,
+//            @RequestParam(required = false) String county) {
+//		List<Map<String, Object>> tabs = orderService.getStatusWiseOrders(selectedStatus, state, county);
+//
+//		String activeTabId = "open";
+//		for(Map<String,Object> tab : tabs) {
+//			if(tab.get("status").equals(selectedStatus)) {
+//				activeTabId = (String) tab.get("id");
+//			}
+//		}
+//	    model.addAttribute("tabs", tabs);
+//        model.addAttribute("activeTab", activeTabId);
+//        model.addAttribute("state", state);
+//        model.addAttribute("county", county);
+//        
+//	    return "statusTabsMain";
+//	}
+	
 	@GetMapping("/statusTab")
-	public String showStatusTab(Model model) {
-		Map<String, List<Order>> ordersMap = orderService.getStatusWiseOrders();
+	public String showStatusTab(Model model, @ModelAttribute("userAction") OrderModal orderModal) {
 		
-		model.addAttribute("PROCESS", ordersMap.get("PROCESS"));
-		model.addAttribute("TO_BE_PROOF", ordersMap.get("TO_BE_PROOF"));
-		model.addAttribute("WAIT_JUDGMENT", ordersMap.get("WAIT_JUDGMENT"));
-		model.addAttribute("COPIES", ordersMap.get("COPIES"));
-		model.addAttribute("TAXES", ordersMap.get("TAXES"));
-		model.addAttribute("JUDGMENT_ORDERED", ordersMap.get("JUDGMENT_ORDERED"));
-		model.addAttribute("JUDG_RCVD", ordersMap.get("JUDG_RCVD"));
-		model.addAttribute("MOVE_TO_CE", ordersMap.get("MOVE_TO_CE"));
-		model.addAttribute("COMPLETED", ordersMap.get("COMPLETED"));
-		model.addAttribute("SENT", ordersMap.get("SENT"));
-		model.addAttribute("RCVD", ordersMap.get("RCVD"));
+		String selectedStatus = orderModal.getStatus()!=null? orderModal.getStatus(): "Open";
+		String state = orderModal.getState();
+		String county = orderModal.getCounty();
+	    Date rcvdDt = orderModal.getReceivedDt();
+	    Date createdTs = orderModal.getCreatedTs();
+		List<Map<String, Object>> tabs = orderService.getStatusWiseOrders(selectedStatus,
+				state, county);
+
+		String activeTabId = "Open";
+		for(Map<String,Object> tab : tabs) {
+			if(tab.get("status").equals(selectedStatus)) {
+				activeTabId = (String) tab.get("id");
+			}
+		}
 		
-	    return "statusTab";
+		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
+        Gson gson = new Gson();
+        String stateCountyMapJson = gson.toJson(stateCountyMap);
+        List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
+		model.addAttribute("stateCountyMap", stateCountyMapJson);
+		model.addAttribute("states", states);
+		
+	    model.addAttribute("tabs", tabs);
+        model.addAttribute("activeTab", activeTabId);
+//        model.addAttribute("state", state);
+//        model.addAttribute("county", county);
+        model.addAttribute("order", new OrderModal());
+	    return "statusTabsMain";
 	}
+	
+	
+	
 
 }
 

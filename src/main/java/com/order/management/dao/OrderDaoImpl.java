@@ -108,7 +108,7 @@ public class OrderDaoImpl implements OrderDAO {
 		orderEntity.setCity(order.getCity());
 		orderEntity.setClientId(order.getClientId());
 		orderEntity.setCounty(order.getCounty());
-		orderEntity.setCustId(order.getCustId());
+//		orderEntity.setCustId(order.getCustId());
 		orderEntity.setCustRefNo(order.getCustRefNo());
 		orderEntity.setDesiredEffDt(order.getDesiredEffDt());
 		orderEntity.setDueDt(order.getDueDt());
@@ -224,193 +224,6 @@ public class OrderDaoImpl implements OrderDAO {
 			reqEntity.setModifiedTs(timeNow);
 		}
 		
-//		List<OrderAdditionalCosts> addlCosts = order.getOrderAddlCosts();
-//		List<OrderAdditionalCosts> addlCostsEntity = orderEntity.getOrderAddlCosts();
-//		if(addlCostsEntity.isEmpty()) {
-//			for(OrderAdditionalCosts addlCost: addlCosts) {
-//				orderEntity.addAdditionalCost(addlCost);
-//			}
-//		} else {
-//			for(OrderAdditionalCosts addlCost: addlCosts) {
-//				if(addlCost.getId() == 0) {
-//					orderEntity.addAdditionalCost(addlCost);
-//				} else {
-//					addlCostsEntity.stream()
-//								   .filter(addlCostEntity -> addlCostEntity.getId()== addlCost.getId())
-//								   .findFirst()
-//								   .ifPresent(addlCostEntity -> {
-//									   addlCostEntity.setCostDesc(addlCost.getCostDesc());
-//									   addlCostEntity.setCost(addlCost.getCost());
-//									   addlCostEntity.setCopies(addlCost.getCopies());
-//								   });
-//				}
-//			}
-//		}
-////		
-////		List<OrderPIPDtls> pipDtls = order.getOrderPIPDtls();
-////		List<OrderPIPDtls> pipDtlsEntity = orderEntity.getOrderPIPDtls();
-////		if(pipDtlsEntity.isEmpty()) {
-////			for(OrderPIPDtls pip : pipDtls) {
-////				orderEntity.addPipDtls(pip);
-////			}
-////		} else {
-////			for(OrderPIPDtls pip: pipDtls) {
-////				if(pip.getId() == 0) {
-////					orderEntity.addPipDtls(pip);
-////				} else {
-////					pipDtlsEntity.stream()
-////								 .filter(pipEntity -> pipEntity.getId() == pip.getId())
-////								 .findFirst()
-////								 .ifPresent(pipEntity -> {
-////									 pipEntity.setIssueType(pip.getIssueType());
-////									 pipEntity.setStatus(pip.getStatus());
-////									 pipEntity.setSubject(pip.getSubject());
-////									 pipEntity.setModifiedBy(loggedInUser);
-////									 pipEntity.setModifiedTs(pip.getModifiedTs());
-////								 });
-////				}
-////			}
-////		}
-////		
-////		List<OrderQueryInvDtls> queryInvDtls = order.getOrderQueryInvDtls();
-////		List<OrderQueryInvDtls> queryInvDtlsEntity = orderEntity.getOrderQueryInvDtls();
-////		if(queryInvDtlsEntity.isEmpty()) {
-////			for(OrderQueryInvDtls query: queryInvDtls) {
-////				orderEntity.addQueryInvDtls(query);
-////			}
-////		} else {
-////			for(OrderQueryInvDtls query: queryInvDtls) {
-////				if(query.getId()==0) {
-////					orderEntity.addQueryInvDtls(query);
-////				} else {
-////					queryInvDtlsEntity.stream()
-////									  .filter(queryEntity -> queryEntity.getId() == query.getId())
-////									  .findFirst()
-////									  .ifPresent(queryEntity -> {
-////										  queryEntity.setQueryDesc(query.getQueryDesc());
-////										  queryEntity.setQueryType(query.getQueryType());
-////										  queryEntity.setModifiedBy(loggedInUser);
-////										  queryEntity.setModifiedTs(query.getModifiedTs());
-////									  });
-////				}
-////			}
-////		}
-////		
-////		List<OrderTaskDtls> taskDtls = order.getOrderTaskDtls();
-////		List<OrderTaskDtls> taskDtlsEntity = orderEntity.getOrderTaskDtls();
-////		if(taskDtlsEntity.isEmpty()) {
-////			for(OrderTaskDtls task: taskDtls) {
-////				orderEntity.addTaskDtls(task);
-////			}
-////		} else {
-////			for(OrderTaskDtls task: taskDtls) {
-////				if(task.getId() == 0) {
-////					orderEntity.addTaskDtls(task);
-////				} else {
-////					taskDtlsEntity.stream()
-////								  .filter(taskEntity -> taskEntity.getId() == task.getId())
-////								  .findFirst()
-////								  .ifPresent(taskEntity -> {
-////								  		taskEntity.setCategory(task.getCategory());
-////								  		taskEntity.setStatus(task.getStatus());
-////								  		taskEntity.setTaskDesc(task.getTaskDesc());
-////								  		taskEntity.setCompletedBy(loggedInUser);
-////								  		taskEntity.setCompletedTs(task.getCompletedTs());
-////								  });
-////				}
-////			}
-////		}
-//		
-//		List<OrderComments> comments = order.getOrderComments();
-//		List<OrderComments> commentsEntity = orderEntity.getOrderComments();
-//		if(commentsEntity.isEmpty()) {
-//			comments.forEach(comment -> orderEntity.addComments(comment));
-//		} else {
-//			for(OrderComments comment: comments) {
-//				if(comment.getId()==0) {
-//					orderEntity.addComments(comment);
-//				} else {
-//					commentsEntity.stream()
-//								  .filter(ce -> ce.getId() == comment.getId())
-//								  .findFirst()
-//								  .ifPresent(ce -> {
-//									  ce.setComments(comment.getComments());
-//								  });
-//				}
-//			}
-//		}
-//		
-//		List<OrderCEDtls> ceDtls = order.getOrderCeDtls();
-//		List<OrderCEDtls> ceDtlsEn = orderEntity.getOrderCeDtls();
-//		if(ceDtlsEn.isEmpty()) {
-//			ceDtls.forEach(ceDtl -> {
-//				ceDtl.setCreatedTs(timeNow);
-//				ceDtl.setCreatedBy(loggedInUser);
-//				orderEntity.addCEDtls(ceDtl);
-//			});
-//		} else {
-//			for(OrderCEDtls ce: ceDtls) {
-//				if(ce.getId()==0) {
-//					ce.setCreatedTs(timeNow);
-//					ce.setCreatedBy(loggedInUser);
-//					orderEntity.addCEDtls(ce);
-//				} else {
-//					ceDtlsEn.stream()
-//							.filter(c -> c.getId()==ce.getId())
-//							.findFirst()
-//							.ifPresent(ceEn -> {
-//								ceEn.setBorrowerName(ce.getBorrowerName());
-//								ceEn.setBuyerName(ce.getBuyerName());
-//								ceEn.setClientOrderType(ce.getClientOrderType());
-//								ceEn.setCreatedTs(ce.getCreatedTs());
-//								ceEn.setLaName(ce.getLaName());
-//								ceEn.setLaOrderType(ce.getLaOrderType());
-//								ceEn.setNeedDt(ce.getNeedDt());
-//								ceEn.setNoAddr(ce.isNoAddr());
-//								ceEn.setParcelId(ce.getParcelId());
-//								ceEn.setQueryEmailId(ce.getQueryEmailId());
-//								ceEn.setRush(ce.isRush());
-//								ceEn.setSendTs(ce.getSendTs());
-//								ceEn.setTownShip(ce.getTownShip());
-//							});
-//				}
-//			}
-//		}
-//		
-//		OrderInvoice invoice = order.getOrderInvoice();
-//		OrderInvoice invoiceEn = orderEntity.getOrderInvoice();
-//		if(null != invoice && !invoice.getInvoiceComments().isEmpty()) {
-//			if(null != invoiceEn) {
-//				List<InvoiceComments> invoiceComments =  invoice.getInvoiceComments();
-//				List<InvoiceComments> invoiceCommentsEn =  invoiceEn.getInvoiceComments();
-//				
-//				if(invoiceCommentsEn.isEmpty()) {
-//					invoiceComments.forEach(comment -> {
-//						comment.setCreatedBy(loggedInUser);
-//						comment.setCreatedTs(timeNow);
-//						invoiceEn.addInvoiceComments(comment);
-//					});
-//				} else {
-//					for(InvoiceComments invoiceComment: invoiceComments) {
-//						if(invoiceComment.getId()==0) {
-//							invoiceComment.setCreatedBy(loggedInUser);
-//							invoiceComment.setCreatedTs(timeNow);
-//							invoiceEn.addInvoiceComments(invoiceComment);
-//						} else {
-//							invoiceCommentsEn.stream()
-//											 .filter(c -> c.getId() == invoiceComment.getId())
-//											 .findFirst()
-//											 .ifPresent(commmentEn -> {
-//												 commmentEn.setComments(invoiceComment.getComments());
-//												 commmentEn.setModifiedBy(loggedInUser);
-//												 commmentEn.setModifiedTs(timeNow);
-//											 });
-//						}
-//					}
-//				}
-//			}
-//		}
-		
 		entityManager.merge(orderEntity);
 	}
 	
@@ -494,6 +307,7 @@ public class OrderDaoImpl implements OrderDAO {
 			invoiceEn.setTotAddlCost(invoice.getTotAddlCost());
 			invoiceEn.setOtherCost(invoice.getOtherCost());
 			invoiceEn.setTotChg(invoice.getTotChg());
+			invoiceEn.setInvNo(invoice.getInvNo());
 		}
 		
 		entityManager.merge(orderEn);
@@ -687,6 +501,7 @@ public class OrderDaoImpl implements OrderDAO {
 					   deedEn.setDocType(deedInfo.getDocType());
 					   deedEn.setDueDt(deedInfo.getDueDt());
 					   deedEn.setDt(deedInfo.getDt());
+					   deedEn.setFeeType(deedInfo.getFeeType());
 					   deedEn.setGrantee(deedInfo.getGrantee());
 					   deedEn.setGrantor(deedInfo.getGrantor());
 					   deedEn.setGroundRent(deedInfo.getGroundRent());
@@ -806,6 +621,7 @@ public class OrderDaoImpl implements OrderDAO {
 							  t.setPg(title.getPg());
 							  t.setRec(title.getRec());
 							  t.setTitleDeedOthersType(title.getTitleDeedOthersType());
+							  t.setVestee(title.getVestee());
 						  }
 						 
 					  });
@@ -1035,7 +851,7 @@ public class OrderDaoImpl implements OrderDAO {
 	}
 
 	@Override
-	public void updateOrderTax(int orderId, OrderTaxAssesment tax) {
+	public void updateOrderTaxAssesment(int orderId, OrderTaxAssesment tax) {
 		Order orderEn = entityManager.find(Order.class, orderId);
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String loggedInUser = authentication.getName();
@@ -1064,16 +880,46 @@ public class OrderDaoImpl implements OrderDAO {
 							  t.setAmount(tax.getAmount());
 							  t.setAssessVal(tax.getAssessVal());
 							  t.setAssessYear(tax.getAssessYear());
-							  t.setLand(tax.getLand());
+							  t.setAddlTaxAdded(tax.isAddlTaxAdded());
+							  t.setBaseTax(tax.getBaseTax());
 							  t.setBuilding(tax.getBuilding());
 							  t.setComments(tax.getComments());
+							  t.setDelinquencyDt(tax.getDelinquencyDt());
+							  t.setDelinquent(tax.getDelinquent());
 							  t.setExemption(tax.getExemption());
+							  t.setFirstQuarter(tax.getFirstQuarter());
+							  t.setFirstQuarterAmt(tax.getFirstQuarterAmt());
+							  t.setFirstQuarterDt(tax.getFirstQuarterDt());
+							  t.setFirstQuarterDueDt(tax.getFirstQuarterDueDt());
+							  t.setFirstQuarterStatus(tax.getFirstQuarterStatus());
+							  t.setFourthQuarter(tax.getFourthQuarter());
+							  t.setFourthQuarterAmt(tax.getFourthQuarterAmt());
+							  t.setFourthQuarterDt(tax.getFourthQuarterDt());
+							  t.setFourthQuarterDueDt(tax.getFourthQuarterDueDt());
+							  t.setFourthQuarterStatus(tax.getFourthQuarterStatus());
+							  t.setIntrest(tax.getIntrest());
+							  t.setLand(tax.getLand());
 							  t.setModifiedBy(loggedInUser);
 							  t.setModifiedTs(timeNow);
 							  t.setParcelId(tax.getParcelId());
-							  t.setAddlTaxAdded(tax.isAddlTaxAdded());
+							  t.setPayableTo(tax.getPayableTo());
+							  t.setPayAccNo(tax.getPayAccNo());
+							  t.setPayAddr(tax.getPayAddr());
+							  t.setPayPhoneNo(tax.getPayPhoneNo());
+							  t.setPayZipCode(tax.getPayZipCode());
+							  t.setSecondQuarter(tax.getSecondQuarter());
+							  t.setSecondQuarterAmt(tax.getSecondQuarterAmt());
+							  t.setSecondQuarterDt(tax.getSecondQuarterDt());
+							  t.setSecondQuarterDueDt(tax.getSecondQuarterDueDt());
+							  t.setSecondQuarterStatus(tax.getSecondQuarterStatus());
 							  t.setStroamSewerChg(tax.getStroamSewerChg());
+							  t.setTaxAuthority(tax.getTaxAuthority());
 							  t.setTaxesFound(tax.isTaxesFound());
+							  t.setThirdQuarter(tax.getThirdQuarter());
+							  t.setThirdQuarterAmt(tax.getThirdQuarterAmt());
+							  t.setThirdQuarterDt(tax.getThirdQuarterDt());
+							  t.setThirdQuarterDueDt(tax.getThirdQuarterDueDt());
+							  t.setThirdQuarterStatus(t.getThirdQuarterStatus());
 							  t.setWaterSewerChg(tax.getWaterSewerChg());
 						  }
 						  
@@ -1755,7 +1601,7 @@ public class OrderDaoImpl implements OrderDAO {
 
 
 	@Override
-	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification) {
+	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerification, boolean  isComments) {
 		Order orderEn = entityManager.find(Order.class, orderId);
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String loggedInUser = authentication.getName();
@@ -1778,9 +1624,14 @@ public class OrderDaoImpl implements OrderDAO {
 				taxDtlsEn.setVerifiedBy(loggedInUser);
 				logger.info("CLUD TAX details are verified successfully for tax details with the ID :: "+ taxDtls.getId());
 			} 
+			else if(isComments) {
+				taxDtlsEn.setGenComments(taxDtls.getGenComments());
+				logger.info("General comments of CLUD TAX successfully for tax details with the ID :: "+ taxDtls.getId());
+			}
 			else {
 				taxDtlsEn.setTotTaxDue(taxDtls.getTotTaxDue());
 				taxDtlsEn.setTotTaxPaid(taxDtls.getTotTaxPaid());
+				taxDtlsEn.setSearchDt(taxDtls.getSearchDt());
 			}
 			taxDtlsEn.setModifiedBy(loggedInUser);
 			taxDtlsEn.setModifiedTs(timeNow);

@@ -187,7 +187,7 @@
 			            </div>
 			            <c:if test="${not empty order.orderRunSheet.isEmpty()}">
 			            	 <div class="card-body">
-				                <table class="table table-striped table-bordered">
+				                <table class="table table-striped table-bordered text-center">
 				                    <thead class="thead-dark">
 				                        <tr>
 				                            <th>Sl.No</th>
@@ -516,15 +516,22 @@
 							        </div>
 							    </div>
 						    </c:if>
+						    <c:if test="${order.closingUpdate.verified == true}">
+	                        	<div class="col-md-12 mb-1">
+		                            <label class="fw-bold text-center d-block">Special Requirements:</label>
+		                            <form:textarea class="form-control form-control-sm fw-bold text-danger" id="splReq" path="splReq"
+		                            			   cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true"/>
+		                        </div>
+	                        </c:if>
                         </sec:authorize>
                         
-                        <c:if test="${order.closingUpdate.verified == true}">
+                        <sec:authorize access="!hasRole('MANAGER')">
                         	<div class="col-md-12 mb-1">
 	                            <label class="fw-bold text-center d-block">Special Requirements:</label>
 	                            <form:textarea class="form-control form-control-sm fw-bold text-danger" id="splReq" path="splReq"
 	                            			   cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true"/>
 	                        </div>
-                        </c:if>
+                        </sec:authorize>
                      </form:form>
                  </div>
 			    
@@ -539,7 +546,7 @@
 				        </c:if>
 				        
 				        <span>Last Saved: <b> ${order.closingUpdate.modifiedBy} 
-				        				<fmt:formatDate value="${order.closingUpdate.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b>
+				        				<fmt:formatDate value="${order.closingUpdate.modifiedTs}" pattern="MM/dd/yyyy"/> </b>
 				        </span>
 				        
 				        <div>
@@ -560,25 +567,23 @@
 			    <!-- Customer Info -->
            		<div class="border border-dark p-1 mb-1">
            			<div class="row">
-					    <div class="col-md-4">
+					    <div class="col-md-3">
 					        Customer Name: <strong>${order.buyerName}</strong>
 					    </div>
 					    <div class="col-md-3">
 					        Customer Ref No: <strong>${order.clientId}</strong>
 					    </div>
 					    <div class="col-md-3">
-					        Order Ref No: <strong>${order.orderRefNo}</strong>
-					    </div>
-					</div>
-					<div class="row">
-						 <div class="col-md-3">
 					        Search Date: <strong><fmt:formatDate value="${closingUpdate.searchDt}" pattern="MM/dd/yyyy" /></strong>
+					    </div>
+					    <div class="col-md-3">
+					        Order Ref No: <strong>${order.orderRefNo}</strong>
 					    </div>
 					</div>
            		</div>
            		
-           		<table class="table table-sm table-responsive table-bordered">
-			        <thead>
+           		<table class="table table-sm mb-1 table-responsive table-bordered text-center">
+			        <thead class="table-primary">
 			            <tr style="background-color: #add8e6;">
 			                <td></td>
 			                <td>Prior Good Thru Date</td>
@@ -621,7 +626,7 @@
 			    </table>
            		
 			    <!-- Order Information -->
-			    <table class="table table-responsive table-sm table-bordered">
+			    <table class="table table-responsive mb-1 table-sm table-bordered">
 			      <thead class="table-light">
 			        <tr>
 			          <th colspan="4" class="text-center tex-fw">Order Information</th>
@@ -643,16 +648,16 @@
 			    </table>
 			    <c:if test="${not empty order.closingUpdate}">
            			<div class="text-center">
-           				<button type="button" class="btn btn-xs btn-success m-2" 
-					        					  	data-bs-toggle="modal" data-bs-target="#addInstrDtlsModal">Add Instrument Detail</button>
+           				<button type="button" class="btn btn-xs btn-success m-1" 
+					        				  data-bs-toggle="modal" data-bs-target="#addInstrDtlsModal">Add Instrument Detail</button>
 					</div>
            		</c:if>
 			    
 			    <!-- Instrument Details -->
 			    <c:forEach var="inst" items="${closingUpdate.instrDtls}" varStatus="status">
-				    <div class="card">
-					    <div class="card-body">
-					    	<table class="table table-sm table-responsive table-bordered">
+				    <!-- <div class="card">
+					    <div class="card-body"> -->
+					    	<table class="table table-sm mb-1 table-responsive table-bordered">
 					    		<thead>
 									<tr>
 						        		<td colspan="3">
@@ -699,12 +704,17 @@
 						                <td colspan="2">Defendant: <strong>${inst.dependant}</strong></td>
 						            </tr>
 						            <tr>
-						            	<td colspan="3">Comments: <strong>${inst.comments}</strong></td>
+						            	<c:if test="${inst.highlighted != true}">
+						            		<td colspan="3">Comments: <strong>${inst.comments}</strong></td>
+						            	</c:if>
+						            	<c:if test="${inst.highlighted == true}">
+						            		<td style="white-space: normal; background-color: #FFFF00;" colspan="3">Comments: <strong>${inst.comments}</strong></td>
+						            	</c:if>
 						            </tr>
 							    </tbody>
 							</table>
-					    </div>
-					</div>
+					    <!-- </div>
+					</div> -->
 				</c:forEach>
 			    
 			    <!--  General Comments -->
@@ -948,15 +958,22 @@
 							        </div>
 							    </div>
 						    </c:if>
+						    <c:if test="${order.taxDtls.verified == true}">
+						    	<div class="col-md-12 mb-1">
+		                            <label class="fw-bold text-center d-block">Special Requirements:</label>
+		                            <form:textarea class="form-control form-control-sm fw-bold text-danger" id="splReq" path="splReq"
+		                            			   cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true"/>
+		                        </div>
+						    </c:if>
                         </sec:authorize>
                         
-                        <c:if test="${order.taxDtls.verified == true}">
+                        <sec:authorize access="!hasRole('MANAGER')">
                         	<div class="col-md-12 mb-1">
 	                            <label class="fw-bold text-center d-block">Special Requirements:</label>
 	                            <form:textarea class="form-control form-control-sm fw-bold text-danger" id="splReq" path="splReq"
 	                            			   cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true"/>
 	                        </div>
-                        </c:if>
+                        </sec:authorize>
                      </form:form>
                  </div>
 	            
@@ -991,7 +1008,7 @@
 					    	<!-- Customer Info -->
 			           		<div class="border border-dark p-1">
 			           			<div class="row">
-								    <div class="col-md-6">
+								    <div class="col-md-3">
 								        Customer Name: <strong>${order.buyerName}</strong>
 								    </div>
 								    <div class="col-md-3">
@@ -1000,11 +1017,9 @@
 								    <div class="col-md-3">
 								        Order Ref No: <strong>${order.orderRefNo}</strong>
 								    </div>
-								</div>
-								<div class="row">
-									 <div class="col-md-3">
-								        Search Date: <strong></strong>
-								    </div>
+								    <%-- <div class="col-md-3">
+								        Search Date: <strong><fmt:formatDate value="${order.taxDtls.searchDt}" pattern="MM/dd/yyyy" /></strong>
+								    </div> --%>
 								</div>
 			           		</div>
            		
@@ -1045,6 +1060,35 @@
 						    </div>
 		                </div>
                 	</div>
+                	<!--  General Comments -->
+				    <div class="border border-dark p-2 mt-1">
+				   		<form:form  action="/order-management/orders/closingUpdate/${order.id}/updateTaxDtls?isComments=true" method="post" modelAttribute="taxDtls">
+					    	<form:hidden path="id" value="${order.taxDtls.id}" />
+					    	<c:if test="${order.taxDtls.verified != true}">
+						    	<div class="row">
+							    	<div class="col-md-12">
+			                            <label class="text-center fw-bold d-block">General Comments:</label>
+			                            <form:textarea  path="genComments" class="form-control form-control-sm"
+										    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" />
+			                        </div>
+			                    </div>
+			                    <div class="d-flex align-items-end mt-1">
+							        <div class="ms-auto">
+							            <button class="btn btn-xs btn-success">Save Comments</button>
+							        </div>
+							    </div>
+						    </c:if>
+						    <c:if test="${order.taxDtls.verified == true}">
+						    	<div class="row">
+							    	<div class="col-md-12">
+			                            <label class="text-center fw-bold d-block">General Comments:</label>
+			                            <form:textarea  path="genComments" class="form-control form-control-sm"
+										    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true" />
+			                        </div>
+			                    </div>
+						    </c:if>
+	                     </form:form>
+	                 </div>
 	                
 	                <!--  Modal to add/edit Tax/Assessments -->
 				    <div class="modal modal-dialog-scrollable modal-xl fade" id="addTaxModal" tabindex="-1"  aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -1058,6 +1102,10 @@
 					            </div>
 					            <div class="modal-body">
 				                    <div class="row mb-2">
+				                    	<%-- <div class="col-md-2">
+										    <label>Search Date:</label>
+										    <form:input type="date" class="form-control form-control-sm" id="searchDt" path="searchDt"/>
+										</div> --%>
 										<div class="col-md-2">
 				                            <label>Total Tax Due:</label>
 				                            <form:input type="number" class="form-control form-control-sm" id="totTaxDue" step="1" path="totTaxDue" />
@@ -1177,10 +1225,15 @@
 				function(event) {
 					var button = $(event.relatedTarget);
 					var taxId = button.data('id') !== undefined ? button.data('id') : 0;
-
+					$('#searchDt').val('');
 					$('#taxDtlsId').val(taxId);
 					$('#totTaxDue').val(button.data('taxdue'));
 					$('#totTaxPaid').val(button.data('taxpaid'));
+					$('#searchDt').val(button.data('seachdt'));
+					const searchDt = button.data('seachdt') || '';
+					if (searchDt) {
+						$('#searchDt').val(searchDt.split(' ')[0]);
+					}
 				});
 
 		$('#verfTaxModal').on(
@@ -1196,6 +1249,7 @@
 				function(event) {
 					var button = $(event.relatedTarget);
 
+					$('#recDt').val('');
 					$('#instId').val(button.data('id') !== undefined ? button.data('id') : 0);
 					$('#instType').val(button.data('insttype'));
 					$('#instNo').val(button.data('instno'));

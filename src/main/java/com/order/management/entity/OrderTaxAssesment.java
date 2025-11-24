@@ -64,6 +64,105 @@ public class OrderTaxAssesment {
 	@Column (name="comments")
 	private String comments;
 	
+	@Column (name="tax_auth")
+	private String taxAuthority;
+	
+	@Column (name="pay_acc")
+	private String payAccNo;
+	
+	@Column (name="pay_Addr")
+	private String payAddr;
+	
+	@Column (name="pay_to")
+	private String payableTo;
+	
+	@Column (name="pay_ph")
+	private String payPhoneNo;
+	
+	@Column (name="pay_zip")
+	private String payZipCode;
+	
+	@Column (name="base_tax")
+	private String baseTax;
+	
+	@Column (name="intrest")
+	private String intrest;
+	
+	@Column (name="delinquent")
+	private String delinquent;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="delinquent_dt")
+	private Date delinquencyDt;
+	
+	@Column (name="1q")
+	private String firstQuarter;
+	
+	@Column (name="1q_status")
+	private String firstQuarterStatus;
+	
+	@Column (name="1q_amt")
+	private BigDecimal firstQuarterAmt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="1q_dt")
+	private Date firstQuarterDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="1q_due_dt")
+	private Date firstQuarterDueDt;
+	
+	@Column (name="2q")
+	private String secondQuarter;
+	
+	@Column (name="2q_status")
+	private String secondQuarterStatus;
+	
+	@Column (name="2q_amt")
+	private BigDecimal secondQuarterAmt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="2q_dt")
+	private Date secondQuarterDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="2q_due_dt")
+	private Date secondQuarterDueDt;
+	
+	@Column (name="3q")
+	private String thirdQuarter;
+	
+	@Column (name="3q_status")
+	private String thirdQuarterStatus;
+	
+	@Column (name="3q_amt")
+	private BigDecimal thirdQuarterAmt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="3q_dt")
+	private Date thirdQuarterDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="3q_due_dt")
+	private Date thirdQuarterDueDt;
+	
+	@Column (name="4q")
+	private String fourthQuarter;
+	
+	@Column (name="4q_status")
+	private String fourthQuarterStatus;
+	
+	@Column (name="4q_amt")
+	private BigDecimal fourthQuarterAmt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="4q_dt")
+	private Date fourthQuarterDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="4q_due_dt")
+	private Date fourthQuarterDueDt;
+	
 	@Column (name="verified")
 	private boolean verified;
 	
@@ -254,6 +353,246 @@ public class OrderTaxAssesment {
 
 	public void setDeleted(boolean deleted) {
 		this.deleted = deleted;
+	}
+
+	public String getTaxAuthority() {
+		return taxAuthority;
+	}
+
+	public String getPayAccNo() {
+		return payAccNo;
+	}
+
+	public String getPayAddr() {
+		return payAddr;
+	}
+
+	public String getPayableTo() {
+		return payableTo;
+	}
+
+	public String getPayPhoneNo() {
+		return payPhoneNo;
+	}
+
+	public String getPayZipCode() {
+		return payZipCode;
+	}
+
+	public String getBaseTax() {
+		return baseTax;
+	}
+
+	public String getIntrest() {
+		return intrest;
+	}
+
+	public String getDelinquent() {
+		return delinquent;
+	}
+
+	public Date getDelinquencyDt() {
+		return delinquencyDt;
+	}
+
+	public String getFirstQuarter() {
+		return firstQuarter;
+	}
+
+	public String getFirstQuarterStatus() {
+		return firstQuarterStatus;
+	}
+
+	public BigDecimal getFirstQuarterAmt() {
+		return firstQuarterAmt;
+	}
+
+	public Date getFirstQuarterDt() {
+		return firstQuarterDt;
+	}
+
+	public Date getFirstQuarterDueDt() {
+		return firstQuarterDueDt;
+	}
+
+	public String getSecondQuarter() {
+		return secondQuarter;
+	}
+
+	public String getSecondQuarterStatus() {
+		return secondQuarterStatus;
+	}
+
+	public BigDecimal getSecondQuarterAmt() {
+		return secondQuarterAmt;
+	}
+
+	public Date getSecondQuarterDt() {
+		return secondQuarterDt;
+	}
+
+	public Date getSecondQuarterDueDt() {
+		return secondQuarterDueDt;
+	}
+
+	public String getThirdQuarter() {
+		return thirdQuarter;
+	}
+
+	public String getThirdQuarterStatus() {
+		return thirdQuarterStatus;
+	}
+
+	public BigDecimal getThirdQuarterAmt() {
+		return thirdQuarterAmt;
+	}
+
+	public Date getThirdQuarterDt() {
+		return thirdQuarterDt;
+	}
+
+	public Date getThirdQuarterDueDt() {
+		return thirdQuarterDueDt;
+	}
+
+	public String getFourthQuarter() {
+		return fourthQuarter;
+	}
+
+	public String getFourthQuarterStatus() {
+		return fourthQuarterStatus;
+	}
+
+	public BigDecimal getFourthQuarterAmt() {
+		return fourthQuarterAmt;
+	}
+
+	public Date getFourthQuarterDt() {
+		return fourthQuarterDt;
+	}
+
+	public Date getFourthQuarterDueDt() {
+		return fourthQuarterDueDt;
+	}
+
+	public void setTaxAuthority(String taxAuthority) {
+		this.taxAuthority = taxAuthority;
+	}
+
+	public void setPayAccNo(String payAccNo) {
+		this.payAccNo = payAccNo;
+	}
+
+	public void setPayAddr(String paymentAddr) {
+		this.payAddr = paymentAddr;
+	}
+
+	public void setPayableTo(String payableTo) {
+		this.payableTo = payableTo;
+	}
+
+	public void setPayPhoneNo(String payPhoneNo) {
+		this.payPhoneNo = payPhoneNo;
+	}
+
+	public void setPayZipCode(String payZipCode) {
+		this.payZipCode = payZipCode;
+	}
+
+	public void setBaseTax(String baseTax) {
+		this.baseTax = baseTax;
+	}
+
+	public void setIntrest(String intrest) {
+		this.intrest = intrest;
+	}
+
+	public void setDelinquent(String delinquent) {
+		this.delinquent = delinquent;
+	}
+
+	public void setDelinquencyDt(Date delinquencyDt) {
+		this.delinquencyDt = delinquencyDt;
+	}
+
+	public void setFirstQuarter(String firstQuarter) {
+		this.firstQuarter = firstQuarter;
+	}
+
+	public void setFirstQuarterStatus(String firstQuarterStatus) {
+		this.firstQuarterStatus = firstQuarterStatus;
+	}
+
+	public void setFirstQuarterAmt(BigDecimal firstQuarterAmt) {
+		this.firstQuarterAmt = firstQuarterAmt;
+	}
+
+	public void setFirstQuarterDt(Date firstQuarterDt) {
+		this.firstQuarterDt = firstQuarterDt;
+	}
+
+	public void setFirstQuarterDueDt(Date firstQuarterDueDt) {
+		this.firstQuarterDueDt = firstQuarterDueDt;
+	}
+
+	public void setSecondQuarter(String secondQuarter) {
+		this.secondQuarter = secondQuarter;
+	}
+
+	public void setSecondQuarterStatus(String secondQuarterStatus) {
+		this.secondQuarterStatus = secondQuarterStatus;
+	}
+
+	public void setSecondQuarterAmt(BigDecimal secondQuarterAmt) {
+		this.secondQuarterAmt = secondQuarterAmt;
+	}
+
+	public void setSecondQuarterDt(Date secondQuarterDt) {
+		this.secondQuarterDt = secondQuarterDt;
+	}
+
+	public void setSecondQuarterDueDt(Date secondQuarterDueDt) {
+		this.secondQuarterDueDt = secondQuarterDueDt;
+	}
+
+	public void setThirdQuarter(String thirdQuarter) {
+		this.thirdQuarter = thirdQuarter;
+	}
+
+	public void setThirdQuarterStatus(String thirdQuarterStatus) {
+		this.thirdQuarterStatus = thirdQuarterStatus;
+	}
+
+	public void setThirdQuarterAmt(BigDecimal thirdQuarterAmt) {
+		this.thirdQuarterAmt = thirdQuarterAmt;
+	}
+
+	public void setThirdQuarterDt(Date thirdQuarterDt) {
+		this.thirdQuarterDt = thirdQuarterDt;
+	}
+
+	public void setThirdQuarterDueDt(Date thirdQuarterDueDt) {
+		this.thirdQuarterDueDt = thirdQuarterDueDt;
+	}
+
+	public void setFourthQuarter(String fourthQuarter) {
+		this.fourthQuarter = fourthQuarter;
+	}
+
+	public void setFourthQuarterStatus(String fourthQuarterStatus) {
+		this.fourthQuarterStatus = fourthQuarterStatus;
+	}
+
+	public void setFourthQuarterAmt(BigDecimal fourthQuarterAmt) {
+		this.fourthQuarterAmt = fourthQuarterAmt;
+	}
+
+	public void setFourthQuarterDt(Date fourthQuarterDt) {
+		this.fourthQuarterDt = fourthQuarterDt;
+	}
+
+	public void setFourthQuarterDueDt(Date fourthQuarterDueDt) {
+		this.fourthQuarterDueDt = fourthQuarterDueDt;
 	}
 	
 }

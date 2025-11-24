@@ -33,12 +33,12 @@
                Rush Orders
            </div>
            <div class="card-body">
-               <table class="table table-sm table-responsive table-striped table-bordered">
-                   <thead>
+               <table class="table table-sm table-responsive table-striped table-bordered text-center">
+                   <thead class="table-primary">
                        <tr>
                            <th>Sl. No</th>
                            <th>Client ID</th>
-                           <th>Cust ID</th>
+                           <!-- <th>Cust ID</th> -->
                            <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
@@ -52,12 +52,11 @@
                        </tr>
                    </thead>
                    <tbody id="rush-orders">
-                   	   <c:set var="counter" value="1" />
-                       <c:forEach var="order" items="${rushOrders}">
+                       <c:forEach var="order" items="${rushOrders}" varStatus="status">
                           <tr>
-                        	<td>${counter}</td>
+                        	<td>${status.index + 1}</td>
                         	<td>${order.clientId}</td>
-					        <td>${order.custId}</td>
+					        <%-- <td>${order.custId}</td> --%>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
@@ -65,14 +64,13 @@
 					        <td>${order.state}</td>
 					        <td>${order.county}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
-					        <td>${order.status}</td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>
 							   
 							</td>
 					       </tr>
                         </c:forEach>
-                        <c:set var="counter" value="${counter + 1}" />
                     </tbody>
                 </table>
             </div>
@@ -85,12 +83,12 @@
                Closing Update Orders
            </div>
            <div class="card-body">
-               <table class="table table-striped table-sm table-responsive table-bordered">
-                   <thead>
+               <table class="table table-striped table-sm table-responsive table-bordered text-center">
+                   <thead class="table-primary">
                        <tr>
                            <th>Sl. No</th>
                            <th>Client ID</th>
-                           <th>Cust ID</th>
+                         <!--   <th>Cust ID</th> -->
                            <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
@@ -109,7 +107,7 @@
                           <tr>
                         	<td>${counter}</td>
 					        <td>${order.clientId}</td>
-					        <td>${order.custId}</td>
+					        <%-- <td>${order.custId}</td> --%>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
@@ -117,7 +115,7 @@
 					        <td>${order.state}</td>
 					        <td>${order.county}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
-					        <td>${order.status}</td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td></td>
 					       </tr>
@@ -136,12 +134,12 @@
                General Orders
            </div>
            <div class="card-body">
-               <table class="table table-striped table-sm table-responsive table-bordered">
-                   <thead>
+               <table class="table table-striped table-sm table-responsive table-bordered text-center">
+                   <thead class="table-primary">
                        <tr>
                            <th>Sl. No</th>
                            <th>Client ID</th>
-                           <th>Cust ID</th>
+                           <!-- <th>Cust ID</th> -->
                            <th>Our Ref No</th>
                            <th>Cust Ref No</th>
                            <th>Received Date</th>
@@ -160,7 +158,7 @@
                           <tr>
                         	<td>${counter}</td>
 					        <td>${order.clientId}</td>
-					        <td>${order.custId}</td>
+					        <%-- <td>${order.custId}</td> --%>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
@@ -168,7 +166,7 @@
 					        <td>${order.state}</td>
 					        <td>${order.county}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
-					        <td>${order.status}</td>
+					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td></td>
 					       </tr>

@@ -2,6 +2,7 @@
     pageEncoding="ISO-8859-1"%>
 <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %> 
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>   
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %> 
     
 <!DOCTYPE html>
 <html>
@@ -45,17 +46,23 @@
 	                    <label for="statusFilter">Status</label>
 	                   	<form:select class="form-select form-select-sm" path="status">
 	                    	<form:option value="">Select</form:option>
-	                        <form:option value="PROCESS">Process</form:option>
-	                        <form:option value="TO_BE_PROOF">To be proof</form:option>
-	                        <form:option value="WAIT_JUDGMENT">Wait Judgment</form:option>
-	                        <form:option value="COPIES">Copies</form:option>
-	                        <form:option value="TAXES">Taxes</form:option>
-	                        <form:option value="JUDGMENT_ORDERED">Judgment Ordered</form:option>
-	                        <form:option value="JUDG_RCVD">Judgment Received</form:option>
-	                        <form:option value="MOVE_TO_CE">Move to CE</form:option>
-	                        <form:option value="COMPLETED">Completed</form:option>
-	                        <form:option value="SENT">SENT</form:option>
-	                        <form:option value="RCVD">Received</form:option>
+	                        <form:option value="Open">Open</form:option>
+									<form:option value="Process">Process</form:option>
+									<form:option value="To be proof">To be proof</form:option>
+									<form:option value="Wait Judgment">Wait Judgment</form:option>
+									<form:option value="Abstract">Abstract</form:option>
+									<form:option value="Abstract Proof">Abstract Proof</form:option>
+									<form:option value="Copies">Copies</form:option>
+									<form:option value="Taxes">Taxes</form:option>
+									<form:option value="Judgment Ordered">Judgment Ordered</form:option>
+									<form:option value="Judgment Received">Judgment Received</form:option>
+									<form:option value="Move to CE">Move to CE</form:option>
+									<form:option value="Received">Received</form:option>
+									<form:option value="Completed">Completed</form:option>
+									<form:option value="Sent">Sent</form:option>
+									<form:option value="Additional Info">Additional Info</form:option>
+									<form:option value="Fee Approval">Fee Approval</form:option>
+									<form:option value="Cancelled">Cancelled</form:option>
 	                    </form:select>
 	                </div>
 	                 <div class="col-md-2">
@@ -81,17 +88,17 @@
             Rush Order List
         </div>
         <div class="card-body">
-            <table class="table table-sm table-responsive table-striped table-bordered">
-                <thead>
+            <table class="table table-sm table-responsive table-striped table-bordered text-center">
+                <thead class="table-primary">
                     <tr>
                         <th>Sl. No</th>
-                        <th>Cust ID</th>
+                        <th>Client ID</th>
+                        <th>Our Ref No</th>
                         <th>Cust Ref No</th>
                         <th>Received Date</th>
                         <th>Order Type</th>
-                        <th>XYZ</th>
                         <th>State</th>
-                        <th>Country</th>
+                        <th>County</th>
                         <th>Send Date</th>
                         <th>Status</th>
                         <th>Due Date</th>
@@ -102,18 +109,18 @@
                    <c:forEach var="rushOrder" items="${rushOrders}" varStatus="status">
                       <tr>
                     	<td>${status.index + 1}</td>
-				        <td>${rushOrder.custId}</td>
+				        <td>${rushOrder.clientId}</td>
 				        <td> <a href="${pageContext.request.contextPath}/orders/${rushOrder.id}">
-				        	${rushOrder.custRefNo} </a>
+				        	${rushOrder.orderRefNo} </a>
 				        </td>
-				        <td>${rushOrder.receivedDt}</td>
+				        <td>${rushOrder.custRefNo}</td>
+				        <td><fmt:formatDate value="${rushOrder.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 				        <td>${rushOrder.orderType}</td>
-				        <td>XYZ</td>
 				        <td>${rushOrder.state}</td>
 				        <td>${rushOrder.county}</td>
-				        <td>${rushOrder.sentDt}</td>
-				        <td>${rushOrder.status}</td>
-				        <td>${rushOrder.dueDt}</td>
+				        <td><fmt:formatDate value="${rushOrder.sentDt}" pattern="MM/dd/yyyy"/> </td>
+				        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${rushOrder.status}</a></td>
+				        <td><fmt:formatDate value="${rushOrder.dueDt}" pattern="MM/dd/yyyy"/> </td>
 				        <td>
 				        	<c:forEach var="history" items="${rushOrder.orderStatusHistory}">
 						        <c:if test="${history.toStatus == rushOrder.status}">

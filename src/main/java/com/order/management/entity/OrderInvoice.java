@@ -33,6 +33,9 @@ public class OrderInvoice {
 	@JoinColumn(name = "order_id")
 	private Order order;
 	
+	@Column(name="inv_no")
+	private String invNo;
+	
 	@Column (name="inv_attached")
 	private boolean invAttached;
 	
@@ -227,5 +230,14 @@ public class OrderInvoice {
 	public void setVerifiedBy(String verifiedBy) {
 		this.verifiedBy = verifiedBy;
 	}
+
+	public String getInvNo() {
+		return invNo;
+	}
+
+	public void setInvNo(String invNo) {
+		this.invNo = invNo;
+	}
+	
 	
 }

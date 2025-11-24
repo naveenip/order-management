@@ -30,8 +30,12 @@ a:hover {
 	padding: 0.25rem;
 }
 
-.table-bordered th, .table-bordered td, .table-bordered tr {
-	border: 1px solid black; /* Change the thickness and color as needed */
+.table-bordered th,
+.table-bordered td,
+.table-bordered tr {
+    border: 1px solid black;   /* Border styling */
+     /* text-align: center;       Center align text horizontally */
+     /* vertical-align: middle;     Optional: center align vertically */
 }
 
 .btn-xs {

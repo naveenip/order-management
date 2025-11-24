@@ -38,6 +38,7 @@ import com.order.management.entity.OrderPropertyInfo;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.service.OrderService;
+import com.order.management.utils.OrderManagementUtils;
 
 @Controller
 @RequestMapping("/orders/abstract")
@@ -68,46 +69,16 @@ public class AbstractController {
 		model.addAttribute("judgCaseDtls", judgCaseDtls);
 		model.addAttribute("crs", new OrderCRs());
 		model.addAttribute("addlInfo", order.getOrderAddlInfo()==null ? new OrderAdditionalInfo() : order.getOrderAddlInfo());
-		model.addAttribute("taxAssesment", new OrderTaxAssesment());
+		
+		OrderTaxAssesment taxAssesment = new OrderTaxAssesment();
+		model.addAttribute("taxAssesment", taxAssesment);
 		model.addAttribute("isAbstractDownload", isAstractDownload);
 
-		List<String> caseTypes = Arrays.asList(
-                "JUDGMENT", "FORECLOSURE CASE", "LIEN", "FEDERAL TAX LIEN",
-                "STATE TAX LIEN", "STATEMENT OF LIEN", "LIS PENDENS",
-                "UNIFORM COMMERCIAL CODE(UCC)", "OTHERS"
-        );
-        
-		try {
-			List<OrderJudgLiens> judgLiens = order.getOrderJudgLiens();
-			if(judgLiens.size()>0) {
-				for(OrderJudgLiens j: judgLiens) {
-					List<JudgmentCase> cases = j.getJudgCases();
-					cases.sort(Comparator.comparing(JudgmentCase::getRecordedDt)); //Sorting to display oldest case first
-					Map<String, Integer> caseTypeMap = caseTypes.stream()
-			                .collect(Collectors.toMap(caseType -> caseType, caseType -> 0));
-					for(JudgmentCase c: cases) {
-						String caseType = c.getCaseType();
-						
-						if(caseTypes.contains(caseType)) {
-							caseTypeMap.put(caseType, caseTypeMap.get(c.getCaseType())+1);
-						}
-					}
-					j.setJudgTemp(j.getJud() + caseTypeMap.getOrDefault("JUDGMENT",0) + caseTypeMap.getOrDefault("FORECLOSURE CASE",0));
-					j.setFtlTemp(j.getFtl() + caseTypeMap.getOrDefault("FEDERAL TAX LIEN",0));
-					j.setStlTemp(j.getStl() + caseTypeMap.getOrDefault("STATE TAX LIEN",0));
-					j.setLienTemp(j.getLiens() + caseTypeMap.getOrDefault("LIEN",0) + caseTypeMap.getOrDefault("STATEMENT OF LIEN",0));
-					j.setLisTemp(j.getLis() + caseTypeMap.getOrDefault("LIS PENDENS",0));
-					j.setUccTemp(j.getUcc() + caseTypeMap.getOrDefault("UNIFORM COMMERCIAL CODE(UCC)",0));
-					j.setOtherTemp(j.getOther() +  caseTypeMap.getOrDefault("OTHERS",0));
-				}
-			}
-		} catch (Exception e) {
-			logger.error("Exception while setting up the judg case details");
-			e.printStackTrace();
-		}
+		OrderManagementUtils.rebuildJudgmentsCaseDtls(order);
 
 		return "abstract";
 	}
+
 	
 	@PostMapping("/{orderId}/updateOrderRunSheet")
 	public String updateOrderRunSheet(@PathVariable("orderId") int orderId,
@@ -280,12 +251,11 @@ public class AbstractController {
 	
 	@GetMapping("/{orderId}/download")
 	public void downloadAbstractInfo(@PathVariable("orderId") int orderId, HttpServletResponse response) throws IOException {
-		LocalDateTime now = LocalDateTime.now();
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
-		String formattedDate = now.format(formatter);
-		String fileName="/opt/reports/abstract_report_"+ formattedDate+".docx";
+		
+		
+//		orderService.downloadOrderAbstractReport(orderId, filePath.toString());
+		String fileName = orderService.downloadGeneralOrderAbstract(orderId);
 		Path filePath = Paths.get(fileName);
-		orderService.downloadOrderAbstractReport(orderId, filePath.toString());
 
 		if (Files.exists(filePath)) {
 			response.setContentType("application/octet-stream");

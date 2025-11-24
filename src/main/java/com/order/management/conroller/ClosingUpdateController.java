@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
+import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.entity.TaxDetails;
@@ -41,7 +43,11 @@ public class ClosingUpdateController {
 	public String showClosingUpdatePage(@PathVariable int orderId, Model model) {
 		Order order = orderService.getOrderDetails(orderId);
 		boolean isClosingUpdateDownload = orderService.isClosingUpdateAbstractDownload(orderId);
-
+		ClosingUpdate clud  = order.getClosingUpdate();
+		if(clud != null && !clud.getInstrDtls().isEmpty()) {
+			logger.info("Sorting the instrument details based on record date from oldest to latest");
+			clud.getInstrDtls().sort(Comparator.comparing(ClosingUpdateInstDtls::getRecDt)); //Sorting to display oldest instrument first
+		}
 		model.addAttribute("order", order);
 		model.addAttribute("orderRunSheet", new OrderRunSheet());
 		model.addAttribute("orderRunSheet1", order.getOrderRunSheet().isEmpty() ? new OrderRunSheet() : order.getOrderRunSheet().get(0));
@@ -107,11 +113,12 @@ public class ClosingUpdateController {
 	
 	@PostMapping("/{orderId}/updateTaxDtls")
 	public String updateTaxDtls(@PathVariable int orderId,
+			@RequestParam(required = false) boolean  isComments,
 			@RequestParam(required = false) boolean isSplReq,
 			@RequestParam(required = false) boolean isVerification,
 			@ModelAttribute TaxDetails taxDtls, Model model) {
 		
-		orderService.updateOrderTaxDetials(orderId, taxDtls, isSplReq, isVerification);
+		orderService.updateOrderTaxDetials(orderId, taxDtls, isSplReq, isVerification, isComments);
 		return "redirect:/orders/closingUpdate/" + orderId +"?tab=tax-dtls-tab";
 	}
 	
@@ -120,13 +127,8 @@ public class ClosingUpdateController {
 	public void downloadAbstractInfo(@PathVariable int orderId, 
 			HttpServletResponse response) throws IOException {
 		
-		LocalDateTime now = LocalDateTime.now();
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
-		String formattedDate = now.format(formatter);
-		String fileName="/opt/reports/closing_update_report_"+ formattedDate+".docx";
+		String fileName = orderService.downloadClosingUpdateAbstract(orderId);
 		Path filePath = Paths.get(fileName);
-		
-		orderService.downloadCLosingUpdateAbstract(orderId, filePath.toString());
 
 		if (Files.exists(filePath)) {
 			response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");

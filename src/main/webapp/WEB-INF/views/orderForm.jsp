@@ -51,11 +51,11 @@
 								<form:input type="text" class="form-control form-control-sm"
 									path="clientEmailId" />
 							</div>
-							<div class="col-md-2">
+							<%-- <div class="col-md-2">
 								Cust ID<span class="text-danger">*</span>:
 								<form:input type="text" class="form-control form-control-sm"
 									path="custId" required="true" />
-							</div>
+							</div> --%>
 							<div class="col-md-2">
 								Cust Ref No<span class="text-danger">*</span>:
 								<form:input type="text" class="form-control form-control-sm"
@@ -70,7 +70,7 @@
 									<form:option value="Two Owner Search">Two Owner Search</form:option>
 									<form:option value="Twenty year Search">Twenty year Search</form:option>
 									<form:option value="Forty year Search">Forty year Search</form:option>
-									<form:option value="For Closure Search">For Closure Search</form:option>
+									<form:option value="For Closure Search">Fore Closure Search</form:option>
 									<form:option value="Full Search">Full Search</form:option>
 									<form:option value="Document Retrieval">Document Retrieval</form:option>
 									<form:option value="Judgment Lean Search">Judgment Lean Search</form:option>
@@ -183,20 +183,20 @@
 								Current Status:
 								<form:select class="form-select form-select-sm" path="status">
 									<form:option value="">Select</form:option>
-									<form:option value="OPEN">Open</form:option>
-									<form:option value="PROCESS">Process</form:option>
-									<form:option value="TO_BE_PROOF">To be proof</form:option>
-									<form:option value="WAIT_JUDGMENT">Wait Judgment</form:option>
-									<form:option value="ABSTRACT">Abstract</form:option>
-									<form:option value="ABSTRACT_PROOF">Abstract Proof</form:option>
-									<form:option value="COPIES">Copies</form:option>
-									<form:option value="TAXES">Taxes</form:option>
-									<form:option value="JUDGMENT_ORDERED">Judgment Ordered</form:option>
-									<form:option value="JUDG_RCVD">Judgment Received</form:option>
-									<form:option value="MOVE_TO_CE">Move to CE</form:option>
-									<form:option value="COMPLETED">Completed</form:option>
-									<form:option value="SENT">SENT</form:option>
-									<form:option value="RCVD">Received</form:option>
+									<form:option value="Open">Open</form:option>
+									<form:option value="Process">Process</form:option>
+									<form:option value="To be proof">To be proof</form:option>
+									<form:option value="Wait Judgment">Wait Judgment</form:option>
+									<form:option value="Abstract">Abstract</form:option>
+									<form:option value="Abstract Proof">Abstract Proof</form:option>
+									<form:option value="Copies">Copies</form:option>
+									<form:option value="Taxes">Taxes</form:option>
+									<form:option value="Judgment Ordered">Judgment Ordered</form:option>
+									<form:option value="Judgment Received">Judgment Received</form:option>
+									<form:option value="Move to CE">Move to CE</form:option>
+									<form:option value="Completed">Completed</form:option>
+									<form:option value="Sent">Sent</form:option>
+									<form:option value="Received">Received</form:option>
 								</form:select>
 							</div>
 						</div>

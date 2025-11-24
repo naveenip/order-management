@@ -78,9 +78,7 @@
 									path="orderRefNo" required="true" readonly="true" />
 							</div>
 							<div class="col-md-2">
-								Client ID:<span class="text-danger">*</span>:
-								<form:input type="text" class="form-control form-control-sm"
-									path="clientId" required="true" readonly="true" />
+								
 							</div>
 							<div class="col-md-2">
 								
@@ -91,10 +89,15 @@
 									path="custRefNo" required="true" readonly="true" />
 							</div>
 							<div class="col-md-2">
+								Client ID:<span class="text-danger">*</span>:
+								<form:input type="text" class="form-control form-control-sm"
+									path="clientId" required="true" readonly="true" />
+							</div>
+							<%-- <div class="col-md-2">
 								Cust ID:<span class="text-danger">*</span>:
 								<form:input type="text" class="form-control form-control-sm"
 									path="custId" required="true" readonly="true" />
-							</div>
+							</div> --%>
 						</div>
 						<div class="row mb-1">
 							<div class="col-md-4">
@@ -108,7 +111,7 @@
 										<form:option value="Two Owner Search">Two Owner Search</form:option>
 										<form:option value="Twenty year Search">Twenty year Search</form:option>
 										<form:option value="Forty year Search">Forty year Search</form:option>
-										<form:option value="For Closure Search">For Closure Search</form:option>
+										<form:option value="For Closure Search">Fore Closure Search</form:option>
 										<form:option value="Full Search">Full Search</form:option>
 										<form:option value="Document Retrieval">Document Retrieval</form:option>
 										<form:option value="Judgment Lean Search">Judgment Lean Search</form:option>
@@ -275,22 +278,25 @@
 								Move to Status:
 								<form:select class="form-select form-select-sm" id="moveToStatus" path="moveToStatus">
 									<form:option value="">Select</form:option>
-									<form:option value="OPEN">Open</form:option>
-									<form:option value="PROCESS">Process</form:option>
-									<form:option value="TO_BE_PROOF">To be proof</form:option>
-									<form:option value="WAIT_JUDGMENT">Wait Judgment</form:option>
-									<form:option value="ABSTRACT">Abstract</form:option>
-									<form:option value="ABSTRACT_PROOF">Abstract Proof</form:option>
-									<form:option value="COPIES">Copies</form:option>
-									<form:option value="TAXES">Taxes</form:option>
-									<form:option value="JUDGMENT_ORDERED">Judgment Ordered</form:option>
-									<form:option value="JUDG_RCVD">Judgment Received</form:option>
-									<form:option value="MOVE_TO_CE">Move to CE</form:option>
-									<form:option value="COMPLETED">Completed</form:option>
-									<form:option value="SENT">SENT</form:option>
-									<form:option value="RCVD">Received</form:option>
-									<form:option value="ADDL_INFO">Additional Info</form:option>
-									<form:option value="FEE_APPROVAL">Fee Approval</form:option>
+									<form:option value="Open">Open</form:option>
+									<form:option value="Process">Process</form:option>
+									<form:option value="To be proof">To be proof</form:option>
+									<form:option value="Wait Judgment">Wait Judgment</form:option>
+									<form:option value="Abstract">Abstract</form:option>
+									<form:option value="Abstract Proof">Abstract Proof</form:option>
+									<form:option value="Copies">Copies</form:option>
+									<form:option value="Taxes">Taxes</form:option>
+									<form:option value="Judgment Ordered">Judgment Ordered</form:option>
+									<form:option value="Judgment Received">Judgment Received</form:option>
+									<form:option value="Move to CE">Move to CE</form:option>
+									<form:option value="Received">Received</form:option>
+									<form:option value="Completed">Completed</form:option>
+									<sec:authorize access="hasRole('MANAGER')">
+										<form:option value="Sent">Sent</form:option>
+										<form:option value="Additional Info">Additional Info</form:option>
+										<form:option value="Fee Approval">Fee Approval</form:option>
+										<form:option value="Cancelled">Cancelled</form:option>
+									</sec:authorize>
 								</form:select>
 							</div>
 							<div class="col-md-4"></div>
@@ -299,16 +305,16 @@
 								<form:select class="form-select form-select-sm"
 									path="moveAfterPushStatus">
 									<form:option value="">Select</form:option>
-									<form:option value="WAIT_JUDGMENT">Wait Judgment</form:option>
-									<form:option value="ABSTRACT_PROOF">Abstract Proof</form:option>
-									<form:option value="COPIES">Copies</form:option>
-									<form:option value="TAXES">Taxes</form:option>
-									<form:option value="JUDGMENT_ORDERED">Judgment Ordered</form:option>
-									<form:option value="JUDG_RCVD">Judgment Received</form:option>
-									<form:option value="MOVE_TO_CE">Move to CE</form:option>
-									<form:option value="COMPLETED">Completed</form:option>
-									<form:option value="SENT">SENT</form:option>
-									<form:option value="RCVD">Received</form:option>
+									<form:option value="Wait Judgment">Wait Judgment</form:option>
+									<form:option value="Abstract Proof">Abstract Proof</form:option>
+									<form:option value="Copies">Copies</form:option>
+									<form:option value="Taxes">Taxes</form:option>
+									<form:option value="Judgment Ordered">Judgment Ordered</form:option>
+									<form:option value="Judgment Received">Judgment Received</form:option>
+									<form:option value="Move to CE">Move to CE</form:option>
+									<form:option value="Completed">Completed</form:option>
+									<form:option value="Sent">Sent</form:option>
+									<form:option value="Received">Received</form:option>
 								</form:select>
 							</div>
 							<div class="col-md-2 mt-4">
@@ -814,7 +820,7 @@
 						</div>
 						<div class="modal-body">
 							<div class="table-responsive">
-								<table class="table table-sm table-bordered">
+								<table class="table table-sm table-bordered text-center">
 									<thead class="table-primary">
 										<tr>
 											<th>Sl. No</th>
@@ -858,8 +864,8 @@
 					</div>
 					<div class="card-body">
 						<div class="table-responsive">
-							<table class="table table-sm table-bordered table-striped">
-								<thead>
+							<table class="table table-sm table-bordered table-striped text-center">
+								<thead class="table-primary">
 									<tr>
 										<th>Sl.No</th>
 										<th>PIP Issue Type</th>
@@ -868,7 +874,7 @@
 										<th>Created By/Date & Time</th>
 										<th>Modified By/Date & Time</th>
 										<th>Edit</th>
-										<th>Del</th>
+										<th>Delete</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -925,8 +931,8 @@
 					</div>
 					<div class="card-body">
 						<div class="table-responsive">
-							<table class="table table-sm table-responsive table-bordered">
-								<thead class="">
+							<table class="table table-sm table-responsive table-bordered text-center">
+								<thead class="table-primary">
 									<tr>
 										<th>Sl. No</th>
 										<th>Order Form No</th>
@@ -971,19 +977,19 @@
 								<td style="background-color: rgba(210, 105, 30, 1);"><button type="button"
 										class="btn btn-xs bg-white me-1" id="searchBtnId"
 										data-bs-toggle="modal" data-atype="SEARCH"
-										data-bs-target="#searchActionModal">--Search--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Search--</strong></button></td>
 								<td style="background-color: rgba(210, 105, 30, 1);" colspan="2"><button type="button"
 										class="btn btn-xs bg-white me-1" id="firstlevelsearchBtnId"
 										data-bs-toggle="modal" data-atype="FIRST_LEVEL_SEARCH"
-										data-bs-target="#searchActionModal">--1st Level Search Proof--</button></td>
+										data-bs-target="#searchActionModal"><strong>--1st Level Search Proof--</strong></button></td>
 								<td style="background-color: rgba(210, 105, 30, 1);"><button type="button"
 										class="btn btn-xs bg-white me-1" id="searchProofBtnId"
 										data-bs-toggle="modal" data-atype="SEARCH_PROOF"
-										data-bs-target="#searchActionModal">--Search Proof--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Search Proof--</strong></button></td>
 								<td style="background-color: rgba(210, 105, 30, 1);" colspan="2"><button type="button"
 										class="btn btn-xs bg-white me-1" id="searchAddlBtnId"
 										data-bs-toggle="modal" data-atype="SEARCH_ADDITIONAL"
-										data-bs-target="#searchActionModal">--Search Additional--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Search Additional--</strong></button></td>
 							</tr>
 							<tr>
 								<c:set var="exitLoop" value="false" />
@@ -1047,20 +1053,20 @@
 							<tr>
 								<td style="background-color: rgba(176, 224, 230, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="abstId" data-bs-toggle="modal" data-atype="ABSTRACT"
-										data-bs-target="#searchActionModal">--Abst--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Abst--</strong></button></td>
 								<td style="background-color: rgba(176, 224, 230, 1);" colspan="2"><button type="button"
 										class="btn btn-xs bg-white" id="abstfirstlvlId"
 										data-bs-toggle="modal" data-atype="FIRST_LEVEL_ABSTRACT"
-										data-bs-target="#searchActionModal">--1st Level Abst Proof--</button></td>
+										data-bs-target="#searchActionModal"><strong>--1st Level Abst Proof--</strong></button></td>
 								<td style="background-color: rgba(176, 224, 230, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="abstProofId" data-bs-toggle="modal" data-atype="ABSTRACT_PROOF"
-										data-bs-target="#searchActionModal">--Abst Proof--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Abst Proof--</strong></button></td>
 								<td style="background-color: rgba(176, 224, 230, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="abstReviewId" data-bs-toggle="modal" data-atype="ABSTRACT_REVIEW"
-										data-bs-target="#searchActionModal">--Abst Review--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Abst Review--</strong></button></td>
 								<td style="background-color: rgba(176, 224, 230, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="abstAddlId" data-bs-toggle="modal" data-atype="ABSTRACT_ADDITIONAL"
-										data-bs-target="#searchActionModal">--Abst Additional--</button></td>
+										data-bs-target="#searchActionModal"><strong>--Abst Additional--</strong></button></td>
 							</tr>
 							<tr>
 								<td style="background-color: rgba(176, 224, 230, 1);"><c:forEach var="action"
@@ -1132,22 +1138,22 @@
 							<tr>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="taxId" data-bs-toggle="modal" data-atype="TAX_CALL"
-										data-bs-target="#searchActionModal">TAX Call/Entry</button></td>
+										data-bs-target="#searchActionModal"><strong>TAX Call/Entry</strong></button></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="taxDlId" data-bs-toggle="modal" data-atype="TAX_DL"
-										data-bs-target="#searchActionModal">TAX DL/Entry</button></td>
+										data-bs-target="#searchActionModal"><strong>TAX DL/Entry</strong></button></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="taxProofId" data-bs-toggle="modal" data-atype="TAX_PROOF_ONLINE"
-										data-bs-target="#searchActionModal">TAX Proofing(Online)</button></td>
+										data-bs-target="#searchActionModal"><strong>TAX Proofing(Online)</strong></button></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="taxProfCallId" data-bs-toggle="modal" data-atype="TAX_PROOF_CALL"
-										data-bs-target="#searchActionModal">TAX Proofing(Calling)</button></td>
+										data-bs-target="#searchActionModal"><strong>TAX Proofing(Calling)</strong></button></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="taxMiscId" data-bs-toggle="modal" data-atype="TAX_MISC"
-										data-bs-target="#searchActionModal">TAX Misc/Query/Copies</button></td>
+										data-bs-target="#searchActionModal"><strong>TAX Misc/Query/Copies</strong></button></td>
 								<td style="background-color: rgba(128, 0, 128, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="miscId" data-bs-toggle="modal" data-atype="MISCELLANEOUS"
-										data-bs-target="#taxMiscellaneousModal">Miscellaneous</button></td>
+										data-bs-target="#taxMiscellaneousModal"><strong>Miscellaneous</strong></button></td>
 							</tr>
 							<tr>
 								<td style="background-color: rgba(128, 0, 128, 1);"><c:forEach var="action"
@@ -1232,18 +1238,18 @@
 							<tr>
 								<td style="background-color: rgba(0, 250, 154, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="judSearchId" data-bs-toggle="modal" data-atype="JUD_SEARCH"
-										data-bs-target="#searchActionModal">--JUD Search--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD Search--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"colspan="2"><button type="button"
 										class="btn btn-xs bg-white" id="judSearchAbstProofId"
 										data-bs-toggle="modal" data-atype="JUD_SEARCH_ABST_PROOF"
-										data-bs-target="#searchActionModal">--JUD Search/Abst Proof--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD Search/Abst Proof--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="judAbstId" data-bs-toggle="modal"  data-atype="JUD_ABSTRACT"
-										data-bs-target="#searchActionModal">--JUD Abst--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD Abst--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"colspan="2"><button type="button"
 										class="btn btn-xs bg-white" id="judPiCjScId"
 										data-bs-toggle="modal" data-atype="JUD_PI_CJ_SC_TL"
-										data-bs-target="#searchActionModal">--JUD(PI/CJ/SC/TL) Order--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD(PI/CJ/SC/TL) Order--</strong></button></td>
 							</tr>
 							<tr>
 								<td style="background-color: rgba(0, 250, 154, 1);"><c:forEach var="action"
@@ -1303,18 +1309,18 @@
 							<tr>
 								<td style="background-color: rgba(0, 250, 154, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="judPiCjScRcvdId" data-bs-toggle="modal" data-atype="JUD_PI_CJ_SC_TL_RCVD"
-										data-bs-target="#searchActionModal">--JUD(PI/CJ/SC/TL) Rcvd/Entry--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD(PI/CJ/SC/TL) Rcvd/Entry--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"colspan="2"><button type="button"
 										class="btn btn-xs bg-white" id="judCopiesId"
 										data-bs-toggle="modal" data-atype="JUD_COPIES"
-										 data-bs-target="#searchActionModal">--JUD Copies Ordering--</button></td>
+										 data-bs-target="#searchActionModal"><strong>--JUD Copies Ordering--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"><button type="button" class="btn btn-xs bg-white"
 										id="judCopiesRcvdId" data-bs-toggle="modal" data-atype="JUD_COPIES_RCVD"
-										data-bs-target="#searchActionModal">--JUD Copies Rcvd/Completed--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD Copies Rcvd/Completed--</strong></button></td>
 								<td style="background-color: rgba(0, 250, 154, 1);"colspan="2"><button type="button"
 										class="btn btn-xs bg-white" id="judMiscId"
 										data-bs-toggle="modal" data-atype="JUD_MISCELLANEOUS"
-										data-bs-target="#searchActionModal">--JUD Misc--</button></td>
+										data-bs-target="#searchActionModal"><strong>--JUD Misc--</strong></button></td>
 							</tr>
 							<tr>
 								<td style="background-color: rgba(0, 250, 154, 1);"><c:forEach var="action"
@@ -1383,8 +1389,8 @@
 						Special Requirements</div>
 					<div class="card-body">
 						<table
-							class="table table-sm table-responsive table-striped table-bordered">
-							<thead>
+							class="table table-sm table-responsive table-striped table-bordered text-center">
+							<thead class="table-primary">
 								<tr>
 									<th>Sl. No</th>
 									<th>Special Requirement</th>
@@ -1392,7 +1398,7 @@
 									<th>Modified By/Date & Time</th>
 									<sec:authorize access="hasRole('MANAGER')">
 										<th>Edit</th>
-										<th>Del</th>
+										<th>Delete</th>
 									</sec:authorize>
 								</tr>
 							</thead>
@@ -1452,8 +1458,8 @@
 					</div>
 					<div class="card-body">
 						<table
-							class="table table-sm table-responsive table-striped table-bordered">
-							<thead>
+							class="table table-sm table-responsive table-striped table-bordered text-center">
+							<thead class="table-primary">
 								<tr>
 									<th>Sl.No</th>
 									<th>Query Description</th>
@@ -1461,7 +1467,7 @@
 									<th>Created By/Date & Time</th>
 									<th>Modified By/Date & Time</th>
 									<th>Edit</th>
-									<th>Del</th>
+									<th>Delete</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -1518,24 +1524,34 @@
 						    <c:if test="${not empty pip.msgFromClient}">
 						        <c:set var="counter" value="${counter + 1}" />
 						        <tr>
-						            <td>${counter}</td>
-						            <td style="width: 69%; white-space: normal; word-wrap: break-word; word-break: break-word;" class="text-danger">${pip.msgFromClient}</td>
-						            <td style="width: 10%;">${pip.createdBy}</td>
-						            <td style="width: 12%;"><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
-						            <td/>
-						            <td/>
+						            <td style="white-space: normal; background-color: #e7f3ff;">${counter}</td>
+						            <td style="width: 69%; white-space: normal; word-wrap: break-word; background-color: #e7f3ff;" class="text-danger">
+						            	${pip.msgFromClient}
+						            </td>
+						            <td style="width: 10%; background-color: #e7f3ff;">${pip.createdBy}</td>
+						            <td style="width: 12%; background-color: #e7f3ff;"><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
+						            
+						            <sec:authorize access="hasRole('MANAGER')">
+							            <td style="white-space: normal; background-color: #e7f3ff;"/>
+							            <td style="white-space: normal; background-color: #e7f3ff;"/>
+						            </sec:authorize>
 						        </tr>
 						    </c:if>
 						
 						    <c:if test="${not empty pip.closingComments}">
 						        <c:set var="counter" value="${counter + 1}" />
 						        <tr>
-						            <td>${counter}</td>
-						            <td class="text-primary" style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word;">${pip.closingComments}</td>
-						            <td>${pip.createdBy}</td>
-						            <td><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
-						            <td/>
-						            <td/>
+						            <td style="white-space: normal; background-color: #e7f3ff;">${counter}</td>
+						            <td class="text-primary" style="width: 79%; white-space: normal; word-wrap: break-word; background-color: #e7f3ff;">
+						            	${pip.closingComments}
+						            </td>
+						            <td style="white-space: normal; background-color: #e7f3ff;">${pip.createdBy}</td>
+						            <td style="white-space: normal; background-color: #e7f3ff;"><fmt:formatDate value="${pip.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /></td>
+						            
+						            <sec:authorize access="hasRole('MANAGER')">
+							            <td style="white-space: normal; background-color: #e7f3ff;"/>
+							            <td style="white-space: normal; background-color: #e7f3ff;"/>
+						            </sec:authorize>
 						        </tr>
 						    </c:if>
 						</c:forEach>
@@ -1543,28 +1559,28 @@
 						<c:forEach var="comment" items="${order.orderComments}" varStatus="status">
 							<c:set var="counter" value="${counter + 1}" />
 						    <tr>
-						        <td class="comment-block" data-actiontype="${comment.actionType}">
+						        <td class="comment-block" data-actiontype="${comment.actionType}" style="white-space: normal; background-color: #e7f3ff;">
 						        		${counter}
 						        </td>
-						        <td style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word;"
+						        <td style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word; background-color: #e7f3ff;"
 						        	class="comment-block fw-bold" data-actiontype="${comment.actionType}">
 						        		${comment.comments}
 						        </td>
-						        <td class="comment-block" data-actiontype="${comment.actionType}">
+						        <td class="comment-block" data-actiontype="${comment.actionType}" style="white-space: normal; background-color: #e7f3ff;">
 						        		${comment.createdBy}
 						        </td>
-						        <td class="comment-block" data-actiontype="${comment.actionType}">
+						        <td class="comment-block" data-actiontype="${comment.actionType}" style="white-space: normal; background-color: #e7f3ff;">
 						        	<fmt:formatDate value="${comment.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" />
 						        </td>
 						        <sec:authorize access="hasRole('MANAGER')">
-							        <td>
+							        <td style="white-space: normal; background-color: #e7f3ff;">
 										<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateCommentsModal"
 											 data-comments="${comment.comments}"
 											 data-id="${comment.id}">
 											 <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 										</button>
 									</td>
-									<td>
+									<td style="white-space: normal; background-color: #e7f3ff;">
 										<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCommentsModal"
 											data-id="${comment.id}">
 											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
@@ -1591,8 +1607,8 @@
 					</div>
 					<div class="card-body">
 						<table
-							class="table table-striped table-responsive table-sm table-bordered">
-							<thead class="">
+							class="table table-striped table-responsive table-sm table-bordered text-center">
+							<thead class="table-primary">
 								<tr>
 									<th>Sl.No</th>
 									<th>Task Description</th>
@@ -1602,7 +1618,7 @@
 									<th>Completed By/Date & Time</th>
 									<th>Edit</th>
 									<sec:authorize access="hasRole('MANAGER')">
-										<th>Del</th>
+										<th>Delete</th>
 									</sec:authorize>
 								</tr>
 							</thead>
@@ -1702,8 +1718,8 @@
 							</div>
 						</div>
 						<div class="card-body">
-							<table class="table table-sm table-bordered table-responsive">
-								<thead>
+							<table class="table table-sm table-bordered text-center table-responsive">
+								<thead class="table-primary">
 									<tr>
 										<th>Cust Ref No</th>
 										<th>Received Date</th>
@@ -1715,7 +1731,7 @@
 										<th>Fee Approvals</th>
 										<th>Exemptions</th>
 										<th>Search Cost</th>
-										<th>Other Cost</th>
+										<th>Copies Cost</th>
 										<th>Tot Charges</th>
 									</tr>
 								</thead>
@@ -1755,7 +1771,7 @@
 
 				<div class="container-fluid border border-dark p-2 mt-1">
 					<table class="table table-sm table-bordered mt-3" id="invoiceCommentsTable">
-						<thead class="table-secondary bg-opacity-25">
+						<thead class="table-primary">
 							<tr>
 								<th colspan="4">Invoice Comments</th>
 								<th>Edit</th>
@@ -1766,11 +1782,13 @@
 							<c:set var="counter" value="1" />
 							<c:forEach var="comment" items="${order.orderInvoice.invoiceComments}">
 								<tr>
-									<td>${counter}</td>
-									<td style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word;">${comment.comments } </td>
-									<td>${comment.createdBy} </td>
-									<td><fmt:formatDate value="${comment.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /> </td>
-									<td>
+									<td style="white-space: normal; background-color: #e7f3ff;">${counter}</td>
+									<td style="width: 79%; white-space: normal; word-wrap: break-word; background-color: #e7f3ff;">${comment.comments } </td>
+									<td style="white-space: normal; background-color: #e7f3ff;">${comment.createdBy} </td>
+									<td style="white-space: normal; background-color: #e7f3ff;">
+										<fmt:formatDate value="${comment.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /> 
+									</td>
+									<td style="white-space: normal; background-color: #e7f3ff;">
 										<button type="button" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#updateInvCommentsModal"
 											 data-comments="${comment.comments}"
 											 data-id="${comment.id}">
@@ -1778,7 +1796,7 @@
 										</button>
 									</td>
 									
-									<td>
+									<td style="white-space: normal; background-color: #e7f3ff;">
 										<button type="button" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#deleteInvCommentsModal"
 											data-id="${comment.id}">
 											<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
@@ -1840,7 +1858,7 @@
 							</table>
 						</div>
 						<div class="modal-footer">
-							<button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+							<button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
 						</div>
 					</div>
 				</form:form>
@@ -2139,8 +2157,8 @@
                                 <form:hidden id="taskIdInput"  path="id"/>
                             </div>
                             <div class="col-sm-4">
-                                <label class="form-label">Category:</label>
-                                <form:input id="category" class="form-control form-control-sm" path="category" />
+                                <label class="form-label">Category*:</label>
+                                <form:input id="category" class="form-control form-control-sm" path="category" required="true"/>
                             </div>
                             <div class="col-sm-2">
                                <label class="form-label">Status*:</label>

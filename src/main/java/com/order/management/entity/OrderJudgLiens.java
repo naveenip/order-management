@@ -63,25 +63,25 @@ public class OrderJudgLiens {
 	private String estateComments;
 	
 	@Column (name="judg")
-	private int jud;
+	private String jud;
 	
 	@Column (name="ftl")
-	private int ftl = 0;
+	private String ftl;
 	
 	@Column (name="stl")
-	private int stl = 0;
+	private String stl;
 	
 	@Column (name="liens")
-	private int liens = 0;
+	private String liens;
 	
 	@Column (name="lis")
-	private int lis = 0;
+	private String lis;
 	
 	@Column (name="ucc")
-	private int ucc = 0;
+	private String ucc ;
 	
 	@Column (name="other")
-	private int other = 0;
+	private String other;
 	
 	@Column(name="case_nos")
 	private String caseNos;
@@ -119,19 +119,19 @@ public class OrderJudgLiens {
 	private boolean deleted;
 	
 	@Transient
-	private int judgTemp;
+	private String judTemp;
 	@Transient
-	private int ftlTemp;
+	private String ftlTemp;
 	@Transient
-	private int stlTemp;
+	private String stlTemp;
 	@Transient
-	private int lisTemp;
+	private String lisTemp;
 	@Transient
-	private int lienTemp;
+	private String lienTemp;
 	@Transient
-	private int uccTemp;
+	private String uccTemp;
 	@Transient
-	private int otherTemp;
+	private String otherTemp;
 	
 	public void addJudgCase(JudgmentCase judgCase) {
 		judgCases.add(judgCase);
@@ -182,34 +182,6 @@ public class OrderJudgLiens {
 
 	public String getEstateComments() {
 		return estateComments;
-	}
-
-	public int getJud() {
-		return jud;
-	}
-
-	public int getFtl() {
-		return ftl;
-	}
-
-	public int getStl() {
-		return stl;
-	}
-
-	public int getLiens() {
-		return liens;
-	}
-
-	public int getLis() {
-		return lis;
-	}
-
-	public int getUcc() {
-		return ucc;
-	}
-
-	public int getOther() {
-		return other;
 	}
 
 	public String getCaseNos() {
@@ -296,33 +268,6 @@ public class OrderJudgLiens {
 		this.estateComments = estateComments;
 	}
 
-	public void setJud(int jud) {
-		this.jud = jud;
-	}
-
-	public void setFtl(int ftl) {
-		this.ftl = ftl;
-	}
-
-	public void setStl(int stl) {
-		this.stl = stl;
-	}
-
-	public void setLiens(int liens) {
-		this.liens = liens;
-	}
-
-	public void setLis(int lis) {
-		this.lis = lis;
-	}
-
-	public void setUcc(int ucc) {
-		this.ucc = ucc;
-	}
-
-	public void setOther(int other) {
-		this.other = other;
-	}
 
 	public void setCaseNos(String caseNos) {
 		this.caseNos = caseNos;
@@ -368,60 +313,118 @@ public class OrderJudgLiens {
 		this.deleted = deleted;
 	}
 
-	public int getJudgTemp() {
-		return judgTemp;
+	
+
+	public String getJudTemp() {
+		return judTemp;
 	}
 
-	public int getFtlTemp() {
+	public String getFtlTemp() {
 		return ftlTemp;
 	}
 
-	public int getStlTemp() {
+	public String getStlTemp() {
 		return stlTemp;
 	}
 
-	public int getLisTemp() {
+	public String getLisTemp() {
 		return lisTemp;
 	}
 
-	public int getLienTemp() {
+	public String getLienTemp() {
 		return lienTemp;
 	}
 
-	public int getUccTemp() {
+	public String getUccTemp() {
 		return uccTemp;
 	}
 
-	public int getOtherTemp() {
+	public String getOtherTemp() {
 		return otherTemp;
 	}
 
-	public void setJudgTemp(int judgTemp) {
-		this.judgTemp = judgTemp;
+	public void setJudTemp(String judTemp) {
+		this.judTemp = judTemp;
 	}
 
-	public void setFtlTemp(int ftlTemp) {
+	public void setFtlTemp(String ftlTemp) {
 		this.ftlTemp = ftlTemp;
 	}
 
-	public void setStlTemp(int stlTemp) {
+	public void setStlTemp(String stlTemp) {
 		this.stlTemp = stlTemp;
 	}
 
-	public void setLisTemp(int lisTemp) {
+	public void setLisTemp(String lisTemp) {
 		this.lisTemp = lisTemp;
 	}
 
-	public void setLienTemp(int lienTemp) {
+	public void setLienTemp(String lienTemp) {
 		this.lienTemp = lienTemp;
 	}
 
-	public void setUccTemp(int uccTemp) {
+	public void setUccTemp(String uccTemp) {
 		this.uccTemp = uccTemp;
 	}
 
-	public void setOtherTemp(int otherTemp) {
+	public void setOtherTemp(String otherTemp) {
 		this.otherTemp = otherTemp;
+	}
+
+	public String getJud() {
+		return jud;
+	}
+
+	public String getFtl() {
+		return ftl;
+	}
+
+	public String getStl() {
+		return stl;
+	}
+
+	public String getLiens() {
+		return liens;
+	}
+
+	public String getLis() {
+		return lis;
+	}
+
+	public String getUcc() {
+		return ucc;
+	}
+
+	public String getOther() {
+		return other;
+	}
+
+	public void setJud(String jud) {
+		this.jud = jud;
+	}
+
+	public void setFtl(String ftl) {
+		this.ftl = ftl;
+	}
+
+	public void setStl(String stl) {
+		this.stl = stl;
+	}
+
+	public void setLiens(String liens) {
+		this.liens = liens;
+	}
+
+	public void setLis(String lis) {
+		this.lis = lis;
+	}
+
+	public void setUcc(String ucc) {
+		this.ucc = ucc;
+	}
+
+	public void setOther(String other) {
+		this.other = other;
 	}
 	
 }

@@ -24,7 +24,8 @@
    <%-- <%@ include file="/WEB-INF/includes/header.jsp" %> --%>
    
    <div class="container-fluid mt-1">
-       	<a href="javascript:history.back()">Back</a>
+       	<!-- <a href="javascript:history.back()">Back</a> -->
+       	<a href="/order-management/orders/${order.id}">Back</a>
         
         <ul class="nav nav-tabs bg-light mt-3 small" id="abstractTabs" role="tablist">
         
@@ -645,7 +646,7 @@
 				        <span class="ms-4">Land Records Certified/Good Through Date:
 				        	 <b id="goodThroughDate"><fmt:formatDate value="${order.orderPropertyInfo.certifiedDt}" pattern="MM/dd/yyyy"/></b>
 				        </span>
-				        <span class="ms-4">Land Records Certified/Good Through Date:
+				        <span class="ms-4">Judgment Certified/Good Through Date:
 				        	 <strong><fmt:formatDate value="${order.orderPropertyInfo.judgCertifiedDt}" pattern="MM/dd/yyyy"/></strong>
 				        </span>
 				    </div>
@@ -876,6 +877,7 @@
 					                                data-bk="${deed.bk}" 
 					                                data-pg="${deed.pg}" 
 					                                data-docid="${deed.docId}"
+					                                data-feetype="${deed.feeType}"
 					                                data-dt="${deed.dt}"
 					                                data-rec="${deed.rec}" 
 					                                data-comments="${deed.comments}"
@@ -929,7 +931,7 @@
 							            </td>
 				                    </tr>
 				                    <tr>
-				                        <td>FEE SIMPLE</td>
+				                        <td>Fee Type: <strong>${deed.feeType}</strong></td>
 				                        <td colspan="2">
 				                        	GroundRent: <strong>${deed.groundRent}</strong> 
 				                        	&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
@@ -978,7 +980,7 @@
 									</div>
 									<div class="col-md-4">
 										Deed Category:
-								        <form:input type="text" class="form-control form-control-sm" id="deedSubType"  path="deedSubType" required="true"/>
+								        <form:input type="text" class="form-control form-control-sm" id="deedSubType"  path="deedSubType"/>
 									</div>
 									<div class="col-md-4" id="deedOthersTypeDiv" style="display: none;">
 										<label>Specify Others Type:</label>
@@ -1062,6 +1064,9 @@
 									<div class="col-2">
 										Due Date:<form:input type="date" class="form-control form-control-sm" path="dueDt" />
 									</div>
+									<div class="col-2">
+										Fee Type:<form:input class="form-control form-control-sm" path="feeType" />
+									</div>
 								</div>
 								<div class="row mb-1">
 									<div class="col-9">
@@ -1126,7 +1131,16 @@
 						        	<tr>
 									    <td colspan="3">
 									        <div class="d-flex justify-content-between align-items-center">
-									        	<span><strong>${mortgage.mortgageType} Information</strong></span>
+									        	<span><strong>
+									        		<c:choose>
+												        <c:when test="${mortgage.mortgageType == 'Others'}">
+												            ${mortgage.othersType} Information
+												        </c:when>
+												        <c:otherwise>
+												            ${mortgage.mortgageType} Information
+												        </c:otherwise>
+												    </c:choose>
+									        	</strong></span>
 									        	
 								                <c:if test="${mortgage.verified}">
 								                    <span>(Verified by: <b>${mortgage.verifiedBy}</b>)</span>
@@ -1204,7 +1218,7 @@
 										            Assignee:
 										        </c:when>
 										        <c:otherwise> 
-										        	Mortgagor(s):
+										        	Mortgagee(s):
 										        </c:otherwise>
 										    </c:choose>
 						                	<strong>${mortgage.mortagee}</strong>
@@ -1363,11 +1377,11 @@
 			        <strong>Legal Information</strong>
 			         
 			        <span>   
-			       		 <c:if test="${addlInfo.verified}"> (Verified by: ${order.orderLegalInfo.verifiedBy}) </c:if>
+			       		 <c:if test="${order.orderLegalInfo.verified}"> (Verified by: ${order.orderLegalInfo.verifiedBy}) </c:if>
 			        </span>
 			        
-			        <span><c:if test="${addlInfo.modifiedBy != null}">Last Saved: ${order.orderLegalInfo.modifiedBy} |
-			        			 <b><fmt:formatDate value="${addlInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if>
+			        <span><c:if test="${order.orderLegalInfo.modifiedBy != null}">Last Saved: ${order.orderLegalInfo.modifiedBy} |
+			        			 <b><fmt:formatDate value="${order.orderLegalInfo.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></c:if>
 			        </span>
 			        <div>
 			        	<c:if test="${addlInfo != null}">
@@ -1375,10 +1389,12 @@
 			        								data-verified="${order.orderLegalInfo.verified}">Verify</button>
 			        	</c:if>
 			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
-			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#legalInfoModal"
-			        															  data-id="${order.orderLegalInfo.id}"
-			        															  data-legalinfo="${order.orderLegalInfo.legalInfo}"
-			        															  >Add/Update</button>
+			        	<c:if test ="${order.orderLegalInfo == null || !order.orderLegalInfo.verified}">
+				        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#legalInfoModal"
+				        															  data-id="${order.orderLegalInfo.id}"
+				        															  data-legalinfo="${order.orderLegalInfo.legalInfo}"
+				        															  >Add/Update</button>
+					  	</c:if>
 			        </div>
 			        
                 </div>
@@ -1634,11 +1650,12 @@
    									<form:input type="text" id="titleDeedOthersType" class="form-control form-control-sm" path="titleDeedOthersType" />
 								</div>
 								<div class="col-md-4">
-									Vesting
-									<form:select class="form-select" id="titleVestee" path="vestee">
+									Vesting:
+									<%-- <form:select class="form-select" id="titleVestee" path="vestee">
 										<option selected>Select</option>
 										<option value="1">As Sole Owner</option>
-									</form:select>
+									</form:select> --%>
+									<form:input type="text" id="titleVestee" class="form-control form-control-sm" path="vestee" />
 								</div>
 							</div>
 							<div class="row mb-2">
@@ -1822,6 +1839,7 @@
 					    <div class="card-body">
 					    	<div class="bg-light p-2">
 						        <span>Names Run: <b>${judg.namesRun}</b></span>
+						        <span>Names Comments: <b>${judg.namesComments}</b></span>
 						        <span class="ms-4">[Bankruptcy: <b>${judg.bankruptcy}</b> 
 						        	<span class="ms-2">Bankruptcy Result: <b>${judg.bankruptcyRes}</b></span>
 						        	<span class="ms-2">Estate Result: <b>${judg.estateRes}</b>]</span>
@@ -1830,7 +1848,7 @@
 						    <table class="table table-striped table-bordered mt-2">
 						        <tbody>
 						            <tr>
-						                <td>JUDG:<strong>${judg.judgTemp}</strong></td>
+						                <td>JUDG:<strong>${judg.judTemp}</strong></td>
 						                <td>FTL:<strong>${judg.ftlTemp}</strong></td>
 						                <td>STL:<strong>${judg.stlTemp}</strong></td>
 						                <td>LIENS:<strong>${judg.lienTemp}</strong></td>
@@ -1856,7 +1874,7 @@
 							
 							<!-- adding the case details  -->
 							<c:forEach var="jCase" items="${judg.judgCases}" varStatus="status">
-								<table class="table table-sm table-responsive table-bordered">
+								<table class="table table-sm mb-1 table-responsive table-bordered">
 								    <tbody>
 							            <tr>
 							                <td class="text-center" colspan="2" >
@@ -1999,7 +2017,7 @@
 				                            <form:checkbox class="form-check-input" id="estateFound" path="estateFound" />
 				                            <label>Estate Found</label> 
 				                        </div>
-				                        <div class="col-md-4 mt-6">
+				                        <div class="col-md-10 mt-6">
 				                            <label>Estate Result:</label>
 				                            <form:textarea class="form-control form-control-sm" id="estateRes" path="estateRes" />
 				                        </div>
@@ -2258,7 +2276,9 @@
 			        								data-verified="${order.orderAddlInfo.verified}">Verify</button>
 			        	</c:if>
 			        	<!-- <button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button> -->
-			        	<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
+			        	<c:if test="${addlInfo == null or !addlInfo.verified}"> 
+			        		<button type="button" class="btn btn-xs btn-success ms-2" data-bs-toggle="modal" data-bs-target="#addlInfoModal">Add/Update</button>
+						</c:if>
 			        </div>
 			        
 			        <!-- Verify Confirmation Modal -->
@@ -2456,7 +2476,7 @@
 					    		<strong>Assessment Information</strong>
 					    	</div>
 					        <span>
-					            <strong><c:if test="${tax.verified}">(Verified by: ${tax.verifiedBy })</c:if></strong>
+					            <strong><c:if test="${tax.verified}">(Verified by: ${tax.verifiedBy})</c:if></strong>
 					        </span>
 					        <span>Last Saved: ${tax.modifiedBy} | <b><fmt:formatDate value="${tax.modifiedTs}" pattern="MM/dd/yyyy HH:mm:ss"/> </b></span>
 					        <button type="button" id="editTaxAssessment" class="btn edit-del-btn-xs btn-success float-end" data-bs-toggle="modal"
@@ -2474,12 +2494,162 @@
 						           data-sschg="${tax.stroamSewerChg}"
 						           data-taxadded="${tax.addlTaxAdded}" 
 						           data-comments="${tax.comments}"
+						           data-taxauthority="${tax.taxAuthority}"
+						           data-payaccno="${tax.payAccNo}"
+						           data-payphoneno="${tax.payPhoneNo}"
+						           data-payzipcode="${tax.payZipCode}"
+						           data-payableto="${tax.payableTo}"
+						           data-payaddr="${tax.payAddr}"
+						           data-firstq="${tax.firstQuarter}"
+						           data-firstqstatus="${tax.firstQuarterStatus}"
+						           data-firstqamt="${tax.firstQuarterAmt}"
+						           data-firstqdt="${tax.firstQuarterDt}"
+						           data-firstqduedt="${tax.firstQuarterDueDt}"
+						           data-secondq="${tax.secondQuarter}"
+						           data-secondqstatus="${tax.secondQuarterStatus}"
+						           data-secondqamt="${tax.secondQuarterAmt}"
+						           data-secondqdt="${tax.secondQuarterDt}"
+						           data-secondqduedt="${tax.secondQuarterDueDt}"
+						           data-thirdq="${tax.thirdQuarter}"
+						           data-thirdqstatus="${tax.thirdQuarterStatus}"
+						           data-thirdqamt="${tax.thirdQuarterAmt}"
+						           data-thirdqdt="${tax.thirdQuarterDt}"
+						           data-thirdqduedt="${tax.thirdQuarterDueDt}"
+						           data-fourthq="${tax.fourthQuarter}"
+						           data-fourthqstatus="${tax.fourthQuarterStatus}"
+						           data-fourthqamt="${tax.fourthQuarterAmt}"
+						           data-fourthqdt="${tax.fourthQuarterDt}"
+						           data-fourthqduedt="${tax.fourthQuarterDueDt}"
+						           data-delinquent="${tax.delinquent}"
+						           data-delinquencydt="${tax.delinquencyDt}"
+						           data-basetax="${tax.baseTax}"
+						           data-intrest="${tax.intrest}"
 						           data-verified="${tax.verified}">
 		                           <img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
 	                       </button>
 					    </div>
 					    <div class="card-body">
-						    <div class="border border-dark p-1">
+					    	<div class="border border-dark p-1">
+							  <table class="table table-bordered table-sm mb-1">
+							    <thead>
+							      <tr>
+							        <td colspan="4">Parcel ID:<strong>${order.parcelId}</strong></td>
+							      </tr>
+							      <tr class="text-center">
+							        <th colspan="4">Assessment Information</th>
+							      </tr>
+							    </thead>
+							    <tbody>
+							      <tr>
+							        <td>Assessment Year:<strong>${tax.assessYear}</strong></td>
+							        <td>Land:<strong>$${tax.land}</strong></td>
+							        <td>Building:<strong>$${tax.building}</strong></td>
+							        <td>Assessed Value:<strong>$${tax.assessVal}</strong></td>
+							      </tr>
+							    </tbody>
+							  </table>
+							
+							  <!-- Jurisdiction -->
+							  <table class="table table-bordered table-sm mb-1">
+							    <thead class="text-center">
+							      <tr>
+							        <th colspan="2">Jurisdiction - Borough</th>
+							      </tr>
+							    </thead>
+							    <tbody>
+							      <tr>
+							        <td>Tax Authority:<strong>${tax.taxAuthority}</strong></td>
+							        <td>Account No:<strong>${tax.payAccNo}</strong></td>
+							      </tr>
+							      <tr>
+							      	<td>Phone No:<strong>${tax.payPhoneNo}</strong></td>
+							        <td>Zip Code:<strong>${tax.payZipCode}</strong></td>
+							      </tr>
+							      <tr>
+							        <td colspan="2">Payment Address:<strong>${tax.payAddr}</strong></td>
+							      </tr>
+							      <tr>
+							      	<td colspan="2">Payable To:<strong>${tax.payableTo}</strong></td>
+							      </tr>
+							    </tbody>
+							  </table>
+							
+							  <!-- Borough Payment Info -->
+							  <table class="table table-bordered table-sm mb-1 align-middle text-center">
+							    <thead class="text-center">
+							      <tr>
+							        <th colspan="6">Borough</th>
+							      </tr>
+							    </thead>
+							    <tbody>
+							      <tr>
+							        <td class="text-start">Tax Year:<strong>${tax.assessYear}</strong></td>
+							        <td></td>
+							        <td><strong>${tax.firstQuarter}</strong></td>
+							        <td><strong>${tax.secondQuarter}</strong></td>
+							        <td><strong>${tax.thirdQuarter}</strong></td>
+							        <td><strong>${tax.fourthQuarter}</strong></td>
+							      </tr>
+							      <tr>
+							        <td class="text-start">Base Tax:<strong>${tax.baseTax}</strong></td>
+							        <td><strong>Status</strong></td>
+							        <td>${tax.firstQuarterStatus}</td>
+							        <td>${tax.secondQuarterStatus}</td>
+							        <td>${tax.thirdQuarterStatus}</td>
+							        <td>${tax.fourthQuarterStatus}</td>
+							      </tr>
+							      <tr>
+							        <td class="text-start">Interest:<strong> $</strong></td>
+							        <td><strong>Amount</strong></td>
+							        <td>$${tax.firstQuarterAmt}</td>
+							        <td>$${tax.secondQuarterAmt}</td>
+							        <td>$${tax.thirdQuarterAmt}</td>
+							        <td>$${tax.fourthQuarterAmt}</td>
+							      </tr>
+							      <tr>
+							        <td></td>
+							        <td><strong>Date</strong></td>
+							        <td><fmt:formatDate value="${tax.firstQuarterDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.secondQuarterDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.thirdQuarterDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.fourthQuarterDt}" pattern="MM/dd/yyyy"/></td>
+							      </tr>
+							      <tr>
+							        <td></td>
+							        <td><strong>Actual Due Date</strong></td>
+							        <td><fmt:formatDate value="${tax.firstQuarterDueDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.secondQuarterDueDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.thirdQuarterDueDt}" pattern="MM/dd/yyyy"/></td>
+							        <td><fmt:formatDate value="${tax.fourthQuarterDueDt}" pattern="MM/dd/yyyy"/></td>
+							      </tr>
+							    </tbody>
+							  </table>
+							
+							  <!-- Additional Info -->
+							  <table class="table table-bordered table-sm mb-0">
+							    <tbody>
+							      <tr>
+							        <td>Delinquent:<strong>${tax.delinquent}</strong> </td>
+							        <td>Delinquency Good Through Date:
+							        	<strong><fmt:formatDate value="${tax.delinquencyDt}" pattern="MM/dd/yyyy"/> </strong>
+							        </td>
+							      </tr>
+							      <tr>
+							        <td colspan="2">Water/Sewer Charges:<strong>${tax.waterSewerChg}</strong></td>
+							      </tr>
+							      <tr>
+							        <td colspan="2">Storm Water Charges:<strong>${tax.stroamSewerChg}</strong></td>
+							      </tr>
+							      <tr>
+							        <td colspan="2">Comments:<strong>${tax.comments}</strong></td>
+							      </tr>
+							      <tr>
+							        <td colspan="2">Additional Tax Info Attached:<strong>${tax.addlTaxAdded==true ? 'Yes' : 'No'}</strong></td>
+							      </tr>
+							    </tbody>
+							  </table>
+					    </div>
+						    <%-- <div class="border border-dark p-1">
 						    	<div class="d-flex justify-content-between align-items-center">
 				                    <span>Parcel ID#: <strong>${tax.parcelId}</strong></span>
 			                	</div>
@@ -2524,7 +2694,7 @@
 										</c:choose>
 									</strong>
 								</div>
-			                </div>
+			                </div> --%>
 		                </div>
                 	</div>
                   </c:forEach>
@@ -2552,42 +2722,180 @@
 			                        </div>
 			                    </div>
 			                    
-							    <p> Assessment Information </p>
-			                    <div class="row mb-2">
-			                        <div class="col-md-2">
-			                            <label>Year:</label>
-			                            <form:select class="form-select form-select-sm" path="assessYear">
-										    <option value="2024">2024</option>
-										    <c:forEach var="y" begin="2000" end="2100">
-										        <option value="${y}">${y}</option>
-										    </c:forEach>
-										</form:select>
-			                        </div>
-			                        <div class="col-md-2">
-			                            <label>Land:</label>
-			                            <form:input type="number" class="form-control form-control-sm" id="taxLand" step="1" path="land" required="true" />
-			                        </div>
-									<div class="col-md-2">
-			                            <label>Building:</label>
-			                            <form:input type="number" class="form-control form-control-sm" id="taxBuilding" step="1" path="building" />
-			                        </div>
-									<div class="col-md-2">
-			                            <label>Value:</label>
-			                            <form:input type="number" class="form-control form-control-sm" id="taxValue" step="1" path="assessVal" />
-			                        </div>
-									<div class="col-md-2">
-			                            <label>Exemptions:</label>
-			                            <form:select class="form-select form-select-sm" id="taxExe" path="exemption">
-			                                <option value="NO">No</option>
-			                                <option value="YES">Yes</option>
-			                            </form:select>
-			                        </div>
-									<div class="col-md-2">
-			                            <label>Amount:</label>
-			                            <form:input type="number" class="form-control form-control-sm" id="taxAmount" step="1" path="amount" />
-			                        </div>
+			                    <div class="border border-dark p-2 mb-1">
+								    <p> <strong> Assessment Information </strong> </p>
+				                    <div class="row mb-2">
+				                        <div class="col-md-2">
+				                            <label>Year:</label>
+				                            <form:select class="form-select form-select-sm" path="assessYear">
+											    <option value="2024">2024</option>
+											    <c:forEach var="y" begin="2000" end="2100">
+											        <option value="${y}">${y}</option>
+											    </c:forEach>
+											</form:select>
+				                        </div>
+				                        <div class="col-md-2">
+				                            <label>Land:</label>
+				                            <form:input type="number" class="form-control form-control-sm" id="taxLand" step="1" path="land" required="true" />
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Building:</label>
+				                            <form:input type="number" class="form-control form-control-sm" id="taxBuilding" step="1" path="building" />
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Value:</label>
+				                            <form:input type="number" class="form-control form-control-sm" id="taxValue" step="1" path="assessVal" />
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Exemptions:</label>
+				                            <form:select class="form-select form-select-sm" id="taxExe" path="exemption">
+				                                <option value="NO">No</option>
+				                                <option value="YES">Yes</option>
+				                            </form:select>
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Amount:</label>
+				                            <form:input type="number" class="form-control form-control-sm" id="taxAmount" step="1" path="amount" />
+				                        </div>
+				                    </div>
+				                </div>    
+			                    
+			                    <div class="border border-dark p-2 mb-1">
+				                    <p> <strong> Jurisdiction Borough</strong> </p>
+				                    <div class="row mb-2">
+				                        <div class="col-md-2">
+				                            <label>Tax Authority:</label>
+				                            <form:input type="text" class="form-control form-control-sm" id="taxAuthority" path="taxAuthority"/>
+				                        </div>
+				                        <div class="col-md-2">
+				                            <label>Account No:</label>
+				                            <form:input type="text" class="form-control form-control-sm" id="payAccNo" path="payAccNo"/>
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Phone No:</label>
+				                            <form:input class="form-control form-control-sm" id="payPhoneNo" path="payPhoneNo"/>
+				                        </div>
+										<div class="col-md-1">
+				                            <label>Zip Code:</label>
+				                            <form:input class="form-control form-control-sm" id="payZipCode" path="payZipCode"/>
+				                        </div>
+										<div class="col-md-3">
+				                            <label>Payment Address:</label>
+				                            <form:textarea class="form-control form-control-sm" id="payAddr" path="payAddr"/>
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Payable To:</label>
+				                            <form:textarea class="form-control form-control-sm" id="payableTo" path="payableTo"/>
+				                        </div>
+				                    </div>
 			                    </div>
-			                    <div class="row mb-1">
+			                    
+			                    <div class="border border-dark p-2 mb-1">
+				                    <div class="row text-center fw-bold mb-2">
+				                    	<div class="col-md-2"></div>
+								        <div class="col-md-2">
+								        	<strong>
+								        		<form:input class="form-control form-control-sm" id="firstQuarter" path="firstQuarter" placeholder="1st Quarter"/>
+								        	</strong>
+								        </div>
+								        <div class="col-md-2">
+								        	<strong>
+								        		<form:input class="form-control form-control-sm" id="secondQuarter" path="secondQuarter" placeholder="2nd Quarter"/>
+								        	</strong>
+								        </div>
+								        <div class="col-md-2">
+								        	<strong>
+								        		<form:input class="form-control form-control-sm" id="thirdQuarter" path="thirdQuarter" placeholder="3rd Quarter"/>
+								        	</strong>
+								        </div>
+								        <div class="col-md-2">
+								        	<strong>
+								        		<form:input class="form-control form-control-sm" id="fourthQuarter" path="fourthQuarter" placeholder="4th Quarter"/>
+								        	</strong>
+								        </div>
+								    </div>
+								    <div class="row mb-2">
+								        <div class="col-md-2">Status</div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="firstQuarterStatus" path="firstQuarterStatus"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="secondQuarterStatus" path="secondQuarterStatus"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="thirdQuarterStatus" path="thirdQuarterStatus"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="fourthQuarterStatus" path="fourthQuarterStatus"/>
+								        </div>
+								    </div>
+								    <div class="row mb-2">
+								        <div class="col-md-2">Amount:</div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="firstQuarterAmt" path="firstQuarterAmt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="secondQuarterAmt" path="secondQuarterAmt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="thirdQuarterAmt" path="thirdQuarterAmt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input class="form-control form-control-sm" id="fourthQuarterAmt" path="fourthQuarterAmt"/>
+								        </div>
+								    </div>
+								    <div class="row mb-2">
+								        <div class="col-md-2">Date</div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="firstQuarterDt" path="firstQuarterDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="secondQuarterDt" path="secondQuarterDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="thirdQuarterDt" path="thirdQuarterDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="fourthQuarterDt" path="fourthQuarterDt"/>
+								        </div>
+								    </div>
+								    <div class="row mb-2">
+								        <div class="col-md-2">Actual Due Date</div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="firstQuarterDueDt" path="firstQuarterDueDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="secondQuarterDueDt" path="secondQuarterDueDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="thirdQuarterDueDt" path="thirdQuarterDueDt"/>
+								        </div>
+								        <div class="col-md-2">
+								            <form:input type="date" class="form-control form-control-sm" id="fourthQuarterDueDt" path="fourthQuarterDueDt"/>
+								        </div>
+								    </div>
+			                    </div>
+			                    <div class="border border-dark mt-1 p-1">
+				                    <div class="row mb-1">
+				                        <div class="col-md-2">
+				                            <label>Base Tax:</label>
+				                            <form:input class="form-control form-control-sm" id="baseTax" path="baseTax"/>
+				                        </div>
+				                        <div class="col-md-2">
+				                            <label>Intrest:</label>
+				                            <form:input class="form-control form-control-sm" id="intrest" path="intrest"/>
+				                        </div>
+										<div class="col-md-2">
+				                            <label>Delinquent:</label>
+				                            <form:input class="form-control form-control-sm" id="delinquent" path="delinquent"/>
+				                        </div>
+				                        <div class="col-md-3">
+				                            <label>Delinquency Good Through Date:</label>
+				                            <form:input type="date" class="form-control form-control-sm" id="delinquencyDt" path="delinquencyDt"/>
+				                        </div>
+				                    </div>
+			                    </div>
+			                    <div class="row mt-1">
 			                        <div class="col-md-5">
 			                            <label>Water Sewer Charges:</label>
 			                            <form:textarea class="form-control form-control-sm" id="taxWsChg" path="waterSewerChg"/>
@@ -2601,7 +2909,7 @@
 			                            <label>Additional Tax Info Added</label>
 			                        </div>
 			                    </div>
-			                    <div class="row">
+			                    <div class="row mt-1">
 			                        <div class="col-md-10">
 			                            Comments:
 			                            <form:textarea class="form-select form-select-sm" id="taxComments" path="comments"/>
@@ -2613,8 +2921,8 @@
 			                    </div>
 				            </div>
 				            <div class="modal-footer">
-				                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-				                <button class="btn btn-primary">Save</button>
+				                <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+				                <button class="btn btn-xs btn-primary">Save</button>
 				            </div>
 				        </div>
 				     </form:form>
@@ -2865,6 +3173,7 @@
       	    document.querySelector("#currentDeedModal input[name='bk']").value = button.data('bk') || '';
       	    document.querySelector("#currentDeedModal input[name='pg']").value = button.data('pg') || '';
       	    document.querySelector("#currentDeedModal input[name='docId']").value = button.data('docid') || '';
+      	    document.querySelector("#currentDeedModal input[name='feeType']").value = button.data('feetype') || '';
       	    
 	      	const dateValue = button.data('dt') || '';
 	      	const dueDt = button.data('duedt')|| '';
@@ -2966,6 +3275,51 @@
            $('#taxTaxAdded').prop('checked', button.data('taxadded') === true);
            $('#taxComments').val(button.data('comments'));
            $('#taxVerified').prop('checked', button.data('verified') === true);
+           $('#taxAuthority').val(button.data('taxauthority'));
+           $('#payAccNo').val(button.data('payaccno'));
+           $('#payPhoneNo').val(button.data('payphoneno'));
+           $('#payZipCode').val(button.data('payzipcode'));
+           $('#payableTo').val(button.data('payableto'));
+           $('#payAddr').val(button.data('payaddr'));
+           
+           const dt = button.data('firstqdt') || '';
+	       const dueDt = button.data('firstqduedt') || '';
+           $('#firstQuarter').val(button.data('firstq'));
+           $('#firstQuarterStatus').val(button.data('firstqstatus'));
+           $('#firstQuarterAmt').val(button.data('firstqamt'));
+           $('#firstQuarterDt').val(dt.split(' ')[0]);
+	       $('#firstQuarterDueDt').val(dueDt.split(' ')[0]);
+           
+	       const dt2 = button.data('secondqdt') || '';
+	       const dueDt2 = button.data('secondqduedt') || '';
+           $('#secondQuarter').val(button.data('secondq'));
+           $('#secondQuarterStatus').val(button.data('secondqstatus'));
+           $('#secondQuarterAmt').val(button.data('secondqamt'));
+           $('#secondQuarterDt').val(dt2.split(' ')[0]);
+	       $('#secondQuarterDueDt').val(dueDt2.split(' ')[0]);
+	       
+	       const dt3 = button.data('thirdqdt') || '';
+	       const dueDt3 = button.data('thirdqduedt') || '';
+           $('#thirdQuarter').val(button.data('thirdq'));
+           $('#thirdQuarterStatus').val(button.data('thirdqstatus'));
+           $('#thirdQuarterAmt').val(button.data('thirdqamt'));
+           $('#thirdQuarterDt').val(dt3.split(' ')[0]);
+	       $('#thirdQuarterDueDt').val(dueDt3.split(' ')[0]);
+           
+	       const dt4 = button.data('fourthqdt') || '';
+	       const dueDt4 = button.data('fourthqduedt') || '';
+           $('#fourthQuarter').val(button.data('fourthq'));
+           $('#fourthQuarterStatus').val(button.data('fourthqstatus'));
+           $('#fourthQuarterAmt').val(button.data('fourthqamt'));
+           $('#fourthQuarterDt').val(dt4.split(' ')[0]);
+	       $('#fourthQuarterDueDt').val(dueDt4.split(' ')[0]);
+	        
+	       const delinquencydt = button.data('delinquencydt') || '';
+	       $('#delinquent').val(button.data('delinquent'));
+	       $('#delinquencyDt').val(delinquencydt.split(' ')[0]);
+	       $('#baseTax').val(button.data('basetax'));
+	       $('#intrest').val(button.data('intrest'));
+	       
        }); 
        
        $('#judgModal').on('show.bs.modal', function(event) {

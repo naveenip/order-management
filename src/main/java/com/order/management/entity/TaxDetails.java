@@ -36,6 +36,10 @@ public class TaxDetails {
 	@Column (name="tot_tax_paid")
 	private BigDecimal totTaxPaid;
 	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="search_dt")
+	private Date searchDt;
+	
 	@Column (name="verified")
 	private boolean verified;
 	
@@ -44,6 +48,9 @@ public class TaxDetails {
 	
 	@Column (name="created_by")
 	private String createdBy;
+	
+	@Column (name="comments")
+	private String genComments;
 	
 	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
 	@Column (name="created_ts")
@@ -143,4 +150,21 @@ public class TaxDetails {
 	public void setSplReq(String splReq) {
 		this.splReq = splReq;
 	}
+
+	public String getGenComments() {
+		return genComments;
+	}
+
+	public void setGenComments(String genComments) {
+		this.genComments = genComments;
+	}
+
+	public Date getSearchDt() {
+		return searchDt;
+	}
+
+	public void setSearchDt(Date searchDt) {
+		this.searchDt = searchDt;
+	}
+	
 }

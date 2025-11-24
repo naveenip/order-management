@@ -38,8 +38,8 @@ public class Order {
     @Column(name = "client_email")
    	private String clientEmailId;
     
-    @Column(name= "cust_id")
-    private String custId;
+//    @Column(name= "cust_id")
+//    private String custId;
     
     @Column(name = "cust_ref_no")
     private String custRefNo;
@@ -443,10 +443,6 @@ public class Order {
 		return clientId;
 	}
 
-	public String getCustId() {
-		return custId;
-	}
-
 	public String getCustRefNo() {
 		return custRefNo;
 	}
@@ -582,10 +578,6 @@ public class Order {
 
 	public void setClientId(String clientId) {
 		this.clientId = clientId;
-	}
-
-	public void setCustId(String custId) {
-		this.custId = custId;
 	}
 
 	public void setCustRefNo(String custRefNo) {

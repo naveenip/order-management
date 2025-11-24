@@ -83,6 +83,9 @@ public class JudgmentCase {
 	private Date modifiedTs;
 	
 	@Transient
+	private int slNo;
+	
+	@Transient
 	private boolean deleted;
 	
 	public int getId() {
@@ -236,5 +239,14 @@ public class JudgmentCase {
 	public void setCaseDocType(String caseDocType) {
 		this.caseDocType = caseDocType;
 	}
+
+	public int getSlNo() {
+		return slNo;
+	}
+
+	public void setSlNo(int slNo) {
+		this.slNo = slNo;
+	}
+
 
 }

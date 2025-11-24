@@ -94,6 +94,9 @@ public class OrderDeedInfo {
 	@Column (name="doc_type")
 	private String docType;
 	
+	@Column (name="fee_type")
+	private String feeType;
+	
 	@Column(name="comments")
 	private String comments;
 	
@@ -359,6 +362,13 @@ public class OrderDeedInfo {
 	public void setDeedSubType(String deedSubType) {
 		this.deedSubType = deedSubType;
 	}
-	
+
+	public String getFeeType() {
+		return feeType;
+	}
+
+	public void setFeeType(String feeType) {
+		this.feeType = feeType;
+	}
 	
 }

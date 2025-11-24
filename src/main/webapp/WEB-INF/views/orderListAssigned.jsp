@@ -22,10 +22,10 @@
             </div>
             <div class="card-body">
                 <table class="table table-striped table-bordered">
-                    <thead>
+                    <thead class="table-primary">
                         <tr>
                             <th>Sl. No</th>
-                            <th>Cust ID</th>
+                            <!-- <th>Cust ID</th> -->
                             <th>Cust Ref No</th>
                             <th>Received Date</th>
                             <th>Order Type</th>
