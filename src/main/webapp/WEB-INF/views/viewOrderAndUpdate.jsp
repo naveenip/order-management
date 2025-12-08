@@ -7,6 +7,8 @@
 <%@ taglib uri="http://www.springframework.org/security/tags"
 	prefix="fn"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" 
+    prefix="fnl" %>
 
 <!DOCTYPE html>
 <html>
@@ -109,9 +111,9 @@
 										<form:option value="Closing Update">Closing Update</form:option>
 										<form:option value="Current Owner Search">Current Owner Search</form:option>
 										<form:option value="Two Owner Search">Two Owner Search</form:option>
-										<form:option value="Twenty year Search">Twenty year Search</form:option>
-										<form:option value="Forty year Search">Forty year Search</form:option>
-										<form:option value="For Closure Search">Fore Closure Search</form:option>
+										<form:option value="20 year Search">20 year Search</form:option>
+										<form:option value="40 year Search">40 year Search</form:option>
+										<form:option value="Foreclosure Search">Foreclosure Search</form:option>
 										<form:option value="Full Search">Full Search</form:option>
 										<form:option value="Document Retrieval">Document Retrieval</form:option>
 										<form:option value="Judgment Lean Search">Judgment Lean Search</form:option>
@@ -1562,10 +1564,11 @@
 						        <td class="comment-block" data-actiontype="${comment.actionType}" style="white-space: normal; background-color: #e7f3ff;">
 						        		${counter}
 						        </td>
-						        <td style="width: 79%; white-space: normal; word-wrap: break-word; word-break: break-word; background-color: #e7f3ff;"
-						        	class="comment-block fw-bold" data-actiontype="${comment.actionType}">
-						        		${comment.comments}
-						        </td>
+						        <td style="width: 79%; background-color: #e7f3ff; white-space: pre-wrap;"
+						        	class="comment-block fw-bold" 
+						        	data-actiontype="${comment.actionType}"
+						        	>${comment.comments}</td>
+						        
 						        <td class="comment-block" data-actiontype="${comment.actionType}" style="white-space: normal; background-color: #e7f3ff;">
 						        		${comment.createdBy}
 						        </td>
@@ -1677,19 +1680,25 @@
 			<!-- Section 12: File Path -->
 			<div class="container-fluid border border-dark p-2 mt-1">
 			    <div class="copy-container">
-			        <!-- File Path Input -->
+			         <!-- File Path Input -->
 			        <label for="filePath" class="form-label">File Path:</label>
 			        <form:input type="text" path="filePath" id="filePath"  style="width: 80%;"
 			            class="form-control form-control-sm"  placeholder="Enter a File URL" />
 			
-			        <!-- Open File Button -->
+			        <%--<!-- Open File Button -->
 			        <a href="${order.filePath}" target="_blank" class="btn btn-sm btn-primary ms-2">
 			            <i class="fas fa-folder-open"></i>
-			        </a>
-			         <!-- Copy Button -->
-			        <button type="button" onclick="copyToClipboard()" class="btn btn-sm btn-secondary ms-2">
+			        </a> --%>
+			        
+			        <button id="folder-icon" class="btn btn-sm btn-secondary ms-2">
+			        	<i class="fas fa-folder-open"></i>
+			        </button>
+			        <button type="button" onclick="copyToClipboard()" class="btn btn-sm btn-secondary ms-2">      <!-- Copy Button -->
 			            <i class="fas fa-copy"></i>
 			        </button>
+			          <!-- Folder Picker (hidden file input) -->
+					<input type="file" id="folderInput" webkitdirectory directory multiple />
+					<ul id="fileList"></ul>
 			    </div>
 			</div>
 
@@ -1783,7 +1792,14 @@
 							<c:forEach var="comment" items="${order.orderInvoice.invoiceComments}">
 								<tr>
 									<td style="white-space: normal; background-color: #e7f3ff;">${counter}</td>
-									<td style="width: 79%; white-space: normal; word-wrap: break-word; background-color: #e7f3ff;">${comment.comments } </td>
+									<td style="width: 79%; white-space: pre-wrap;
+										background-color: #e7f3ff;">${comment.comments}</td>
+									
+									<%-- <td style="width: 79%; background-color: #e7f3ff; white-space: pre-wrap;"
+						        	class="comment-block fw-bold" 
+						        	data-actiontype="${comment.actionType}"
+						        	>${comment.comments}</td> --%>
+										
 									<td style="white-space: normal; background-color: #e7f3ff;">${comment.createdBy} </td>
 									<td style="white-space: normal; background-color: #e7f3ff;">
 										<fmt:formatDate value="${comment.createdTs}" pattern="MM/dd/yyyy HH:mm:ss" /> 
@@ -2722,6 +2738,27 @@
 			var selectedStatus = $(this).val();
 			$('#orderStatus').val(selectedStatus);
 		})
+		
+		
+	const folderIcon = document.getElementById('folder-icon');
+    const folderInput = document.getElementById('folderInput');
+    const fileList = document.getElementById('fileList');
+
+    // Trigger file picker when folder icon is clicked
+    folderIcon.addEventListener('click', () => {
+      folderInput.click();
+    });
+
+    // Display selected files
+    folderInput.addEventListener('change', (event) => {
+      fileList.innerHTML = '';
+      const files = event.target.files;
+      for (const file of files) {
+        const li = document.createElement('li');
+        li.textContent = file.webkitRelativePath || file.name;
+        fileList.appendChild(li);
+      }
+    });
 		
 	</script>
 

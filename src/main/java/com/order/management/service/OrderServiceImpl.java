@@ -1,17 +1,11 @@
 package com.order.management.service;
 
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -22,11 +16,9 @@ import java.util.stream.Collectors;
 import javax.transaction.Transactional;
 
 import org.apache.log4j.Logger;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.wp.usermodel.HeaderFooterType;
 import org.apache.poi.xwpf.usermodel.Borders;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
-import org.apache.poi.xwpf.usermodel.TableRowAlign;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFFooter;
 import org.apache.poi.xwpf.usermodel.XWPFHeader;
@@ -995,18 +987,43 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public boolean verifyAbstractDownloadCriteria(Order order) {
 		boolean isEligible = true;
-		boolean isRunSheet= !order.getOrderRunSheet().isEmpty() && order.getOrderRunSheet().stream().anyMatch(OrderRunSheet::isVerified);
-		boolean isPropInfo= order.getOrderPropertyInfo()!=null && order.getOrderPropertyInfo().isVerified();
-		boolean isDeedInfo= !order.getOrderDeedInfo().isEmpty() && order.getOrderDeedInfo().stream().anyMatch(OrderDeedInfo::isVerified);
-		boolean isMortgage= !order.getOrderMortgageInfo().isEmpty() && order.getOrderMortgageInfo().stream().anyMatch(OrderMortgageInfo::isVerified);
-		boolean isTitle= !order.getOrderChainOfTitle().isEmpty() && order.getOrderChainOfTitle().stream().anyMatch(OrderChainOfTitle::isVerified);
-		boolean isJudgLiens= !order.getOrderJudgLiens().isEmpty() && order.getOrderJudgLiens().stream().anyMatch(OrderJudgLiens::isVerified);
-		boolean isCrAddl= !order.getOrderCRs().isEmpty()&&order.getOrderCRs().stream().anyMatch(OrderCRs::isVerified)&&order.getOrderAddlInfo()!=null&& order.getOrderAddlInfo().isVerified();
-		boolean isTax= !order.getOrderTaxAssesments().isEmpty() && order.getOrderTaxAssesments().stream().anyMatch(OrderTaxAssesment::isVerified);
+//		boolean isRunSheet= !order.getOrderRunSheet().isEmpty() && order.getOrderRunSheet().stream().anyMatch(OrderRunSheet::isVerified);
+//		boolean isPropInfo= order.getOrderPropertyInfo()!=null && order.getOrderPropertyInfo().isVerified();
+//		boolean isDeedInfo= !order.getOrderDeedInfo().isEmpty() && order.getOrderDeedInfo().stream().anyMatch(OrderDeedInfo::isVerified);
+//		boolean isMortgage= !order.getOrderMortgageInfo().isEmpty() && order.getOrderMortgageInfo().stream().anyMatch(OrderMortgageInfo::isVerified);
+//		boolean isTitle= !order.getOrderChainOfTitle().isEmpty() && order.getOrderChainOfTitle().stream().anyMatch(OrderChainOfTitle::isVerified);
+//		boolean isJudgLiens= !order.getOrderJudgLiens().isEmpty() && order.getOrderJudgLiens().stream().anyMatch(OrderJudgLiens::isVerified);
+//		boolean isCrAddl= !order.getOrderCRs().isEmpty()&&order.getOrderCRs().stream().anyMatch(OrderCRs::isVerified)&&order.getOrderAddlInfo()!=null&& order.getOrderAddlInfo().isVerified();
+//		boolean isTax= !order.getOrderTaxAssesments().isEmpty() && order.getOrderTaxAssesments().stream().anyMatch(OrderTaxAssesment::isVerified);
 		
-		logger.info("isRunSheet:"+ isRunSheet +" isPropInfo:"+isPropInfo+ " isDeedInfo:"+isDeedInfo+ " isMortgage:"+isMortgage+
-				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCrAddl:"+isCrAddl+ " isTax:"+ isTax); 
-		isEligible = isRunSheet && isPropInfo && isDeedInfo && isMortgage && isTitle && isJudgLiens && isCrAddl && isTax;
+		boolean isRunSheet = order.getOrderRunSheet() == null 
+		        || order.getOrderRunSheet().isEmpty() 
+		        || order.getOrderRunSheet().stream().anyMatch(OrderRunSheet::isVerified);
+		boolean isDeedInfo= order.getOrderDeedInfo() == null
+				|| order.getOrderDeedInfo().isEmpty()
+				|| order.getOrderDeedInfo().stream().anyMatch(OrderDeedInfo::isVerified);
+		boolean isMortgage= order.getOrderMortgageInfo() == null
+				|| order.getOrderMortgageInfo().isEmpty() 
+				|| order.getOrderMortgageInfo().stream().anyMatch(OrderMortgageInfo::isVerified);
+		boolean isTitle= order.getOrderChainOfTitle() == null
+				|| order.getOrderChainOfTitle().isEmpty() 
+				|| order.getOrderChainOfTitle().stream().anyMatch(OrderChainOfTitle::isVerified);
+		boolean isJudgLiens= order.getOrderJudgLiens() == null 
+				|| order.getOrderJudgLiens().isEmpty() 
+				|| order.getOrderJudgLiens().stream().anyMatch(OrderJudgLiens::isVerified);
+		boolean isCr= order.getOrderCRs() == null 
+				|| order.getOrderCRs().isEmpty()
+				|| order.getOrderCRs().stream().anyMatch(OrderCRs::isVerified);
+		boolean isTax= order.getOrderTaxAssesments() == null
+				|| order.getOrderTaxAssesments().isEmpty() 
+				|| order.getOrderTaxAssesments().stream().anyMatch(OrderTaxAssesment::isVerified);
+		boolean isAddlInfo= order.getOrderAddlInfo() == null || order.getOrderAddlInfo().isVerified();
+		boolean isPropInfo= order.getOrderPropertyInfo() == null || order.getOrderPropertyInfo().isVerified();
+		boolean isLegalInfo= order.getOrderLegalInfo() == null || order.getOrderLegalInfo().isVerified();
+		
+		logger.info("isRunSheet:"+ isRunSheet +" isPropInfo:"+isPropInfo+ " isDeedInfo:"+isDeedInfo+ " isMortgage:"+isMortgage+ " isLegalInfo:"+ isLegalInfo+
+				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCr:"+isCr+ " isAddlInfo:"+isAddlInfo + " isTax:"+ isTax ); 
+		isEligible = isRunSheet && isPropInfo && isDeedInfo && isMortgage && isLegalInfo && isTitle && isJudgLiens && isCr && isAddlInfo && isTax;
 		logger.info("Abstract verification:: "+ isEligible);
 		return isEligible;
 	}
@@ -1083,12 +1100,33 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments) {
+		String commentText = invoiceComments.getComments();
+		if (commentText != null) {
+			String[] lines = commentText.split("\\r?\\n"); // Split into lines
+			// Trim spaces from each line
+			for (int i = 0; i < lines.length; i++) {
+				lines[i] = lines[i].trim();
+			}
+			String cleanedComment = String.join("\n", lines); // Join lines back with single newline
+			invoiceComments.setComments(cleanedComment);
+			logger.info("Enriched the comments text");
+		}
 		orderDao.updateOrderInvoiceComments(orderId, invoiceComments);
-		
 	}
 
 	@Override
 	public void updateOrderComments(int orderId, OrderComments orderComments) {
+		String commentText = orderComments.getComments();
+		if (commentText != null) {
+			String[] lines = commentText.split("\\r?\\n"); // Split into lines
+			// Trim spaces from each line
+			for (int i = 0; i < lines.length; i++) {
+				lines[i] = lines[i].trim();
+			}
+			String cleanedComment = String.join("\n", lines); // Join lines back with single newline
+			orderComments.setComments(cleanedComment);
+			logger.info("Enriched the comments text");
+		}
 		orderDao.updateOrderComments(orderId, orderComments);
 	}
 

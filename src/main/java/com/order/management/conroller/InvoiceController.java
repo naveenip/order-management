@@ -48,6 +48,7 @@ public class InvoiceController {
 			addlCost = order.getOrderAddlCosts().stream()
 									 .map(OrderAdditionalCosts::getCost)
 									 .reduce(BigDecimal.ZERO, BigDecimal::add);
+			logger.info("Calculated the additional cost:"+ addlCost);
 		}
 		
 		model.addAttribute("order", order);

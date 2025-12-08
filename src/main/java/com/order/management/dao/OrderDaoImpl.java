@@ -919,7 +919,7 @@ public class OrderDaoImpl implements OrderDAO {
 							  t.setThirdQuarterAmt(tax.getThirdQuarterAmt());
 							  t.setThirdQuarterDt(tax.getThirdQuarterDt());
 							  t.setThirdQuarterDueDt(tax.getThirdQuarterDueDt());
-							  t.setThirdQuarterStatus(t.getThirdQuarterStatus());
+							  t.setThirdQuarterStatus(tax.getThirdQuarterStatus());
 							  t.setWaterSewerChg(tax.getWaterSewerChg());
 						  }
 						  

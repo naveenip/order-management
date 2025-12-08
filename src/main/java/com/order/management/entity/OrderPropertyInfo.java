@@ -39,7 +39,7 @@ public class OrderPropertyInfo {
 	private String block;
 	
 	@Column (name="lot")
-	private int lot;
+	private String lot;
 	
 	@Column (name="primary_res")
 	private boolean primaryRes;
@@ -48,7 +48,7 @@ public class OrderPropertyInfo {
 	private String municipality;
 	
 	@Column (name="acres")
-	private int acres;
+	private String acres;
 	
 	@Column (name="plat")
 	private String plat;
@@ -127,20 +127,12 @@ public class OrderPropertyInfo {
 		return block;
 	}
 
-	public int getLot() {
-		return lot;
-	}
-
 	public boolean isPrimaryRes() {
 		return primaryRes;
 	}
 
 	public String getMunicipality() {
 		return municipality;
-	}
-
-	public int getAcres() {
-		return acres;
 	}
 
 	public String getPlat() {
@@ -195,20 +187,12 @@ public class OrderPropertyInfo {
 		this.block = block;
 	}
 
-	public void setLot(int lot) {
-		this.lot = lot;
-	}
-
 	public void setPrimaryRes(boolean primaryRes) {
 		this.primaryRes = primaryRes;
 	}
 
 	public void setMunicipality(String municipality) {
 		this.municipality = municipality;
-	}
-
-	public void setAcres(int acres) {
-		this.acres = acres;
 	}
 
 	public void setPlat(String plat) {
@@ -254,5 +238,22 @@ public class OrderPropertyInfo {
 	public void setVerifiedBy(String verifiedBy) {
 		this.verifiedBy = verifiedBy;
 	}
+
+	public String getLot() {
+		return lot;
+	}
+
+	public String getAcres() {
+		return acres;
+	}
+
+	public void setLot(String lot) {
+		this.lot = lot;
+	}
+
+	public void setAcres(String acres) {
+		this.acres = acres;
+	}
+	
 	
 }

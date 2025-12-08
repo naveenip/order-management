@@ -272,7 +272,7 @@
 				                    <thead class="thead-dark">
 				                        <tr>
 				                            <th>Sl.No</th>
-				                            <th>LAST NAME</th>
+				                            <th>LAST NAME/ENTITY NAME</th>
 				                            <th>MIDDLE NAME</th>
 				                            <th>FIRST NAME</th>
 				                            <th>Occupy Year</th>
@@ -338,7 +338,7 @@
 			                    <div class="modal-body">
 			                        <div class="row mb-1">
 			                            <div class="col-3">
-			                                <label class="form-label">Last Name*</label>
+			                                <label class="form-label">Last Name/Entity Name*</label>
 			                                <form:input id="lastNameInput" class="form-control form-control-sm" path="lastName" required="true"/>
 			                                <form:hidden id="runSheetIdInput"  path="id"/>
 			                            </div>
@@ -2583,7 +2583,7 @@
 							    </thead>
 							    <tbody>
 							      <tr>
-							        <td class="text-start">Tax Year:<strong>${tax.assessYear}</strong></td>
+							        <td class="text-start">Tax Year:<strong> ${tax.assessYear}</strong></td>
 							        <td></td>
 							        <td><strong>${tax.firstQuarter}</strong></td>
 							        <td><strong>${tax.secondQuarter}</strong></td>
@@ -2591,7 +2591,7 @@
 							        <td><strong>${tax.fourthQuarter}</strong></td>
 							      </tr>
 							      <tr>
-							        <td class="text-start">Base Tax:<strong>${tax.baseTax}</strong></td>
+							        <td class="text-start">Base Tax:<strong>$${tax.baseTax}</strong></td>
 							        <td><strong>Status</strong></td>
 							        <td>${tax.firstQuarterStatus}</td>
 							        <td>${tax.secondQuarterStatus}</td>
@@ -2599,7 +2599,7 @@
 							        <td>${tax.fourthQuarterStatus}</td>
 							      </tr>
 							      <tr>
-							        <td class="text-start">Interest:<strong> $</strong></td>
+							        <td class="text-start">Interest:<strong>$${tax.intrest}</strong></td>
 							        <td><strong>Amount</strong></td>
 							        <td>$${tax.firstQuarterAmt}</td>
 							        <td>$${tax.secondQuarterAmt}</td>

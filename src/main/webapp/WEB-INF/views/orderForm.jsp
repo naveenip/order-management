@@ -68,9 +68,9 @@
 									<form:option value="Closing Update">Closing Update</form:option>
 									<form:option value="Current Owner Search">Current Owner Search</form:option>
 									<form:option value="Two Owner Search">Two Owner Search</form:option>
-									<form:option value="Twenty year Search">Twenty year Search</form:option>
-									<form:option value="Forty year Search">Forty year Search</form:option>
-									<form:option value="For Closure Search">Fore Closure Search</form:option>
+									<form:option value="20 year Search">20 year Search</form:option>
+									<form:option value="40 year Search">40 year Search</form:option>
+									<form:option value="Foreclosure Search">Foreclosure Search</form:option>
 									<form:option value="Full Search">Full Search</form:option>
 									<form:option value="Document Retrieval">Document Retrieval</form:option>
 									<form:option value="Judgment Lean Search">Judgment Lean Search</form:option>

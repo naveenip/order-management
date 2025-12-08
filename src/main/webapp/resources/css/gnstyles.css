@@ -107,3 +107,13 @@ textarea.form-control{
 .bg-light-secondary {
     background-color: #f2f2f2;  /* Or use the exact Bootstrap variable */
 }
+
+#folder-icon, #open-button {
+      cursor: pointer;
+      width: 40px;
+      margin-left: 5px;
+}
+
+input[type="file"] {
+      display: none;
+}
