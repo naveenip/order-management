@@ -1,6 +1,7 @@
 package com.order.management.entity;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.persistence.*;
@@ -19,6 +20,9 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+    
+    @Column
+    private String email;
 
     @Column(nullable = false)
     private boolean enabled;
@@ -69,6 +73,14 @@ public class User {
 
 	public void setRoles(Set<Role> roles) {
 		this.roles = roles;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	

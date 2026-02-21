@@ -78,10 +78,10 @@ public class Order {
     private String sentMode;
     
     @Column(name = "county")
-    private String county;
+    private Long county;
     
     @Column(name = "state")
-    private String state;
+    private Long state;
     
     @Column(name = "city")
     private String city;
@@ -134,6 +134,12 @@ public class Order {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Transient
     private Date toDt;
+    
+    @Transient
+    private String stateName;
+    
+    @Transient
+    private String countyName;
 
     public Date getToDt() {
         return toDt;
@@ -483,11 +489,11 @@ public class Order {
 		return sentMode;
 	}
 
-	public String getCounty() {
+	public Long getCounty() {
 		return county;
 	}
 
-	public String getState() {
+	public Long getState() {
 		return state;
 	}
 
@@ -620,11 +626,11 @@ public class Order {
 		this.sentMode = sentMode;
 	}
 
-	public void setCounty(String county) {
+	public void setCounty(Long county) {
 		this.county = county;
 	}
 
-	public void setState(String state) {
+	public void setState(Long state) {
 		this.state = state;
 	}
 
@@ -930,6 +936,22 @@ public class Order {
 	public TaxDetails getTaxDtls() {
 		return taxDtls;
 	}
+	
+	public String getStateName() {
+		return stateName;
+	}
+
+	public String getCountyName() {
+		return countyName;
+	}
+
+	public void setStateName(String stateName) {
+		this.stateName = stateName;
+	}
+
+	public void setCountyName(String countyName) {
+		this.countyName = countyName;
+	}
 
 	public void setClosingUpdate(ClosingUpdate closingUpdate) {
 		this.closingUpdate = closingUpdate;
@@ -944,5 +966,6 @@ public class Order {
 			taxDtls.setOrder(this);
 		}
 	}
+	
 	
 }

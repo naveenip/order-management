@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.google.gson.Gson;
+import com.order.management.dto.OrderModal;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.SpecialRequirement;
-import com.order.management.model.OrderModal;
 import com.order.management.service.OrderService;
 
 @Controller

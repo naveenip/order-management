@@ -227,8 +227,8 @@
 							   Buyer Name: <b>${order.buyerName}</b>
 							</div>
 							<div class="col-md-6">
-								State:<b>${order.state}</b>
-								<span class="ms-3">County:<b>${order.county}</b></span>
+								State:<b>${order.stateName}</b>
+								<span class="ms-3">County:<b>${order.countyName}</b></span>
 							</div>
 						</div>
 					
@@ -663,8 +663,8 @@
 				                <td colspan="4">Address Searched: <strong>${order.address}</strong></td>
 				            </tr>
 				            <tr>
-				                <td>State: <strong>${order.state}</strong></td>
-				                <td>County: <strong>${order.county}</strong></td>
+				                <td>State: <strong>${order.stateName}</strong></td>
+				                <td>County: <strong>${order.countyName}</strong></td>
 				                <td>Property Type: <strong>${order.propertyType}</strong></td>
 				                <td>Units: <strong>${order.orderPropertyInfo.unitNo}</strong></td>
 				            </tr>
@@ -2427,8 +2427,8 @@
 				                <td colspan="4">Address Searched: <strong>${order.address}</strong></td>
 				            </tr>
 				            <tr>
-				                <td>State: <strong>${order.state}</strong></td>
-				                <td>County: <strong>${order.county}</strong></td>
+				                <td>State: <strong>${order.stateName}</strong></td>
+				                <td>County: <strong>${order.countyName}</strong></td>
 				                <td>Property Type: <strong>${order.propertyType}</strong></td>
 				                <td>Units: <strong>${order.orderPropertyInfo.unitNo}</strong></td>
 				            </tr>
@@ -2939,101 +2939,135 @@
         </div> <!-- end of all tabs div -->
         
         <!-- Requirements Modal-- it will be referenced in the every tab -->
-		<div class="modal fade" id="requirementsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-	        <div class="modal-dialog modal-xl">
-	            <div class="modal-content">
-	                <div class="modal-header">
-	                    <h5 class="modal-title w-100">Requirements for the order</h5>
-	                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-	                </div>
-	                <div class="modal-body">
-	                  <div class="container-fluid">
-	                    <div class="row">
-	                        <div class="col-md-3">
-	                            <ul class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link active" id="tab1-tab" data-bs-toggle="pill" href="#tab1" role="tab" aria-controls="tab1" aria-selected="true">
-	                                    DEED WITH 24 MONTH COT</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" id="tab2-tab" data-bs-toggle="pill" href="#tab2" role="tab" aria-controls="tab2" aria-selected="false">
-	                                    DOT/MORTGAGE & ASSOC. DOCS</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" id="tab3-tab" data-bs-toggle="pill" href="#tab3" role="tab" aria-controls="tab3" aria-selected="false">
-	                                    JUDGMENTS</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab4" role="tab" aria-controls="tab4" aria-selected="false">
-	                                    ESTATE SEARCH</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab5" role="tab" aria-controls="tab5" aria-selected="false">
-	                                    TAXES</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab6" role="tab" aria-controls="tab6" aria-selected="false">
-	                                    PLAT MAP</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab7" role="tab" aria-controls="tab7" aria-selected="false">
-	                                    C&R ROW</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab8" role="tab" aria-controls="tab8" aria-selected="false">
-	                                    PUD/HOA</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab9" role="tab" aria-controls="tab9" aria-selected="false">
-	                                    BANKRUPTCY</a>
-	                                </li>
-	                                <li class="nav-item" role="presentation">
-	                                    <a class="nav-link" data-bs-toggle="pill" href="#tab10" role="tab" aria-controls="tab10" aria-selected="false">
-	                                    PATRIOT</a>
-	                                </li>
-	                            </ul>
-	                        </div>
-	                        
-	                        <div class="col-md-9">
-	                            <div class="tab-content" id="v-pills-tabContent">
-	                                <div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="tab1-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.deed24MonthCot}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab2" role="tabpanel" aria-labelledby="tab2-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.mortgageAssocDocs}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab3" role="tabpanel" aria-labelledby="tab3-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.judgments}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab4" role="tabpanel" aria-labelledby="tab4-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.estateSearch}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab5" role="tabpanel" aria-labelledby="tab5-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.taxes}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab6" role="tabpanel" aria-labelledby="tab6-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.platMap}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab7" role="tabpanel" aria-labelledby="tab7-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.crRow}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab8" role="tabpanel" aria-labelledby="tab8-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.pudHoa}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab9" role="tabpanel" aria-labelledby="tab9-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.bankruptcy}</textarea>
-	                                </div>
-	                                <div class="tab-pane fade" id="tab10" role="tabpanel" aria-labelledby="tab10-tab">
-	                                    <textarea rows="10" cols="130">${order.orderRequirements.patriot}</textarea>
-	                                </div>
-	                            </div>
-	                        </div>
-	                    </div>
-	                  </div>
-	                </div>
-	            </div>
-	        </div>
-	    </div> 
+		<div class="modal fade" id="requirementsModal" tabindex="-1"
+			aria-labelledby="requirementsModalLabel" aria-hidden="true"
+			data-bs-backdrop="static" data-bs-keyboard="false">
+			<div class="modal-dialog modal-xl">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title w-100" id="requirementsModalLabel">Requirements</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<div class="container-fluid">
+							<div class="row">
+								<!-- Left side: Tab navigation -->
+								<div class="col-md-3">
+									<ul class="nav flex-column nav-pills" id="v-pills-tab"
+										role="tablist" aria-orientation="vertical">
+										<li class="nav-item" role="presentation"><a
+											class="nav-link active" id="tab1-tab" data-bs-toggle="pill"
+											href="#tab1" role="tab" aria-controls="tab1"
+											aria-selected="true">DEED WITH 24 MONTH COT</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab2-tab" data-bs-toggle="pill"
+											href="#tab2" role="tab" aria-controls="tab2"
+											aria-selected="false">DOT/MORTGAGE & ASSOC. DOCS</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab3-tab" data-bs-toggle="pill"
+											href="#tab3" role="tab" aria-controls="tab3"
+											aria-selected="false">JUDGMENTS</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab4-tab" data-bs-toggle="pill"
+											href="#tab4" role="tab" aria-controls="tab4"
+											aria-selected="false">ESTATE SEARCH</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab5-tab" data-bs-toggle="pill"
+											href="#tab5" role="tab" aria-controls="tab5"
+											aria-selected="false">TAXES</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab6-tab" data-bs-toggle="pill"
+											href="#tab6" role="tab" aria-controls="tab6"
+											aria-selected="false">PLAT MAP</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab7-tab" data-bs-toggle="pill"
+											href="#tab7" role="tab" aria-controls="tab7"
+											aria-selected="false">C&R ROW</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab8-tab" data-bs-toggle="pill"
+											href="#tab8" role="tab" aria-controls="tab8"
+											aria-selected="false">PUD/HOA</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab9-tab" data-bs-toggle="pill"
+											href="#tab9" role="tab" aria-controls="tab9"
+											aria-selected="false">BANKRUPTCY</a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link" id="tab10-tab" data-bs-toggle="pill"
+											href="#tab10" role="tab" aria-controls="tab10"
+											aria-selected="false">PATRIOT</a></li>
+									</ul>
+								</div>
+
+								<!-- Right side: Tab content -->
+								<div class="col-md-9">
+									<div class="tab-content" id="v-pills-tabContent">
+										<div class="tab-pane fade show active" id="tab1"
+											role="tabpanel" aria-labelledby="tab1-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+											    <c:out value="${requirementMap['DEED WITH 24 MONTH COT']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab2" role="tabpanel"
+											aria-labelledby="tab2-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['DOT/MORTGAGE & ASSOC. DOCS']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab3" role="tabpanel"
+											aria-labelledby="tab3-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['JUDGMENTS']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab4" role="tabpanel"
+											aria-labelledby="tab4-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['ESTATE SEARCH']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab5" role="tabpanel"
+											aria-labelledby="tab5-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['TAXES']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab6" role="tabpanel"
+											aria-labelledby="tab6-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['PLAT MAP']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab7" role="tabpanel"
+											aria-labelledby="tab7-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['C&R ROW']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab8" role="tabpanel"
+											aria-labelledby="tab8-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['PUD/HOA']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab9" role="tabpanel"
+											aria-labelledby="tab9-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['BANKRUPTCY']}" />
+											</div>
+										</div>
+										<div class="tab-pane fade" id="tab10" role="tabpanel" aria-labelledby="tab10-tab">
+											<div class="border rounded p-3" style="min-height:150px;">
+												<c:out value="${requirementMap['PATRIOT']}" />
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 	    
 	    
 	    
@@ -3052,8 +3086,16 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
-	document.getElementById('addrChanged').addEventListener('change', function() {
-	    this.form.submit();
+	document.addEventListener("DOMContentLoaded", function () {
+	
+	    var addrChanged = document.getElementById('addrChanged');
+	
+	    if (addrChanged) {
+	        addrChanged.addEventListener('change', function () {
+	            this.form.submit();
+	        });
+	    }
+	
 	});
 	
    document.addEventListener("DOMContentLoaded", function() {

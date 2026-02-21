@@ -3,8 +3,8 @@ package com.order.management.dao;
 import java.util.Date;
 import java.util.List;
 
+import com.order.management.dto.OrderModal;
 import com.order.management.entity.Order;
-import com.order.management.model.OrderModal;
 
 public interface SearchOrderDao {
 	

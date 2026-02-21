@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -37,7 +38,9 @@ import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPropertyInfo;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.entity.OrderTaxAssesment;
+import com.order.management.entity.StateCountyRequirement;
 import com.order.management.service.OrderService;
+import com.order.management.service.StateCountyRequirementService;
 import com.order.management.utils.OrderManagementUtils;
 
 @Controller
@@ -48,6 +51,9 @@ public class AbstractController {
 	
 	@Autowired
 	private OrderService orderService;
+	
+	@Autowired
+    private StateCountyRequirementService requirementService;
 	
 
 	@GetMapping("/{orderId}")
@@ -73,7 +79,16 @@ public class AbstractController {
 		OrderTaxAssesment taxAssesment = new OrderTaxAssesment();
 		model.addAttribute("taxAssesment", taxAssesment);
 		model.addAttribute("isAbstractDownload", isAstractDownload);
+		
+		List<StateCountyRequirement> requirements = 
+				requirementService.getRequirementsByStateAndCounty(order.getState(), order.getCounty());
+	    Map<String, String> requirementMap = new HashMap<>();
+	    for (StateCountyRequirement r : requirements) {
+	        requirementMap.put(r.getRequirementType(), r.getContent());
+	    }
+	    model.addAttribute("requirementMap", requirementMap);
 
+	    logger.info("Added all abstarct page info");
 		OrderManagementUtils.rebuildJudgmentsCaseDtls(order);
 
 		return "abstract";

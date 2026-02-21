@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.order.management.dto.OrderModal;
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
 import com.order.management.entity.InvoiceComments;
@@ -30,7 +31,6 @@ import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.TaxDetails;
-import com.order.management.model.OrderModal;
 
 public interface OrderService {
 

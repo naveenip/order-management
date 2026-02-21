@@ -15,6 +15,9 @@
 
 <head>
 <meta charset="ISO-8859-1">
+<meta name="_csrf" content="${_csrf.token}"/>
+<meta name="_csrf_header" content="${_csrf.headerName}"/>
+
 <title>Order Management</title>
 <!-- Bootstrap CSS -->
 <link
@@ -105,8 +108,7 @@
 							<div class="col-md-4">
 								Cust Order Type:
 								<sec:authorize access="hasRole('MANAGER')">
-									<form:select class="form-select form-select-sm"
-										path="orderType">
+									<form:select class="form-select form-select-sm" path="orderType">
 										<form:option value="">Select</form:option>
 										<form:option value="Closing Update">Closing Update</form:option>
 										<form:option value="Current Owner Search">Current Owner Search</form:option>
@@ -120,15 +122,13 @@
 									</form:select>
 								</sec:authorize>
 								<sec:authorize access="!hasRole('MANAGER')">
-									<form:select class="form-select form-select-sm"
-										path="orderType"
-										style="pointer-events: none; background-color: #e9ecef;">
+									<form:select class="form-select form-select-sm" path="orderType" disabled="true">
 										<form:option value="">Select</form:option>
 										<form:option value="Closing Update">Closing Update</form:option>
 										<form:option value="Current Owner Search">Current Owner Search</form:option>
 										<form:option value="Two Owner Search">Two Owner Search</form:option>
-										<form:option value="Twenty year Search">Twenty year Search</form:option>
-										<form:option value="Forty year Search">Forty year Search</form:option>
+										<form:option value="20 year Search">20 year Search</form:option>
+										<form:option value="40 year Search">40 year Search</form:option>
 										<form:option value="For Closure Search">For Closure Search</form:option>
 										<form:option value="Full Search">Full Search</form:option>
 										<form:option value="Document Retrieval">Document Retrieval</form:option>
@@ -142,8 +142,7 @@
 							<div class="col-md-2">
 								Order Category:
 								<sec:authorize access="hasRole('MANAGER')">
-									<form:select class="form-select form-select-sm"
-										path="orderCategory">
+									<form:select class="form-select form-select-sm" path="orderCategory">
 										<form:option value="">Select</form:option>
 										<form:option value="GEN">General</form:option>
 										<form:option value="CLUP">Closing Update </form:option>
@@ -152,9 +151,7 @@
 								</sec:authorize>
 								<sec:authorize access="!hasRole('MANAGER')">
 									<!-- hasAnyRole('ADMIN', 'MANAGER') -->
-									<form:select class="form-select form-select-sm"
-										path="orderCategory"
-										style="pointer-events: none; background-color: #e9ecef;">
+									<form:select class="form-select form-select-sm" path="orderCategory" disabled="true">
 										<form:option value="">Select</form:option>
 										<form:option value="GEN">General</form:option>
 										<form:option value="CLUP">Closing Update</form:option>
@@ -218,15 +215,31 @@
 								City: <form:input type="text" class="form-control form-control-sm" path="city" readonly="true" />
 								State:
 								<sec:authorize access="hasAnyRole('MANAGER', 'ADMIN')">
-									<form:select id="state" class="form-select form-select-sm" path="state">
+									<%-- <form:select id="state" class="form-select form-select-sm" path="state">
 										<form:option value="">Select a State</form:option>
 										<form:options items="${states}" />
+									</form:select> --%>
+									<form:select id="state" class="form-select form-select-sm" path="state">
+									    <form:option value="">Select</form:option>
+									    <c:forEach items="${states}" var="state">
+									        <form:option value="${state.id}" data-name="${state.name}">
+									            ${state.name}
+									        </form:option>
+									    </c:forEach>
 									</form:select>
 								</sec:authorize>
 								<sec:authorize access="!hasAnyRole('MANAGER', 'ADMIN')">
-									<form:select id="state" class="form-select form-select-sm" path="state" style="pointer-events: none;">
+									<%-- <form:select id="state" class="form-select form-select-sm" path="state" style="pointer-events: none;">
 										<form:option value="">Select a State</form:option>
 										<form:options items="${states}" />
+									</form:select> --%>
+									<form:select id="state" class="form-select form-select-sm" path="state" disabled="true">
+									    <form:option value="">Select</form:option>
+									    <c:forEach items="${states}" var="state">
+									        <form:option value="${state.id}" data-name="${state.name}">
+									            ${state.name}
+									        </form:option>
+									    </c:forEach>
 									</form:select>
 								</sec:authorize>
 							</div>
@@ -234,13 +247,30 @@
 								Zip Code: <form:input type="text" class="form-control form-control-sm" path="zipCode" readonly="true" />
 								County: 
 								<sec:authorize access="!hasAnyRole('MANAGER', 'ADMIN')">
-									<form:input type="text" class="form-control form-control-sm" path="county" readonly="true" />
+									<%-- <form:input type="text" class="form-control form-control-sm" path="county" readonly="true" /> --%>
+									<form:select id="county" class="form-select form-select-sm" path="county" disabled="true">
+										<form:options items="${counties}" />
+										<!-- Counties will be populated based on state selection -->
+										<form:option value="">Select</form:option>
+									    <c:forEach items="${counties}" var="county">
+									        <form:option value="${county.id}" data-name="${county.name}">
+									            ${county.name}
+									        </form:option>
+									    </c:forEach>
+									</form:select>
 								</sec:authorize>
 								<sec:authorize access="hasAnyRole('MANAGER', 'ADMIN')">
 									<form:select id="county" class="form-select form-select-sm" path="county">
 										<form:options items="${counties}" />
 										<!-- Counties will be populated based on state selection -->
+										<form:option value="">Select</form:option>
+									    <c:forEach items="${counties}" var="county">
+									        <form:option value="${county.id}" data-name="${county.name}">
+									            ${county.name}
+									        </form:option>
+									    </c:forEach>
 									</form:select>
+									
 								</sec:authorize>
 							</div>
 						</div>
@@ -598,14 +628,13 @@
 			<div class="container-fluid border border-dark mt-2 p-1">
 				<div class="d-flex justify-content-between">
 					<!-- Left-aligned buttons -->
-					<div>
-						<a  href="${pageContext.request.contextPath}/orders/searchLinks/${orderId}"
-							class="btn btn-xs btn-warning me-2">View Search Links</a>
+					<div>	
+						<button type="button" class="btn btn-xs btn-warning me-2"
+							data-bs-toggle="modal" data-bs-target="#viewSearchLinkModal">View Search Links</button>
 						<button type="button" class="btn btn-xs btn-warning me-2"
 							data-bs-toggle="modal" data-bs-target="#requirementsModal">Requirements</button>
 						<button type="button" class="btn btn-xs btn-warning me-2"
-							data-bs-toggle="modal" data-bs-target="#historyListModal">History
-							List</button>
+							data-bs-toggle="modal" data-bs-target="#historyListModal">History List</button>
 					</div>
 
 					<!-- Right-aligned button -->
@@ -618,6 +647,103 @@
 				</div>
 			</div>
 
+			<!-- Search Link View Modal -->
+		    <div class="modal modal-xl fade" id="viewSearchLinkModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+		        <div class="modal-dialog">
+		            <div class="modal-content">
+		                <div class="modal-header">
+		                    <h5 class="modal-title">
+		                        <i class="bi bi-link-45deg me-2"></i>
+		                        <span id="modalTitle">Search Links</span>
+		                    </h5>
+		                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		                </div>
+						<div class="modal-body">
+							<table class="table table-sm table-responsive table-striped table-bordered">
+								<thead>
+									<tr>
+										<th width="5%">Sl. No</th>
+										<th width="10%">Category</th>
+										<th width="15%">Name</th>
+										<th width="20%">URL/Link</th>
+										<th width="10%">User ID</th>
+										<th width="10%">Password</th>
+										<th width="12%">Notes</th>
+										<th width="10%">Last Updated</th>
+									</tr>
+								</thead>
+								<tbody id="sortable-links">
+									<c:choose>
+										<c:when test="${empty searchLinks}">
+											<tr>
+												<td colspan="11" class="text-center py-4">
+													<i class="bi bi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+													<p class="text-muted mt-2 mb-0">No search links found</p>
+												</td>
+											</tr>
+										</c:when>
+										<c:otherwise>
+											<c:forEach var="link" items="${searchLinks}" varStatus="status">
+												<tr>
+													<td>${status.index + 1}</td>
+													<td><span class="badge bg-info">${link.category}</span></td>
+													<td><strong>${link.name}</strong></td>
+													<td>
+														<div class="link-url">
+															<a href="${link.url}" target="_blank" title="${link.url}">
+																<i class="bi bi-box-arrow-up-right me-1"></i>${link.url}
+															</a>
+														</div>
+													</td>
+													<td>${not empty link.userId ? link.userId : '-'}</td>
+													<td>
+														<c:choose>
+															<c:when test="${not empty link.password}">
+																<span class="password-field">${link.password}</span>
+															</c:when>
+															<c:otherwise>
+																<span class="text-muted">-</span>
+															</c:otherwise>
+														</c:choose>
+													</td>
+													<td>
+														<c:choose>
+															<c:when test="${not empty link.notes}">
+																<div class="notes-preview" title="${link.notes}">
+																	${link.notes}
+																</div>
+															</c:when>
+															<c:otherwise>
+																<span class="text-muted">-</span>
+															</c:otherwise>
+														</c:choose>
+													</td>
+													<td>
+														<c:choose>
+															<c:when test="${not empty link.modifiedBy}">
+																${link.modifiedBy}<br/>
+																<small class="text-muted">
+																	${link.formattedModifiedDateShort}
+																</small>
+															</c:when>
+															<c:otherwise>
+																${link.createdBy}<br/>
+																<small class="text-muted">
+																	${link.formattedCreatedDateShort}
+																</small>
+															</c:otherwise>
+														</c:choose>
+													</td>
+												</tr>
+											</c:forEach>
+										</c:otherwise>
+									</c:choose>
+								</tbody>
+		                    </table>
+						</div>
+		            </div>
+		        </div>
+		    </div>
 
 			<!-- Requirements Modal -->
 			<div class="modal fade" id="requirementsModal" tabindex="-1"
@@ -626,10 +752,8 @@
 				<div class="modal-dialog modal-xl">
 					<div class="modal-content">
 						<div class="modal-header">
-							<h5 class="modal-title w-100" id="requirementsModalLabel">Requirements
-								for the Order</h5>
-							<button type="button" class="btn-close" data-bs-dismiss="modal"
-								aria-label="Close"></button>
+							<h5 class="modal-title w-100" id="requirementsModalLabel">Requirements</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 						</div>
 						<div class="modal-body">
 							<div class="container-fluid">
@@ -686,122 +810,66 @@
 										<div class="tab-content" id="v-pills-tabContent">
 											<div class="tab-pane fade show active" id="tab1"
 												role="tabpanel" aria-labelledby="tab1-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.deed24MonthCot" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.deed24MonthCot" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+												    <c:out value="${requirementMap['DEED WITH 24 MONTH COT']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab2" role="tabpanel"
 												aria-labelledby="tab2-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.mortgageAssocDocs" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.mortgageAssocDocs" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['DOT/MORTGAGE & ASSOC. DOCS']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab3" role="tabpanel"
 												aria-labelledby="tab3-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.judgments" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.judgments" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['JUDGMENTS']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab4" role="tabpanel"
 												aria-labelledby="tab4-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.estateSearch" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.estateSearch" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['ESTATE SEARCH']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab5" role="tabpanel"
 												aria-labelledby="tab5-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.taxes" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.taxes" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['TAXES']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab6" role="tabpanel"
 												aria-labelledby="tab6-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.platMap" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.platMap" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['PLAT MAP']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab7" role="tabpanel"
 												aria-labelledby="tab7-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.crRow" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.crRow" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['C&R ROW']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab8" role="tabpanel"
 												aria-labelledby="tab8-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.pudHoa" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.pudHoa" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['PUD/HOA']}" />
+												</div>
 											</div>
 											<div class="tab-pane fade" id="tab9" role="tabpanel"
 												aria-labelledby="tab9-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.bankruptcy" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.bankruptcy" readonly="true" />
-												</sec:authorize>
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['BANKRUPTCY']}" />
+												</div>
 											</div>
-											<div class="tab-pane fade" id="tab10" role="tabpanel"
-												aria-labelledby="tab10-tab">
-												<sec:authorize access="hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.patriot" />
-												</sec:authorize>
-												<sec:authorize access="!hasRole('MANAGER')">
-													<form:textarea rows="10" cols="130"
-														path="orderRequirements.patriot" readonly="true" />
-												</sec:authorize>
+											<div class="tab-pane fade" id="tab10" role="tabpanel" aria-labelledby="tab10-tab">
+												<div class="border rounded p-3" style="min-height:150px;">
+													<c:out value="${requirementMap['PATRIOT']}" />
+												</div>
 											</div>
 										</div>
 									</div>
 								</div>
-							</div>
-						</div>
-						<div class="modal-footer">
-							<div class="d-flex justify-content-end mt-3">
-								<button class="btn btn-primary btn-sm" id="reqSaveButton">Save</button>
 							</div>
 						</div>
 					</div>
@@ -1685,20 +1753,23 @@
 			        <form:input type="text" path="filePath" id="filePath"  style="width: 80%;"
 			            class="form-control form-control-sm"  placeholder="Enter a File URL" />
 			
-			        <%--<!-- Open File Button -->
+			        <!-- Open File Button -->
 			        <a href="${order.filePath}" target="_blank" class="btn btn-sm btn-primary ms-2">
 			            <i class="fas fa-folder-open"></i>
-			        </a> --%>
-			        
-			        <button id="folder-icon" class="btn btn-sm btn-secondary ms-2">
-			        	<i class="fas fa-folder-open"></i>
-			        </button>
-			        <button type="button" onclick="copyToClipboard()" class="btn btn-sm btn-secondary ms-2">      <!-- Copy Button -->
+			        </a> 
+			        <button type="button" onclick="copyToClipboard()" class="btn btn-sm btn-secondary ms-2">
 			            <i class="fas fa-copy"></i>
 			        </button>
-			          <!-- Folder Picker (hidden file input) -->
+			        
+			       <!--  <button id="folder-icon" class="btn btn-sm btn-secondary ms-2">
+			        	<i class="fas fa-folder-open"></i>
+			        </button>
+			        <button type="button" onclick="copyToClipboard()" class="btn btn-sm btn-secondary ms-2">      Copy Button
+			            <i class="fas fa-copy"></i>
+			        </button>
+			          Folder Picker (hidden file input)
 					<input type="file" id="folderInput" webkitdirectory directory multiple />
-					<ul id="fileList"></ul>
+					<ul id="fileList"></ul> -->
 			    </div>
 			</div>
 
@@ -2721,7 +2792,7 @@
 			alert('Copied: ' + fileUrl.value);   // Show alert that the file path is copied
 		}
 		
-		$('#state').change(function() {
+		/* $('#state').change(function() {
 	        var selectedState = $(this).val(); 
 	        var counties = ${stateCountyMap};
 	        
@@ -2732,7 +2803,41 @@
 	                $('#county').append('<option value="' + county + '">' + county + '</option>');
 	            });
 	        }
-	    });
+	    }); */
+	    
+	    $('#state').change(function() {
+	        
+	 	   selectedStateId   = $(this).val();
+	        selectedStateName = $(this).find('option:selected').data('name') || '';
+	        selectedCountyId  = null;
+	        selectedCountyName = '';
+	        var baseUrl = '${pageContext.request.contextPath}';
+	        var countyCd= '${county}';
+
+	        // Reset county
+	        $('#county')
+	            .html('<option value="">Select</option>')
+	            .prop('disabled', true);
+
+	        if (selectedStateId) {
+	            // Load counties via AJAX
+	            $.ajax({
+	                url: baseUrl + '/state-county/counties/' + selectedStateId,
+	                type: 'GET',
+	                success: function (counties) {
+	                    $('#county').prop('disabled', false);
+	                    $.each(counties, function (i, c) {
+	                        $('#county').append(
+	                            $('<option></option>').val(c.id).text(c.name)
+	                        );
+	                    });
+	                },
+	                error: function () {
+	                    alert('Failed to load counties. Please try again.');
+	                }
+	            });
+	        }
+	     });
 		
 		$('#moveToStatus').change(function() {
 			var selectedStatus = $(this).val();
@@ -2740,7 +2845,7 @@
 		})
 		
 		
-	const folderIcon = document.getElementById('folder-icon');
+	/* const folderIcon = document.getElementById('folder-icon');
     const folderInput = document.getElementById('folderInput');
     const fileList = document.getElementById('fileList');
 
@@ -2758,7 +2863,7 @@
         li.textContent = file.webkitRelativePath || file.name;
         fileList.appendChild(li);
       }
-    });
+    }); */
 		
 	</script>
 

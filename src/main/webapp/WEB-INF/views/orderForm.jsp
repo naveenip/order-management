@@ -11,6 +11,11 @@
 <html>
 <head>
 <meta charset="ISO-8859-1">
+<meta name="_csrf" content="${_csrf.token}"/>
+<meta name="_csrf_header" content="${_csrf.headerName}"/>
+
+
+
 <title>Order Management</title>
 <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -158,17 +163,25 @@
 							</div>
 							<div class="col-md-2">
 								State<span class="text-danger">*</span>:
-								<form:select id="state" class="form-select form-select-sm"
+								<%-- <form:select id="state" class="form-select form-select-sm"
 									path="state">
 									<form:option value="">Select a State</form:option>
 									<form:options items="${states}" />
+								</form:select> --%>
+			                    
+			                    <form:select id="state" class="form-select form-select-sm" path="state">
+								    <form:option value="">Select</form:option>
+								    <c:forEach items="${states}" var="state">
+								        <form:option value="${state.id}" data-name="${state.name}">
+								            ${state.name}
+								        </form:option>
+								    </c:forEach>
 								</form:select>
 							</div>
 							<div class="col-md-2">
 								County<span class="text-danger">*</span>:
-								<form:select id="county" class="form-select form-select-sm"
-									path="county">
-									<form:option value="">Select a County</form:option>
+								<form:select id="county" class="form-select form-select-sm" path="county" disabled="true">
+									<option value="">Select</option>
 									<!-- Counties will be populated based on state selection -->
 								</form:select>
 							</div>
@@ -218,17 +231,48 @@
 
 <script>
 
-    $('#state').change(function() {
-        var selectedState = $(this).val();
-        var counties = ${stateCountyMap};
-        
-        $('#county').empty();
-        if (selectedState in counties) {
-            var countyList = counties[selectedState];
-            $.each(countyList, function(index, county) {
-                $('#county').append('<option value="' + county + '">' + county + '</option>');
-            });
-        }
+/* var selectedState = $(this).val();
+var counties = ${stateCountyMap};
+
+$('#county').empty();
+if (selectedState in counties) {
+    var countyList = counties[selectedState];
+    $.each(countyList, function(index, county) {
+        $('#county').append('<option value="' + county + '">' + county + '</option>');
+    });
+} */
+
+   $('#state').change(function() {
+       
+	   selectedStateId   = $(this).val();
+       selectedStateName = $(this).find('option:selected').data('name') || '';
+       selectedCountyId  = null;
+       selectedCountyName = '';
+       var baseUrl = '${pageContext.request.contextPath}';
+
+       // Reset county
+       $('#county')
+           .html('<option value="">Select</option>')
+           .prop('disabled', true);
+
+       if (selectedStateId) {
+           // Load counties via AJAX
+           $.ajax({
+               url: baseUrl + '/state-county/counties/' + selectedStateId,
+               type: 'GET',
+               success: function (counties) {
+                   $('#county').prop('disabled', false);
+                   $.each(counties, function (i, c) {
+                       $('#county').append(
+                           $('<option></option>').val(c.id).text(c.name)
+                       );
+                   });
+               },
+               error: function () {
+                   alert('Failed to load counties. Please try again.');
+               }
+           });
+       }
     });
 	
 </script>

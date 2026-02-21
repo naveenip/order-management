@@ -34,6 +34,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.google.gson.Gson;
+import com.order.management.dto.CountyDto;
+import com.order.management.dto.OrderModal;
 import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderAdditionalCosts;
@@ -48,8 +50,13 @@ import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxChk;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
-import com.order.management.model.OrderModal;
+import com.order.management.entity.State;
+import com.order.management.entity.StateCountyRequirement;
+import com.order.management.entity.StateCountySearchLink;
 import com.order.management.service.OrderService;
+import com.order.management.service.StateCountyRequirementService;
+import com.order.management.service.StateCountySearchLinkService;
+import com.order.management.service.StateCountyService;
 
 @Controller
 @RequestMapping("/orders")
@@ -62,6 +69,16 @@ public class OrderController {
 	
 	@Autowired
 	HashMap<String, String> actionDescMap;
+	
+	@Autowired
+	private StateCountyService stateCountyService;
+	
+	@Autowired
+    private StateCountySearchLinkService searchLinkService;
+	
+	@Autowired
+    private StateCountyRequirementService requirementService;
+
 	
 	@GetMapping("/dashboard")
 	public String home(HttpSession session) {
@@ -89,17 +106,18 @@ public class OrderController {
 	@GetMapping("/create")
 	public String createOrder(Model model) {
 		Order newOrder = new Order();
-		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
-        Gson gson = new Gson();
-        String stateCountyMapJson = gson.toJson(stateCountyMap);
+		//Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
+       // Gson gson = new Gson();
+       // String stateCountyMapJson = gson.toJson(stateCountyMap);
+		List<State> states = stateCountyService.getAllStates();
         
         LocalDate currentDate = LocalDate.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMM");
         String orderRefNoPrefix = currentDate.format(formatter);
         logger.info("orderRefNoPrefix: "+orderRefNoPrefix);
 		
-        List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
-		model.addAttribute("stateCountyMap", stateCountyMapJson);
+       // List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
+		//model.addAttribute("stateCountyMap", stateCountyMapJson);
 		model.addAttribute("states", states);
 		model.addAttribute("order", newOrder);
 		model.addAttribute("orderRefNoPrefix",orderRefNoPrefix);
@@ -129,7 +147,7 @@ public class OrderController {
 	public String showOrderFormToUpdate(@PathVariable("orderId") int orderId, Model model) {
         
 		Order order = orderService.getOrderDetails(orderId);
-		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
+		//Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
 		
 		if(null == order.getOrderGeneralChecks()) {
 			OrderGeneralChk genChk = new OrderGeneralChk();
@@ -151,17 +169,20 @@ public class OrderController {
 			order.setOrderRequirements(req);
 		}
 		
-        Gson gson = new Gson();
-        String stateCountyMapJson = gson.toJson(stateCountyMap);
-        List<String> allCounties = stateCountyMap.values()
-								                .stream()
-								                .flatMap(List::stream)
-								                .collect(Collectors.toList());
-		
-		List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
-		model.addAttribute("stateCountyMap", stateCountyMapJson);
+//        Gson gson = new Gson();
+//        String stateCountyMapJson = gson.toJson(stateCountyMap);
+//        List<String> allCounties = stateCountyMap.values()
+//								                .stream()
+//								                .flatMap(List::stream)
+//								                .collect(Collectors.toList());
+//		
+//		List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
+//		model.addAttribute("stateCountyMap", stateCountyMapJson);
+		List<State> states = stateCountyService.getAllStates();
+		List<CountyDto> counties = stateCountyService.getCountiesDtoByStateId(order.getState());
 		model.addAttribute("states", states);
-		model.addAttribute("counties",allCounties);
+		model.addAttribute("counties",counties);
+		model.addAttribute("county",order.getCounty());
 		model.addAttribute("order", order);
 		model.addAttribute("orderId", orderId);
 		model.addAttribute("userAction", new OrderUserActions());
@@ -200,18 +221,24 @@ public class OrderController {
 			map.put("createdTs", formatter.format(a.getCreatedTs()));
 			actionsMapList.add(map);
 			
-//			if(userActionTypeMap.containsKey(a.getType())) {
-//				userActionTypeMap.get(a.getType()).add(a.getStatus());
-//			} else {
-//				ArrayList<String> newList = new ArrayList<String>();
-//				newList.add(a.getStatus());
-//				userActionTypeMap.put(a.getType(), newList);
-//			}
 		}
 		model.addAttribute("userActions", new Gson().toJson(actionsMapList));
-		
 		logger.info("User Action Type:"+ userActionType);
 		model.addAttribute("userActionType", actionDescMap.get(userActionType));
+		
+		Long stateId = order.getState();
+		Long countyId = order.getCounty();
+		List<StateCountySearchLink> searchLinks = 
+                searchLinkService.getSearchLinksByStateAndCounty(stateId, countyId);
+        model.addAttribute("searchLinks", searchLinks);
+		
+		List<StateCountyRequirement> requirements = 
+				requirementService.getRequirementsByStateAndCounty(stateId, countyId);
+	    Map<String, String> requirementMap = new HashMap<>();
+	    for (StateCountyRequirement r : requirements) {
+	        requirementMap.put(r.getRequirementType(), r.getContent());
+	    }
+	    model.addAttribute("requirementMap", requirementMap);
 		
 		return "viewOrderAndUpdate";
 	}

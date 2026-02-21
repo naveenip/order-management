@@ -16,6 +16,9 @@ import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
+//import com.order.management.CustomAuthFailureHandler;
+//import com.order.management.CustomAuthSuccessHandler;
+
 @Configuration
 @PropertySource({"classpath:database-${spring.profiles.active:default}.properties", "classpath:application-${spring.profiles.active:default}.properties"})
 @EnableTransactionManagement
@@ -25,26 +28,6 @@ public class AppContext {
 	
     @Autowired
     private Environment environment;
-    
-//    @Bean
-//    public static PropertySourcesPlaceholderConfigurer propertyConfig(ConfigurableEnvironment env) throws IOException {
-//    	PropertySourcesPlaceholderConfigurer configurer = new PropertySourcesPlaceholderConfigurer();
-//
-//    	String profile = System.getProperty("spring.profiles.active", "dev");
-//    	logger.info("Active profile:: "+ profile);
-//    	String[] propertyFiles = { "database-" + profile + ".properties",
-//    			"application-" + profile + ".properties"
-//    	};
-//    	Resource[] resources = new Resource[propertyFiles.length];
-//
-//    	for (int i = 0; i < propertyFiles.length; i++) {
-//    		logger.info("Loaded resources:: "+ propertyFiles[i]);
-//    		resources[i] = new ClassPathResource(propertyFiles[i]);
-//    	}
-//    	configurer.setLocations(resources);
-//
-//    	return configurer;
-//    }
 
     @Bean
     public LocalSessionFactoryBean sessionFactory() {

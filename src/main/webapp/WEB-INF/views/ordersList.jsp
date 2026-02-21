@@ -61,8 +61,8 @@
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
-					        <td>${order.state}</td>
-					        <td>${order.county}</td>
+					        <td>${order.stateName}</td>
+					        <td>${order.countyName}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>
@@ -112,8 +112,8 @@
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
-					        <td>${order.state}</td>
-					        <td>${order.county}</td>
+					        <td>${order.stateName}</td>
+					        <td>${order.countyName}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>
@@ -163,8 +163,8 @@
 					        <td> ${order.custRefNo}</td>
 					        <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td>${order.orderType}</td>
-					        <td>${order.state}</td>
-					        <td>${order.county}</td>
+					        <td>${order.stateName}</td>
+					        <td>${order.countyName}</td>
 					        <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/> </td>
 					        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 					        <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/> </td>

@@ -116,8 +116,8 @@
 				        <td>${rushOrder.custRefNo}</td>
 				        <td><fmt:formatDate value="${rushOrder.receivedDt}" pattern="MM/dd/yyyy"/> </td>
 				        <td>${rushOrder.orderType}</td>
-				        <td>${rushOrder.state}</td>
-				        <td>${rushOrder.county}</td>
+				        <td>${rushOrder.stateName}</td>
+				        <td>${rushOrder.countyName}</td>
 				        <td><fmt:formatDate value="${rushOrder.sentDt}" pattern="MM/dd/yyyy"/> </td>
 				        <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${rushOrder.status}</a></td>
 				        <td><fmt:formatDate value="${rushOrder.dueDt}" pattern="MM/dd/yyyy"/> </td>

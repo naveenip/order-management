@@ -68,7 +68,8 @@
                         Others
                     </div>
                     <div class="list-group list-group-flush">
-                        <a href="#" class="list-group-item list-group-item-action">GTD List View</a>
+                        <a href="${pageContext.request.contextPath}/comments" 
+                           class="list-group-item list-group-item-action">Comments View</a>
                     </div>
                 </div>
             </div>

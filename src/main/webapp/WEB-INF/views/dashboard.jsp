@@ -20,6 +20,10 @@
  
     <div class="container mt-5">
     <div class="row">
+    	<div class="col-md-3 mb-3">
+            <a href="${pageContext.request.contextPath}/admin/users" 
+               class="btn btn-warning btn-block rounded-pill text-dark w-100">User Management</a>
+        </div>
         <div class="col-md-3 mb-3">
             <a href="${pageContext.request.contextPath}/orders/orderManagement" 
                class="btn btn-warning btn-block rounded-pill text-dark w-100">Order Management</a>
@@ -33,8 +37,8 @@
                class="btn btn-warning btn-block rounded-pill text-dark w-100">My Logs</a>
         </div>
         <div class="col-md-3 mb-3">
-            <a href="${pageContext.request.contextPath}/logMain" 
-               class="btn btn-warning btn-block rounded-pill text-dark w-100">Log Main</a>
+            <a href="${pageContext.request.contextPath}/admin/login-history" 
+               class="btn btn-warning btn-block rounded-pill text-dark w-100">Login Audit</a>
         </div>
         <div class="col-md-3 mb-3">
             <a href="${pageContext.request.contextPath}/notificationHistory"
@@ -53,7 +57,7 @@
                class="btn btn-warning btn-block rounded-pill text-dark w-100">My Profile</a>
         </div>
         <div class="col-md-3 mb-3">
-            <a href="${pageContext.request.contextPath}/addlInfo"
+            <a href="${pageContext.request.contextPath}/common-links"
                class="btn btn-warning btn-block rounded-pill text-dark w-100">Additional Info</a>
         </div>
         <div class="col-md-3 mb-3">
@@ -62,8 +66,8 @@
         </div>
         <div class="col-md-3 mb-3">
            <sec:authorize access="hasRole('ADMIN')">
-	           <a href="${pageContext.request.contextPath}/counties" 
-	               class="btn btn-warning btn-block rounded-pill text-dark w-100">Counties</a>
+	           <a href="${pageContext.request.contextPath}/state-county" 
+	               class="btn btn-warning btn-block rounded-pill text-dark w-100">State and Counties</a>
            </sec:authorize>
           
         </div>

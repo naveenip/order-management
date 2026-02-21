@@ -83,8 +83,8 @@ public class OrderManagementUtils {
         variables.put("ownerName", order.getBorrowerName());
         variables.put("buyerName", order.getBuyerName());
         variables.put("addr", order.getAddress());
-        variables.put("state", order.getState());
-        variables.put("county", order.getCounty());
+        variables.put("state", order.getStateName());
+        variables.put("county", order.getCountyName());
         variables.put("pType", order.getPropertyType());
         variables.put("parcelId", order.getParcelId() );
         
