@@ -2,23 +2,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %> 
 
-<%-- <h5 class="mb-3">${param.title}</h5> --%>
-
-<%-- <form class="filter-form mb-3" method="get" action="${pageContext.request.contextPath}/orders/statusTab">
-    <input type="hidden" name="status" value="${status}" />
-    <div class="row g-2">
-        <div class="col-md-4">
-            <input type="text" name="state" class="form-control" placeholder="Filter by State" value="${param.state}" />
-        </div>
-        <div class="col-md-4">
-            <input type="text" name="county" class="form-control" placeholder="Filter by County" value="${param.county}" />
-        </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-primary">Search</button>
-        </div>
-    </div>
-</form> --%>
-
 <form:form class="filter-form mb-3" method="get" modelAttribute="order" action="${pageContext.request.contextPath}/orders/statusTab" >
     <input type="hidden" name="status" value="${status}" />
 	<div class="row">
@@ -26,14 +9,22 @@
 	       <label for="stateFilter">State</label>
 	       <form:select class="state-select form-select form-select-sm" path="state">
 	            <form:option value="">Select</form:option>
-	            <form:options items="${states}" />
+	            <c:forEach items="${states}" var="state">
+			        <form:option value="${state.id}" data-name="${state.name}">
+			            ${state.name}
+			        </form:option>
+			    </c:forEach>
 	        </form:select>
 	    </div>
 	    <div class="col-md-2">
 	        <label for="countyFilter">County</label>
 	        <form:select class="county-select form-select form-select-sm" path="county">
 	            <form:option value="">Select</form:option>
-				<!-- Counties will be populated based on state selection -->
+				<c:forEach items="${counties}" var="county">
+			        <form:option value="${county.id}" data-name="${county.name}">
+			            ${county.name}
+			        </form:option>
+			    </c:forEach>
 	        </form:select>
 	    </div>
 	    <%-- <div class="col-md-2">
@@ -80,14 +71,14 @@
 	            <tr>
 	                <td>${loop.index + 1}</td>
 	                <td>${order.clientId}</td>
-	                <td>${order.orderRefNo}</td>
+	                <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.orderRefNo} </a></td>
 	                <td>${order.custRefNo}</td>
 	                <td><fmt:formatDate value="${order.receivedDt}" pattern="MM/dd/yyyy"/></td>
 	                <td>${order.orderType}</td>
-	                <td>${order.state}</td>
-	                <td>${order.county}</td>
+	                <td>${order.stateName}</td>
+	                <td>${order.countyName}</td>
 	                <td><fmt:formatDate value="${order.sentDt}" pattern="MM/dd/yyyy"/></td>
-	                <td>${order.status}</td>
+	                <td><a href="${pageContext.request.contextPath}/orders/${order.id}">${order.status}</a></td>
 	                <td><fmt:formatDate value="${order.dueDt}" pattern="MM/dd/yyyy"/></td>
 	                <td>
 			        	<c:forEach var="history" items="${order.orderStatusHistory}">

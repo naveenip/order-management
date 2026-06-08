@@ -20,10 +20,12 @@
  
     <div class="container mt-5">
     <div class="row">
-    	<div class="col-md-3 mb-3">
-            <a href="${pageContext.request.contextPath}/admin/users" 
-               class="btn btn-warning btn-block rounded-pill text-dark w-100">User Management</a>
-        </div>
+    	<sec:authorize access="hasRole('ADMIN')">
+	    	<div class="col-md-3 mb-3">
+	            <a href="${pageContext.request.contextPath}/admin/users" 
+	               class="btn btn-warning btn-block rounded-pill text-dark w-100">User Management</a>
+	        </div>
+        </sec:authorize>
         <div class="col-md-3 mb-3">
             <a href="${pageContext.request.contextPath}/orders/orderManagement" 
                class="btn btn-warning btn-block rounded-pill text-dark w-100">Order Management</a>

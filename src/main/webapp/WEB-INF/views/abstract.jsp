@@ -141,7 +141,7 @@
 		    <!-- CRs/Additional Data -->
 		    <li class="nav-item" role="presentation">
 		        <c:choose>
-		            <c:when test="${order.orderCRs.size() > 0 && order.orderCRs[0].verified}">
+		            <c:when test="${order.orderCRs.size() > 0 && order.orderCRs[0].verified && addlInfo.verified}">
 		                <button class="nav-link tab-verified" id="cr-additional-data-tab"
 		                    data-bs-toggle="tab" data-bs-target="#cr-additional-data"
 		                    type="button" role="tab" aria-controls="cr-additional-data" aria-selected="false">
@@ -176,6 +176,27 @@
 		            </c:otherwise>
 		        </c:choose>
 		    </li>
+		    
+		    <!-- Property Insight -->
+		    <c:if test="${order.stateName eq 'Maryland'}">
+			    <li class="nav-item" role="presentation">
+			    	<c:choose>
+		            	<c:when test="${order.propertyInsight.size() > 0 && order.propertyInsight[0].verified}">
+		            		 <button class="nav-link tab-verified" id="prop-insight-tab" data-bs-toggle="tab" data-bs-target="#prop-insight"
+					            type="button" role="tab" aria-controls="maryland" aria-selected="false">
+					            Property Insight
+					        </button>
+				    	</c:when>
+			            <c:otherwise>
+			            	<button class="nav-link" id="prop-insight-tab" data-bs-toggle="tab" data-bs-target="#prop-insight"
+					            type="button" role="tab" aria-controls="maryland" aria-selected="false">
+					            Property Insight
+					        </button>
+			            </c:otherwise>
+		            </c:choose>
+			       
+			    </li>
+			</c:if>
 		
 		    <!-- Download -->
 		    <li class="nav-item" role="presentation">
@@ -297,7 +318,8 @@
 				                                <td>${runSheet.pi ? 'Y' : 'N'}</td>
 				                                <td>${runSheet.verified ? 'Yes' : 'No'}</td>
 				                                <td>
-				                                    <button type="button" id="editRunSheet" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
+				                                    <button type="button" id="editRunSheet" class="btn btn-xs btn-outline-success" title="Edit" 
+				                                    	data-bs-toggle="modal" data-bs-target="#editRunSheetModal" 
 				                                        data-lastname="${runSheet.lastName}" 
 				                                        data-middlename="${runSheet.middleName}" 
 				                                        data-firstname="${runSheet.firstName}" 
@@ -312,7 +334,8 @@
 				                                    </button>
 				                                </td>
 				                                <td>
-				                                    <button type="button" id="delRunSheetEntry" class="btn edit-del-btn-xs btn-danger" data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
+				                                    <button type="button" id="delRunSheetEntry" class="btn btn-xs btn-outline-danger" title="Delete"  
+				                                    	data-bs-toggle="modal" data-bs-target="#runSheetDelConfModal"
 				                                        data-id="${runSheet.id}"
 				                                        data-index="${status.index}">
 				                                        <img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
@@ -1007,7 +1030,7 @@
 										<label> Blank</label>
 									</div>
 								</div>
-								<div class="row mt-2">
+								<div class="row mb-2">
 									<div class="col-md-4">
 										Deed attached:
 										<form:select class="form-select form-select-sm" path="deedAttached">
@@ -1028,7 +1051,7 @@
 										Not Arms Length
 									</div>
 								</div>	
-								<div class="row mb-3 mt-3">
+								<div class="row mb-3">
 									<div class="col-md-2">
 										Doc Type:
 										<form:select class="form-select form-select-sm" path="docType" required="true">
@@ -1057,7 +1080,7 @@
 										Rec:<form:input type="date" class="form-control form-control-sm" path="rec" />
 									</div>
 								</div>
-								<div class="row mb-1">
+								<div class="row mb-3">
 									<div class="col-2">
 										Ground Rent:<form:input class="form-control form-control-sm" path="groundRent" />
 									</div>
@@ -1068,11 +1091,22 @@
 										Fee Type:<form:input class="form-control form-control-sm" path="feeType" />
 									</div>
 								</div>
-								<div class="row mb-1">
-									<div class="col-9">
-										Comments:<form:textarea class="form-control form-control-sm" path="comments" />
+								<div class="row mb-3">
+				                    <div class="col-md-4">
+									    Comments Help:
+									    <select id="ddCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['SEARCH']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
 									</div>
-									<div class="col-3 mt-4">
+									<div class="col-6">
+										Comments:<form:textarea id="ddCommentText" class="form-control form-control-sm" path="comments" />
+									</div>
+									<div class="col-2 mt-4">
 										<form:checkbox class="form-check-input" path="deleted"/>
 										<label class="text-danger"> Delete</label>
 									</div>
@@ -1351,9 +1385,19 @@
 									</div>
 								</div>	
 								<div class="row mb-1 mt-2">
-									<div class="col-12">
-										<label>Comments:</label>
-										<form:textarea id="mgComments" class="form-control form-control-sm" path="comments" />
+				                    <div class="col-md-4">
+									    Comments Help:
+									    <select id="mgCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['SEARCH']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
+									</div>
+									<div class="col-6">
+										Comments:<form:textarea id="mgCommentsText" class="form-control form-control-sm" path="comments" />
 									</div>
 								</div>
 								<div class="row mt-1">
@@ -1954,19 +1998,59 @@
 									    cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;" readonly="true" />
 		                        </div>
 	                        </c:if>
-	                        <c:if test="${order.orderJudgLiens[0].verified != true}">	
-		                        <div class="col-md-12 mb-1">
-		                            <label class="text-center fw-bold d-block">LIEN AGAINST BLOCK & LOT:</label>
-		                            <form:textarea class="form-control form-control-sm" id="blockLot" path="blockLot" />
-		                        </div>
-		                        <div class="col-md-12 mb-1">
-		                            <label class="text-center fw-bold d-block">PI/CJ/SC Comments:</label>
-		                            <form:textarea class="form-control form-control-sm" id="piCjScComments" path="piCjScComments" />
-		                        </div>
-		                        <div class="col-md-12">
-		                            <label class="text-center fw-bold d-block">General Comments:</label>
-		                            <form:textarea class="form-control form-control-sm" id="judgLienComments" path="comments" />
-		                        </div>
+	                        <c:if test="${order.orderJudgLiens[0].verified != true}">
+	                        	<div class="row mb-2">
+			                    	<div class="col-md-4">
+									    Comments Help:
+									    <select id="absCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['ABSTRACT']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
+									</div>
+			                        <div class="col-md-8">
+			                            <label class="text-center fw-bold d-block">LIEN AGAINST BLOCK & LOT:</label>
+			                            <form:textarea class="form-control form-control-sm" id="blockLot" path="blockLot" />
+			                        </div>
+				                </div>
+				                <div class="row mb-2">
+			                    	<div class="col-md-4">
+									    Comments Help:
+									    <select id="piCjCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['PI_CJ_SC']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
+									</div>
+			                        <div class="col-md-8">
+			                            <label class="text-center fw-bold d-block">PI/CJ/SC Comments:</label>
+			                            <form:textarea class="form-control form-control-sm" id="piCjScComments" path="piCjScComments" />
+			                        </div>
+				                </div>
+		                        <div class="row mb-2">
+			                    	<div class="col-md-4">
+									    Comments Help:
+									    <select id="genCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['GENERAL']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
+									</div>
+			                        <div class="col-md-8">
+			                            <label class="text-center fw-bold d-block">General Comments:</label>
+			                            <form:textarea class="form-control form-control-sm" id="judgLienComments" path="comments" />
+			                        </div>
+				                </div>
+		                        
 		                        <div class="d-flex align-items-end mt-1">
 							        <div class="ms-auto">
 							            <button class="btn btn-xs btn-success">Save Comments</button>
@@ -2172,7 +2256,18 @@
 				                        </div>
 				                    </div>
 				                    <div class="row mb-2">
-				                        <div class="col-md-12">
+				                    	<div class="col-md-4">
+										    Comments Help:
+										    <select id="judgCommentSel" class="form-select form-select-sm">
+										        <option value="">Select</option>
+										        <c:forEach items="${commentsMap['JUDGMENT_LIEN']}" var="comm">
+										            <option value="${comm.content}">
+										                ${fn:escapeXml(comm.content)}
+										            </option>
+										        </c:forEach>
+										    </select>
+										</div>
+				                        <div class="col-md-8">
 				                            <label for="comments">Comments:</label>
 				                            <form:textarea class="form-control" id="caseComments" path="comments" rows="4" />
 				                        </div>
@@ -2246,7 +2341,7 @@
 		                        <td>${status.index + 1}</td>
 		                        <td style="width: 90%; white-space: normal; word-wrap: break-word; word-break: break-word;"><strong>${cr.crRow}</strong></td>
 		                        <td style="width: 20%;">${cr.createdBy}</td>
-		                        <td><button type="button" id="editCr" class="btn edit-del-btn-xs btn-success" data-bs-toggle="modal"
+		                        <td><button type="button" id="editCr" class="btn btn-xs btn-outline-success" title="Edit" data-bs-toggle="modal"
 				        						data-bs-target="#crEasementModal" 
 			                                    data-crrowdata="${cr.crRow}"
 			                                    data-id="${cr.id}" 
@@ -2357,9 +2452,20 @@
 				                </div>
 				                <div class="modal-body">
 				                    <div class="row mb-2">
-				                        <div class="col-md-10">
+				                    	<div class="col-md-4">
+										    Comments Help:
+										    <select id="addlCommentSel" class="form-select form-select-sm">
+										        <option value="">Select</option>
+										        <c:forEach items="${commentsMap['CRS_ADDITIONAL']}" var="comm">
+										            <option value="${comm.content}">
+										                ${fn:escapeXml(comm.content)}
+										            </option>
+										        </c:forEach>
+										    </select>
+										</div>
+				                        <div class="col-md-8">
 				                            <label for="addlIn">Comments:</label>
-				                            <form:textarea style="height: 200px;" class="form-control" id="addlIn" path="orderAddlInfo.addlInfo" required="true" />
+				                            <form:textarea style="height: 200px;" class="form-control" id="addlCommentsText" path="orderAddlInfo.addlInfo" required="true" />
 				                            <form:hidden id="addlId" path="orderAddlInfo.id" />
 				                        </div>
 				                    </div>
@@ -2910,14 +3016,34 @@
 			                        </div>
 			                    </div>
 			                    <div class="row mt-1">
-			                        <div class="col-md-10">
+			                        <%-- <div class="col-md-10">
 			                            Comments:
 			                            <form:textarea class="form-select form-select-sm" id="taxComments" path="comments"/>
 			                        </div>
 			                      	<div class="col-2 mt-4">
 										<form:checkbox class="form-check-input" path="deleted"/>
 										<label class="text-danger"> Delete</label>
+									</div> --%>
+									
+				                    <div class="col-md-4">
+									    Comments Help:
+									    <select id="taxCommentSel" class="form-select form-select-sm">
+									        <option value="">Select</option>
+									        <c:forEach items="${commentsMap['TAXES']}" var="comm">
+									            <option value="${comm.content}">
+									                ${fn:escapeXml(comm.content)}
+									            </option>
+									        </c:forEach>
+									    </select>
 									</div>
+									<div class="col-6">
+										Comments:<form:textarea id="taxCommentText" class="form-control form-control-sm" path="comments" />
+									</div>
+									<div class="col-2 mt-4">
+										<form:checkbox class="form-check-input" path="deleted"/>
+										<label class="text-danger"> Delete</label>
+									</div>
+									
 			                    </div>
 				            </div>
 				            <div class="modal-footer">
@@ -2930,11 +3056,173 @@
 				</div>  <!-- end of modal -->
             </div> <!--  end of taxes tab -->
             
+            <!-- Property Insight Tab -->
+			<div class="border border-dark p-3 tab-pane fade" id="prop-insight" role="tabpanel" aria-labelledby="prop-insight-tab">
+		        <div class="card mt-2">
+		            <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center border border-dark p-1">
+		                 <strong>Property Insight</strong>
+		                <c:if test="${order.propertyInsight.size()> 0}">
+			                <c:if test="${order.propertyInsight[0].verified}">
+					            <span>(Verified by: <b>${order.propertyInsight[0].verifiedBy}</b>)</span>
+							</c:if>
+							<span>Last Saved By: <b>${order.propertyInsight[0].modifiedBy}</b></span>
+						</c:if>
+		                <div>
+			                <c:if test="${order.propertyInsight.size()> 0}">
+			                	<button type="button" class="btn btn-xs btn-success" data-bs-toggle="modal" data-bs-target="#verfPiModal"
+			                	   data-verified="${order.propertyInsight[0].verified}" id="verifyPiSheet">Verify</button>
+			                </c:if>
+			                <%-- <button type="button" class="btn btn-xs btn-success" id="addRunSheet" data-bs-toggle="modal" data-bs-target="#editRunSheetModal"
+			                	   data-size="${order.propertyInsight.size()}">Add</button> --%>
+		                </div> 
+		            </div>
+		            <c:if test="${not empty order.propertyInsight.isEmpty()}">
+		            	 <div class="card-body">
+			                <table class="table table-striped table-bordered">
+			                    <thead class="thead-dark">
+			                        <tr>
+			                            <th>Sl.No</th>
+			                            <th>LAST NAME/ENTITY NAME</th>
+			                            <th>FIRST NAME</th>
+			                            <th>Action</th>
+			                        </tr>
+			                    </thead>
+			                    <tbody>
+			                        <c:forEach var="pi" items="${order.propertyInsight}" varStatus="status">
+			                            <tr>
+			                                <td>${status.index + 1}</td>
+			                                <td>${pi.lastName}</td>
+			                                <td>${pi.firstName}</td>
+			                                <td>
+												<button type="button" class="btn btn-xs btn-outline-success" title="Edit User" 
+													data-bs-toggle="modal" data-bs-target="#updatePiModal"
+													data-firstname="${pi.firstName}"
+													data-lastname="${pi.lastName}"
+													data-comments="${pi.comments}"
+													data-id="${pi.id}">
+													<img src="${pageContext.request.contextPath}/resources/images/pencil-square.svg" class="edit-del-img">
+												</button>
+												<button type="button" class="btn btn-xs btn-outline-danger" title="Delete User" 
+													data-bs-toggle="modal" data-bs-target="#piDelConfModal"
+													data-id="${pi.id}">
+													<img src="${pageContext.request.contextPath}/resources/images/delete.svg" class="edit-del-img">
+												</button>
+											</td>
+			                            </tr>
+			                        </c:forEach>
+			                    </tbody>
+			                </table>
+			            </div>
+		            </c:if>
+		            
+		            <form:form action="/order-management/orders/abstract/${order.id}/updateOrderPropInsightComments" method="post" modelAttribute="propertyInsight">
+		            	 <div class="row p-1">
+			            	 <div class="col-md-10">
+		                        <label class="text-center fw-bold d-block">Comments:</label>
+		                        <form:textarea class="form-control form-control-sm" id="piComments" path="comments"
+					    		cssStyle="white-space: pre-wrap; background-color: transparent; border: 1px solid #ccc;"  />
+		                    </div>
+		                    <div class="col-md-2 mt-4">
+		                        <button class="btn btn-xs btn-primary" id="piUpdateComments">Save</button>
+		                    </div>
+	                    </div>
+                    </form:form>
+				</div>
+				
+				<!-- Property Insight Modal - for editing -->
+		        <div class="modal modal-xl fade" id="updatePiModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+		            <div class="modal-dialog">
+		               <form:form action="/order-management/orders/abstract/${order.id}/updatePropertyInsight" method="post" modelAttribute="propertyInsight">
+		                <div class="modal-content">
+		                    <div class="modal-header">
+		                        <h5 class="modal-title" id="editModalLabel">Add/Update Names</h5>
+		                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		                    </div>
+		                    <div class="modal-body">
+		                        <div class="row mb-1">
+		                            <div class="col-3">
+		                                <label class="form-label">Last Name/Entity Name*</label>
+		                                <form:input id="pilastNameInput" class="form-control form-control-sm" path="lastName" required="true"/>
+		                                <form:hidden id="piIdInput"  path="id"/>
+		                            </div>
+		                            <%-- <div class="col-3">
+		                                <label class="form-label">Middle Name</label>
+		                                <form:input type="text" id="middleNameInput" class="form-control form-control-sm" path="middleName"/>
+		                            </div> --%>
+		                            <div class="col-3">
+		                                <label class="form-label">First Name*</label>
+		                                <form:input type="text" id="pifirstNameInput" class="form-control form-control-sm" path="firstName" required="true"/>
+		                            </div>
+		                        </div>
+		                    </div>
+		                    <div class="modal-footer">
+		                        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Close</button>
+		                        <button class="btn btn-xs btn-primary" id="piSave">Save</button>
+		                    </div>
+		                </div>
+		              </form:form>
+		         	</div>
+		    	</div>
+		     
+			    <!-- Delete Confirmation Modal -->
+				<div class="modal fade" id="piDelConfModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/deletePropertyInsight" method="post" modelAttribute="propertyInsight">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Deletion</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					        Are you sure you want to delete this item? This action cannot be undone.
+					        <form:hidden id="delPiIdInput"  path="id"/>
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Delete</button>
+					      </div>
+					    </div>
+				      </form:form>
+				  </div>
+				</div>
+			
+				<!-- Verification Confirmation Modal -->
+				<div class="modal fade" id="verfPiModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+				  <div class="modal-dialog">
+				     <form:form action="/order-management/orders/abstract/${order.id}/verifyPropertyInsight" method="post" modelAttribute="propertyInsight">
+					    <div class="modal-content">
+					      <div class="modal-header">
+					        <h5 class="modal-title text-danger" id="deleteModalLabel">Confirm Verification</h5>
+					        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					      </div>
+					      <div class="modal-body">
+					      	 	<div class="col-md-4 mb-3">
+									<form:checkbox id="verifyPiId" class="form-check-input" path="verified"/>
+									<label> Verify</label>
+								</div>
+					       		<strong>Are you sure you want to verify/Non-verify the RunSheet!</strong> 
+					      </div>
+					      <div class="modal-footer">
+					        <button type="button" class="btn btn-xs btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					        <button class="btn btn-xs btn-danger">Save</button>
+					      </div>
+					    </div>
+				      </form:form>
+				   </div>
+				</div>
+				
+			</div>
+            <!-- end of Property Insight tab -->
+            
+            <!-- Download Tab -->
             <div class="tab-pane fade border border-dark p-2" id="abstract-download-data" role="tabpanel">
             	<c:if test="${isAbstractDownload}">
             		<a href="${pageContext.request.contextPath}/orders/abstract/${orderId}/download" class="btn btn-xs btn-success m-1">Download</a>
             	</c:if>
             </div>
+            
+            
+            
          
         </div> <!-- end of all tabs div -->
         
@@ -3129,6 +3417,7 @@
         	$('#delRunSheetIdInput').val(runSheetId);
         });
         
+        
         const mortgageTypeSelect = document.getElementById("mgType");
         const othersTypeDiv = document.getElementById("mgOthersTypeDiv");
         mortgageTypeSelect.addEventListener("change", function () {
@@ -3315,7 +3604,7 @@
            $('#taxWsChg').val(button.data('wschg'));
            $('#taxSsChg').val(button.data('sschg'));
            $('#taxTaxAdded').prop('checked', button.data('taxadded') === true);
-           $('#taxComments').val(button.data('comments'));
+           $('#taxCommentText').val(button.data('comments'));
            $('#taxVerified').prop('checked', button.data('verified') === true);
            $('#taxAuthority').val(button.data('taxauthority'));
            $('#payAccNo').val(button.data('payaccno'));
@@ -3437,6 +3726,32 @@
 	      	}
        });     
        
+       //-----------------------------Property Insight----------------------------------------
+       $('#updatePiModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           var piIdInput = button.data('id') !== undefined ? button.data('id') : 0; // Default to 0 if undefined
+           $('#pilastNameInput').val(button.data('lastname') || '');
+           $('#pifirstNameInput').val(button.data('firstname') || '');
+           $('#piIdInput').val(piIdInput);
+       });
+       
+       $('#piDelConfModal').on('show.bs.modal', function(event) {
+	       	var button = $(event.relatedTarget);
+	       	
+	       	var piId = button.data('id') !== undefined ? button.data('id') : 0;
+	       	$('#delPiIdInput').val(piId);
+       });
+       
+       $('#verfPiModal').on('show.bs.modal', function(event) {
+           var button = $(event.relatedTarget);
+           $('#verifyPiId').prop('checked', button.data('verified') === true);
+       }); 
+       
+       var piComments = "${not empty order.piComments ? order.piComments: ''}";
+       $('#piComments').val(piComments);
+       
+       //--------------Property Insight---------------------------------------------------
+       
        $('#verfRunSheetModal').on('show.bs.modal', function(event) {
            var button = $(event.relatedTarget);
            $('#verifyRunSheetId').prop('checked', button.data('verified') === true);
@@ -3523,6 +3838,44 @@
         console.log('formattedDt: '+formattedDt);
         return formattedDt;
     }
+
+    
+    $('#commentSel').change(function() {
+    	$('#commentText').val($(this).val());
+    });
+    
+    $('#taxCommentSel').change(function() {
+    	$('#taxCommentText').val($(this).val());
+    });
+    
+    $('#ddCommentSel').change(function() {
+    	$('#ddCommentText').val($(this).val());
+    });
+    
+    $('#mgCommentSel').change(function() {
+    	$('#mgCommentsText').val($(this).val());
+    });
+    
+    $('#addlCommentSel').change(function() {
+    	$('#addlCommentsText').val($(this).val());
+    });
+    
+    $('#judgCommentSel').change(function() {
+    	$('#caseComments').val($(this).val());
+    });
+    
+    $('#absCommentSel').change(function() {
+    	$('#blockLot').val($(this).val());
+    });
+    
+    $('#piCjCommentSel').change(function() {
+    	$('#piCjScComments').val($(this).val());
+    });
+    
+    $('#genCommentSel').change(function() {
+    	$('#judgLienComments').val($(this).val());
+    });
+    
    
 </script>    
     

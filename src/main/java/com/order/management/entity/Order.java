@@ -140,6 +140,9 @@ public class Order {
     
     @Transient
     private String countyName;
+    
+    @Column(name= "pi_comments", columnDefinition = "TEXT")
+    private String piComments;
 
     public Date getToDt() {
         return toDt;
@@ -149,7 +152,16 @@ public class Order {
         this.toDt = toDt;
     }
     
-    @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
+    public String getPiComments() {
+		return piComments;
+	}
+
+	public void setPiComments(String piComments) {
+		this.piComments = piComments;
+	}
+
+
+	@OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
     private OrderGeneralChk orderGeneralChecks;
     
     @OneToOne(mappedBy = "order", cascade = CascadeType.MERGE, fetch = FetchType.LAZY)
@@ -250,6 +262,20 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpecialRequirement> orderSplRequirements =  new ArrayList<>();
     
+    @LazyCollection(LazyCollectionOption.FALSE)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PropertyInsight> propertyInsight =  new ArrayList<>();
+    
+    public void addPropertyInsight(PropertyInsight pi) {
+    	propertyInsight.add(pi);
+        pi.setOrder(this);
+    }
+
+    public boolean removePropertyInsight(PropertyInsight pi) {
+    	boolean b = propertyInsight.remove(pi);
+        pi.setOrder(null);
+        return b;
+    }
     
     public void addSplRequirement(SpecialRequirement req) {
     	orderSplRequirements.add(req);
@@ -333,9 +359,10 @@ public class Order {
     	ceDtls.setOrder(this);
     }
     
-    public void removeCEDtls(OrderCEDtls ceDtls) {
-    	orderCeDtls.add(ceDtls);
-    	ceDtls.setOrder(this);
+    public boolean removeCEDtls(OrderCEDtls ceDtls) {
+    	boolean b = orderCeDtls.remove(ceDtls);
+    	ceDtls.setOrder(null);
+    	return b;
     }
     
     public void addRunSheet(OrderRunSheet runSheet) {
@@ -953,6 +980,15 @@ public class Order {
 		this.countyName = countyName;
 	}
 
+	
+	public List<PropertyInsight> getPropertyInsight() {
+		return propertyInsight;
+	}
+
+	public void setPropertyInsight(List<PropertyInsight> propertyInsight) {
+		this.propertyInsight = propertyInsight;
+	}
+
 	public void setClosingUpdate(ClosingUpdate closingUpdate) {
 		this.closingUpdate = closingUpdate;
 		if(closingUpdate!=null) {
@@ -966,6 +1002,7 @@ public class Order {
 			taxDtls.setOrder(this);
 		}
 	}
+	
 	
 	
 }

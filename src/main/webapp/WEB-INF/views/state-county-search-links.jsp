@@ -126,10 +126,10 @@
                                     <th width="5%">Sl. No</th>
                                     <th width="10%">Category</th>
                                     <th width="15%">Name</th>
-                                    <th width="20%">URL/Link</th>
-                                    <th width="10%">User ID</th>
+                                   <!--  <th width="20%">URL/Link</th> -->
+                                    <th width="34%">Notes</th>
+                                    <th width="8%">User ID</th>
                                     <th width="10%">Password</th>
-                                    <th width="12%">Notes</th>
                                     <th width="10%">Last Updated</th>
                                     <th width="3%">Edit</th>
                                     <th width="2%">Delete</th>
@@ -153,37 +153,17 @@
                                                 </td>
                                                 <td>${status.index + 1}</td>
                                                 <td><span class="badge bg-info">${link.category}</span></td>
-                                                <td><strong>${link.name}</strong></td>
-                                                <td>
+                                                <td><strong><a href="${link.url}">${link.name}</a></strong></td>
+                                                <%-- <td>
                                                     <div class="link-url">
                                                         <a href="${link.url}" target="_blank" title="${link.url}">
                                                             <i class="bi bi-box-arrow-up-right me-1"></i>${link.url}
                                                         </a>
                                                     </div>
-                                                </td>
-                                                <td>${not empty link.userId ? link.userId : '-'}</td>
-                                                <td>
-                                                    <c:choose>
-                                                        <c:when test="${not empty link.password}">
-                                                            <span class="password-field">${link.password}</span>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <span class="text-muted">-</span>
-                                                        </c:otherwise>
-                                                    </c:choose>
-                                                </td>
-                                                <td>
-                                                    <c:choose>
-                                                        <c:when test="${not empty link.notes}">
-                                                            <div class="notes-preview" title="${link.notes}">
-                                                                ${link.notes}
-                                                            </div>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <span class="text-muted">-</span>
-                                                        </c:otherwise>
-                                                    </c:choose>
-                                                </td>
+                                                </td> --%>
+                                                <td>${link.notes}</td>
+                                                <td>${link.userId}</td>
+                                                <td>${link.password}</td>
                                                 <td>
                                                     <c:choose>
                                                         <c:when test="${not empty link.modifiedBy}">

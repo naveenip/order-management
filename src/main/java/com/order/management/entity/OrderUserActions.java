@@ -1,6 +1,5 @@
 package com.order.management.entity;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Column;

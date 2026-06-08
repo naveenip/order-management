@@ -1,5 +1,6 @@
 package com.order.management.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -27,31 +28,19 @@ public class OrderCEDtls {
 	private Order order;
 	
 	@Column (name="la_name")
-	private String laName;
-	
-	@Column (name="client_order_type")
-	private String clientOrderType;
-	
-	@Column (name="borrower_name")
-	private String borrowerName;
-	
-	@Column (name="parcel_id")
-	private String parcelId;
-	
-	@Column (name="product_type")
-	private String productType;
-	
-	@Column (name="buyer_name")
-	private String buyerName;
-	
-	@Column (name="township")
-	private String townShip;
+	private String laName; //CEName
 	
 	@Column (name="la_order_type")
 	private String laOrderType;
 	
-	@Column (name="addr1")
-	private String addr1;
+	@Column (name="client_order_type")
+	private String clientOrderType;
+	
+	@Column (name="product_type")
+	private String productType; //query
+	
+	@Column (name="township")
+	private String townShip;
 	
 	@Column (name="no_addr")
 	private boolean noAddr;
@@ -59,28 +48,41 @@ public class OrderCEDtls {
 	@Column (name="query_email_id")
 	private String queryEmailId;
 	
+	@Column (name="status")
+	private String status;
+	
 	@Column (name="rush")
 	private boolean rush;
 	
-	@DateTimeFormat(pattern = "MM/dd/yyyy")
+	@Column (name="spl_requirement")
+	private String splRequirement;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Column (name="need_date")
 	private Date needDt;
 	
-	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
-	@Column (name="send_ts")
-	private Date sendTs;
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="send_dt")
+	private Date sendDt;
+	
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@Column (name="rcv_dt")
+	private Date rcvDt;
+	
+	@Column (name="amt")
+	private BigDecimal amt;
 	
 	@Column (name="created_by")
 	private String createdBy;
 	
-	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column (name="created_ts")
 	private Date createdTs;
 	
 	@Column (name="modified_by")
 	private String modifiedBy;
 	
-	@DateTimeFormat(pattern = "MM/dd/yyyy HH:mm:ss")
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column (name="modified_ts")
 	private Date modifiedTs;
 
@@ -96,28 +98,20 @@ public class OrderCEDtls {
 		return laName;
 	}
 
+	public String getLaOrderType() {
+		return laOrderType;
+	}
+
 	public String getClientOrderType() {
 		return clientOrderType;
 	}
 
-	public String getBorrowerName() {
-		return borrowerName;
-	}
-
-	public String getParcelId() {
-		return parcelId;
-	}
-
-	public String getBuyerName() {
-		return buyerName;
+	public String getProductType() {
+		return productType;
 	}
 
 	public String getTownShip() {
 		return townShip;
-	}
-
-	public String getLaOrderType() {
-		return laOrderType;
 	}
 
 	public boolean isNoAddr() {
@@ -128,16 +122,32 @@ public class OrderCEDtls {
 		return queryEmailId;
 	}
 
+	public String getStatus() {
+		return status;
+	}
+
 	public boolean isRush() {
 		return rush;
+	}
+
+	public String getSplRequirement() {
+		return splRequirement;
 	}
 
 	public Date getNeedDt() {
 		return needDt;
 	}
 
-	public Date getSendTs() {
-		return sendTs;
+	public Date getSendDt() {
+		return sendDt;
+	}
+
+	public Date getRcvDt() {
+		return rcvDt;
+	}
+
+	public BigDecimal getAmt() {
+		return amt;
 	}
 
 	public String getCreatedBy() {
@@ -168,28 +178,20 @@ public class OrderCEDtls {
 		this.laName = laName;
 	}
 
+	public void setLaOrderType(String laOrderType) {
+		this.laOrderType = laOrderType;
+	}
+
 	public void setClientOrderType(String clientOrderType) {
 		this.clientOrderType = clientOrderType;
 	}
 
-	public void setBorrowerName(String borrowerName) {
-		this.borrowerName = borrowerName;
-	}
-
-	public void setParcelId(String parcelId) {
-		this.parcelId = parcelId;
-	}
-
-	public void setBuyerName(String buyerName) {
-		this.buyerName = buyerName;
+	public void setProductType(String productType) {
+		this.productType = productType;
 	}
 
 	public void setTownShip(String townShip) {
 		this.townShip = townShip;
-	}
-
-	public void setLaOrderType(String laOrderType) {
-		this.laOrderType = laOrderType;
 	}
 
 	public void setNoAddr(boolean noAddr) {
@@ -200,16 +202,32 @@ public class OrderCEDtls {
 		this.queryEmailId = queryEmailId;
 	}
 
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
 	public void setRush(boolean rush) {
 		this.rush = rush;
+	}
+
+	public void setSplRequirement(String splRequirement) {
+		this.splRequirement = splRequirement;
 	}
 
 	public void setNeedDt(Date needDt) {
 		this.needDt = needDt;
 	}
 
-	public void setSendTs(Date sendTs) {
-		this.sendTs = sendTs;
+	public void setSendDt(Date sendDt) {
+		this.sendDt = sendDt;
+	}
+
+	public void setRcvDt(Date rcvDt) {
+		this.rcvDt = rcvDt;
+	}
+
+	public void setAmt(BigDecimal amt) {
+		this.amt = amt;
 	}
 
 	public void setCreatedBy(String createdBy) {
@@ -228,21 +246,5 @@ public class OrderCEDtls {
 		this.modifiedTs = modifiedTs;
 	}
 
-	public String getAddr1() {
-		return addr1;
-	}
-
-	public void setAddr1(String addr1) {
-		this.addr1 = addr1;
-	}
-
-	public String getProductType() {
-		return productType;
-	}
-
-	public void setProductType(String productType) {
-		this.productType = productType;
-	}
-	
 	
 }

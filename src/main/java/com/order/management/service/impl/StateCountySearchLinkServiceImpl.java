@@ -114,7 +114,7 @@ public class StateCountySearchLinkServiceImpl implements StateCountySearchLinkSe
         return Arrays.asList(
             "ACCESSORS/MAPS",
             "TAX",
-            "LINE RECORDS",
+            "LAND RECORDS",
             "CASE/COURT SEARCH",
             "PROBATE/ESTATE RECORDS",
             "OTHER"

@@ -9,8 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class CommentServiceImpl implements CommentService {
@@ -96,5 +99,24 @@ public class CommentServiceImpl implements CommentService {
             "PI_CJ_SC",
             "GENERAL"
         );
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, List<Comment>> getCommentsGroupedByCategory() {
+        List<Comment> allComments = commentDao.findAll();
+        
+        // Group comments by category
+        Map<String, List<Comment>> groupedComments = allComments.stream()
+            .collect(Collectors.groupingBy(Comment::getCategory));
+        
+        // Ensure all categories exist in the map (even if empty)
+        List<String> categories = getAllCategories();
+        
+        for (String category : categories) {
+            groupedComments.putIfAbsent(category, new ArrayList<>());
+        }
+        
+        return groupedComments;
     }
 }

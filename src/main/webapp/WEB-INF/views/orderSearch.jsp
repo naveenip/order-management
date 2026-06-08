@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=ISO-8859-1"
     pageEncoding="ISO-8859-1"%>
 <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %>     
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 
 <!DOCTYPE html>
 <html>
@@ -44,14 +45,18 @@
 			            </div>
 			            <div class="col-sm-3">
 			                <label >State:</label>
-			                <form:select id="state" class="form-select form-select-sm" path="state">
+			                <form:select id="state" class="form-select form-select-sm" path="stateName">
 								<form:option value="">Select a State</form:option>
-								<form:options items="${states}" />
+								<c:forEach items="${states}" var="state">
+							        <form:option value="${state.id}" data-name="${state.name}">
+							            ${state.name}
+							        </form:option>
+							    </c:forEach>
 							</form:select>
 			            </div>
 			            <div class="col-sm-3">
 			                <label >County:</label>
-			                <form:select id="county" class="form-select form-select-sm" path="county">
+			                <form:select id="county" class="form-select form-select-sm" path="countyName">
 								<form:option value="">Select a County</form:option>
 								<!-- Counties will be populated based on state selection -->
 							</form:select>
@@ -84,7 +89,7 @@
 				</div>
 				<div class="card-footer">
 					<div class="d-flex justify-content-end">
-		            	<button type="submit" class="btn btn-sm btn-success my-2">Search</button>
+		            	<button type="submit" class="btn btn-xs btn-success my-2">Search</button>
 		            </div>
 				</div>
 			</form:form>
@@ -98,18 +103,39 @@
 
 <script>
 
-    $('#state').change(function() {
-        var selectedState = $(this).val();
-        var counties = ${stateCountyMap};
-        
-        $('#county').empty();
-        if (selectedState in counties) {
-            var countyList = counties[selectedState];
-            $.each(countyList, function(index, county) {
-                $('#county').append('<option value="' + county + '">' + county + '</option>');
-            });
-        }
-    });
+	$('#state').change(function() {
+	    
+		 selectedStateId   = $(this).val();
+	     selectedStateName = $(this).find('option:selected').data('name') || '';
+	     selectedCountyId  = null;
+	     selectedCountyName = '';
+	     var baseUrl = '${pageContext.request.contextPath}';
+	     var countyCd= '${county}';
+	
+	     // Reset county
+	     $('#county')
+	         .html('<option value="">Select</option>')
+	         .prop('disabled', true);
+	
+	     if (selectedStateId) {
+	         // Load counties via AJAX
+	         $.ajax({
+	             url: baseUrl + '/state-county/counties/' + selectedStateId,
+	             type: 'GET',
+	             success: function (counties) {
+	                 $('#county').prop('disabled', false);
+	                 $.each(counties, function (i, c) {
+	                     $('#county').append(
+	                         $('<option></option>').val(c.id).text(c.name)
+	                     );
+	                 });
+	             },
+	             error: function () {
+	                 alert('Failed to load counties. Please try again.');
+	             }
+	         });
+	     }
+	  });
 	
 </script>
 	

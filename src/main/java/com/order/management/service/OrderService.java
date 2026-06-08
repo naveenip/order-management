@@ -1,10 +1,9 @@
 package com.order.management.service;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
+import com.order.management.dto.CommentWrapper;
 import com.order.management.dto.OrderModal;
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
@@ -29,6 +28,7 @@ import com.order.management.entity.OrderSearchLinks;
 import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
+import com.order.management.entity.PropertyInsight;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.TaxDetails;
 
@@ -57,11 +57,10 @@ public interface OrderService {
 	public void updatePropertyInfo(Order order);
 	public void updateOrderInvoice(int orderId, OrderInvoice invoice);
 	public void updateCEDtls(int orderId, OrderCEDtls ceDtls);
-
-	public Order getOrderDetails(int orderId);
-
-	public Map<String, List<Order>> searchMatchingOrders(OrderModal order);
+	public void deleteCEDtls(int orderId, OrderCEDtls ceDtls);
 	
+	public Order getOrderDetails(int orderId);
+	public Map<String, List<Order>> searchMatchingOrders(OrderModal order);
 	public Map<String, List<String>> loadStatesAndCounty();
 	
 	public void verifyRunSheet(int orderId, boolean verifyFlag);
@@ -87,13 +86,15 @@ public interface OrderService {
 	
 	public void saveUserAction(int orderId, OrderUserActions userAction);
 	public List<Order> getUserWorkStatus(String user);
+	public List<CommentWrapper> mergeAndSortComments(Order order);
 	
 	public boolean verifyAbstractDownloadCriteria(Order order);
 	public void downloadOrderAbstractReport(int orderId, String filePath);
 	public void downloadOrderInvoice(int orderId, String filePath);
+	public String downloadOrderCe(int orderId, int ceId);
 
 	public List<Order> searchRushOrder(OrderModal order);
-	public List<Map<String, Object>> getStatusWiseOrders(String status, String state, String county);
+	public List<Map<String, Object>> getStatusWiseOrders(String status, Long stateCd, Long countyCd);
 	
 	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
 	public void deleteOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
@@ -107,6 +108,11 @@ public interface OrderService {
 	public boolean isClosingUpdateAbstractDownload(int orderId);
 	public String downloadClosingUpdateAbstract(int orderId);
 	public String downloadGeneralOrderAbstract(int orderId);
+	
+	public void verifyPropertyInsight(int orderId, boolean verifyFlag);
+	public void deletePropertyInsight(int orderId, PropertyInsight propertyInsight);
+	public void updatePropertyInsight(int orderId, PropertyInsight propertyInsight);
+	public void updateOrderPropInsightComments(int orderId, PropertyInsight propertyInsight);
 	
 //	void rebuildJudgmentsCaseDtls(Order order, List<String> caseTypes);
 }

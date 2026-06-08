@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.order.management.dao.OrderDao;
+import com.order.management.entity.Comment;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderAdditionalInfo;
@@ -38,7 +40,9 @@ import com.order.management.entity.OrderMortgageInfo;
 import com.order.management.entity.OrderPropertyInfo;
 import com.order.management.entity.OrderRunSheet;
 import com.order.management.entity.OrderTaxAssesment;
+import com.order.management.entity.PropertyInsight;
 import com.order.management.entity.StateCountyRequirement;
+import com.order.management.service.CommentService;
 import com.order.management.service.OrderService;
 import com.order.management.service.StateCountyRequirementService;
 import com.order.management.utils.OrderManagementUtils;
@@ -54,6 +58,12 @@ public class AbstractController {
 	
 	@Autowired
     private StateCountyRequirementService requirementService;
+	
+	@Autowired
+	private CommentService commentService;
+	
+	@Autowired
+	private OrderDao orderDao;
 	
 
 	@GetMapping("/{orderId}")
@@ -76,8 +86,8 @@ public class AbstractController {
 		model.addAttribute("crs", new OrderCRs());
 		model.addAttribute("addlInfo", order.getOrderAddlInfo()==null ? new OrderAdditionalInfo() : order.getOrderAddlInfo());
 		
-		OrderTaxAssesment taxAssesment = new OrderTaxAssesment();
-		model.addAttribute("taxAssesment", taxAssesment);
+		model.addAttribute("taxAssesment", new OrderTaxAssesment());
+		model.addAttribute("propertyInsight", new PropertyInsight());
 		model.addAttribute("isAbstractDownload", isAstractDownload);
 		
 		List<StateCountyRequirement> requirements = 
@@ -87,6 +97,9 @@ public class AbstractController {
 	        requirementMap.put(r.getRequirementType(), r.getContent());
 	    }
 	    model.addAttribute("requirementMap", requirementMap);
+	    
+	    Map<String, List<Comment>> commentsMap = commentService.getCommentsGroupedByCategory();
+        model.addAttribute("commentsMap", commentsMap);
 
 	    logger.info("Added all abstarct page info");
 		OrderManagementUtils.rebuildJudgmentsCaseDtls(order);
@@ -261,8 +274,41 @@ public class AbstractController {
 	public String verifyTaxAssessment(@PathVariable("orderId") int orderId, @ModelAttribute("taxAssesment") OrderTaxAssesment taxAssesment) {
 		
 		orderService.verifyOrderTax(orderId, taxAssesment.isVerified());
-		return "redirect:/orders/abstract/" + orderId +"?tab=taxes-tab";
+		return "redirect:/orders/abstract/" + orderId +"?tab=prop-insight-tab";
 	}
+	
+	
+	@PostMapping("/{orderId}/updatePropertyInsight")
+	public String updatePropertyInsight(@PathVariable("orderId") int orderId,
+			@ModelAttribute("propertyInsight") PropertyInsight piModal, Model model) {
+		
+		orderService.updatePropertyInsight(orderId, piModal);
+		return "redirect:/orders/abstract/" + orderId +"?tab=prop-insight-tab";
+	}
+	
+	@PostMapping("/{orderId}/updateOrderPropInsightComments")
+	public String updateOrderPropInsightComments(@PathVariable("orderId") int orderId,
+			@ModelAttribute("propertyInsight") PropertyInsight piModal, Model model) {
+		
+		orderService.updateOrderPropInsightComments(orderId, piModal);
+		return "redirect:/orders/abstract/" + orderId +"?tab=prop-insight-tab";
+	}
+	
+	@PostMapping("/{orderId}/verifyPropertyInsight")
+	public String verifyPropertyInsight(@PathVariable("orderId") int orderId, @ModelAttribute("propertyInsight") PropertyInsight piModal) {
+		
+		orderService.verifyPropertyInsight(orderId, piModal.isVerified());
+		return "redirect:/orders/abstract/" + orderId +"?tab=prop-insight-tab";
+	}
+	
+	@PostMapping("/{orderId}/deletePropertyInsight")
+	public String deletePropertyInsight(@PathVariable("orderId") int orderId,
+			@ModelAttribute("propertyInsight") PropertyInsight piModal, Model model) {
+		
+		orderService.deletePropertyInsight(orderId, piModal);
+		return "redirect:/orders/abstract/" + orderId +"?tab=run-sheet-tab";
+	}
+	
 	
 	@GetMapping("/{orderId}/download")
 	public void downloadAbstractInfo(@PathVariable("orderId") int orderId, HttpServletResponse response) throws IOException {
@@ -283,6 +329,8 @@ public class AbstractController {
 		}
 
 	}
+	
+	
 	
 }
 

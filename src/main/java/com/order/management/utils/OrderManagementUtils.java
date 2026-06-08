@@ -402,6 +402,43 @@ public class OrderManagementUtils {
 	}
 	
 	
+	public static void generateOrderCe(Order order, OrderCEDtls ce,
+			String fileName, String template) throws Exception {
+		
+        File templateFile = new File(template);
+        WordprocessingMLPackage wordMLPackage = WordprocessingMLPackage.load(templateFile);
+
+        logger.info("Prepare variables for single placeholders");
+        Map<String, String> variables = new HashMap<>();
+        
+        variables.put("currDt", parseDate(new Date()));
+        variables.put("ceName", ce.getLaName());
+        variables.put("orderRefNo", order.getOrderRefNo());
+        variables.put("productType", ce.getProductType());
+        
+        if(ce.isNoAddr()) {
+        	variables.put("addr", "");
+            variables.put("state", "");
+            variables.put("county", "");
+            variables.put("parcelId", "" );
+            variables.put("ownerName",  "");
+        } else {
+        	variables.put("addr", order.getAddress());
+            variables.put("state", order.getStateName());
+            variables.put("county", order.getCountyName());
+            variables.put("parcelId", order.getParcelId() );
+            variables.put("ownerName",  order.getBorrowerName());
+        }
+        
+        variables.put("splReq",  ce.getSplRequirement());
+        replacePlaceholders(wordMLPackage, variables);
+
+        logger.info("Before saving the generated CE document");
+        wordMLPackage.save(new File(fileName));
+        logger.info("CE generated successfully!");
+	}
+	
+	
 	
     private static Map<String, String> createRow(String item, String qty, String price, String comments) {
         Map<String, String> row = new HashMap<>();

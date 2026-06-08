@@ -16,18 +16,16 @@ public class SessionCleanupScheduler {
     @Autowired
     private LoginHistoryDao loginHistoryDao;
 
-    // Run every hour
     @Scheduled(cron = "0 0 * * * ?")
     @Transactional
     public void markStaleSessionsAsTimedOut() {
-        // Get all active sessions
         List<LoginHistory> activeSessions = loginHistoryDao.findByStatus("ACTIVE");
-        
-        LocalDateTime cutoffTime = LocalDateTime.now().minusMinutes(30); // 30 min timeout
-        
+
+        // Use 31 minutes to avoid race condition with the 30-min session timeout
+        LocalDateTime cutoffTime = LocalDateTime.now().minusMinutes(31);
+
         int markedCount = 0;
         for (LoginHistory history : activeSessions) {
-            // If login was more than 30 minutes ago and still active, mark as timed out
             if (history.getLoginTime().isBefore(cutoffTime)) {
                 history.setLogoutTime(LocalDateTime.now());
                 history.setStatus("TIMED_OUT");
@@ -35,7 +33,6 @@ public class SessionCleanupScheduler {
                 markedCount++;
             }
         }
-        
-        System.out.println("Marked " + markedCount + " stale sessions as TIMED_OUT");
+        System.out.println("[SessionCleanupScheduler] Marked " + markedCount + " stale sessions as TIMED_OUT");
     }
 }

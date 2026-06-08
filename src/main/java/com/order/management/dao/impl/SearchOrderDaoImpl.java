@@ -40,21 +40,21 @@ private static final Logger logger = Logger.getLogger(OrderDaoImpl.class);
 		StringBuilder sqlBuilder = new StringBuilder("SELECT * FROM GN_ORDER WHERE ORDER_CATEGORY='RUSH'");
 		Map<String, Object> parameters = new HashMap<>();
 		
-		String state = order.getState();
-		String county = order.getCounty();
+		Long state = order.getState();
+		Long county = order.getCounty();
 		String status = order.getStatus();
 		Date fromDt = order.getCreatedTs();
 		Date toDt = order.getToDt();
 		
-		if(null != state && !state.isEmpty()) {
+		if(null != state) {
 			sqlBuilder.append(" AND state LIKE :state");
             parameters.put("state", "%" + state + "%");
 		}
-		if(null != county && !county.isEmpty()) {
+		if(null != county) {
 			sqlBuilder.append(" AND county LIKE :county");
             parameters.put("county", "%" + county + "%");
 		}
-		if(null != status && !status.isEmpty()) {
+		if(null != status) {
 			sqlBuilder.append(" AND status LIKE :status");
             parameters.put("status", "%" + status + "%");
 		}
@@ -82,8 +82,8 @@ private static final Logger logger = Logger.getLogger(OrderDaoImpl.class);
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Order> searchMatchingOrders(String orderRefNo, String custRefNo, String address, String state,
-			String county, String borrowerName, String parcelId, String buyerName, Date fromDt, Date toDt) {
+	public List<Order> searchMatchingOrders(String orderRefNo, String custRefNo, String address, String state, String county,
+			 String borrowerName, String parcelId, String buyerName, Date fromDt, Date toDt) {
 		
 		Query query = buildNativeQuery(orderRefNo, custRefNo, address, state,
 				county, borrowerName, parcelId, buyerName, fromDt, toDt);
@@ -91,8 +91,8 @@ private static final Logger logger = Logger.getLogger(OrderDaoImpl.class);
 		return query.getResultList();
 	}
 	
-	public Query buildNativeQuery(String orderRefNo, String custRefNo, String address, String state,
-			String county, String borrowerName, String parcelId, String buyerName, Date fromDt, Date toDt) {
+	public Query buildNativeQuery(String orderRefNo, String custRefNo, String address, String state, String county,
+			 String borrowerName, String parcelId, String buyerName, Date fromDt, Date toDt) {
 		StringBuilder sqlBuilder = new StringBuilder("SELECT * FROM GN_ORDER WHERE 1=1");
 		Map<String, Object> parameters = new HashMap<>();
 		

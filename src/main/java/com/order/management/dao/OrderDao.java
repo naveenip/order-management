@@ -25,6 +25,7 @@ import com.order.management.entity.OrderSearchLinks;
 import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
+import com.order.management.entity.PropertyInsight;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.States;
 import com.order.management.entity.TaxDetails;
@@ -50,7 +51,7 @@ public interface OrderDao {
 	public void updateOrderInvoice(int orderId, OrderInvoice invoice);
 	public void verifyOrderInvoice(Order order);
 	public void updateCEDtls(int orderId, OrderCEDtls ceDtls);
-	
+	public void deleteCEDtls(int orderId, OrderCEDtls ce);
 	public void updateOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
 	public void deleteOrderInvoiceComments(int orderId, InvoiceComments invoiceComments);
 	public void updateOrderComments(int orderId, OrderComments orderComments);
@@ -99,4 +100,9 @@ public interface OrderDao {
 	public void updateOrderClosingUpdateInstDtls(int orderId, int cludId, ClosingUpdateInstDtls cludInstDtls);
 	
 	public void updateOrderTaxDetials(int orderId, TaxDetails taxDtls, boolean isSplReq, boolean isVerifictaion, boolean isComments);
+	
+	public void verifyPropertyInsight(int orderId, boolean verifyFlag);
+	public void deletePropertyInsight(int orderId, PropertyInsight propertyInsight);
+	public void updatePropertyInsight(int orderId, PropertyInsight propertyInsight);
+	public void updateOrderPropInsightComments(int orderId, String comments);
 }

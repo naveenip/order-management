@@ -2,6 +2,8 @@ package com.order.management.dao.impl;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -19,8 +21,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Repository;
 
 import com.order.management.dao.OrderDao;
+import com.order.management.dao.StateDao;
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
+import com.order.management.entity.County;
 import com.order.management.entity.InvoiceComments;
 import com.order.management.entity.JudgmentCase;
 import com.order.management.entity.Order;
@@ -49,7 +53,9 @@ import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderTaxChk;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.OrderWorkSheet;
+import com.order.management.entity.PropertyInsight;
 import com.order.management.entity.SpecialRequirement;
+import com.order.management.entity.State;
 import com.order.management.entity.States;
 import com.order.management.entity.TaxDetails;
 
@@ -63,6 +69,9 @@ public class OrderDaoImpl implements OrderDao {
 	
 	@PersistenceContext
 	EntityManager entityManager;
+	
+	@Autowired
+    private StateDao stateDao;
 	
 	@SuppressWarnings("unchecked")
 	@Override
@@ -85,7 +94,32 @@ public class OrderDaoImpl implements OrderDao {
 		Root <Order> root = cq.from(Order.class);
 		cq.select(root);
 		Query query = session.createQuery(cq);
-		return query.getResultList();
+		List<Order> orders = query.getResultList();
+		
+		List<State> states = stateDao.findAll();
+
+		// Create lookup maps for fast access
+		Map<Long, State> stateMap = states.stream()
+		    .collect(Collectors.toMap(State::getId, state -> state));
+
+		Map<Long, County> countyMap = states.stream()
+		    .flatMap(state -> state.getCounties().stream())
+		    .collect(Collectors.toMap(County::getId, county -> county));
+
+		// Set state and county names in orders
+		orders.forEach(order -> {
+		    State state = stateMap.get(order.getState());
+		    if (state != null) {
+		        order.setStateName(state.getName());
+		    }
+		    
+		    County county = countyMap.get(order.getCounty());
+		    if (county != null) {
+		        order.setCountyName(county.getName());
+		    }
+		});
+		
+		return orders;
 	}
 
 	@Override
@@ -334,15 +368,7 @@ public class OrderDaoImpl implements OrderDao {
 		Date timeNow = new Date();
 		
 		List<OrderRunSheet> runSheetsEn = orderEn.getOrderRunSheet();
-//		if(orderRunSheet.isVerified()) {
-//			runSheetsEn.forEach(runSheetEn -> {
-//				runSheetEn.setVerified(true);
-//				runSheetEn.setVerifiedBy(loggedInUser);
-//				runSheetEn.setModifiedBy(loggedInUser);
-//				runSheetEn.setModifiedTs(timeNow);
-//			});
-//			
-//		}
+
 		if(runSheetsEn.isEmpty() || orderRunSheet.getId()==0) {
 			orderRunSheet.setCreatedBy(loggedInUser);
 			orderRunSheet.setCreatedTs(timeNow);
@@ -350,6 +376,16 @@ public class OrderDaoImpl implements OrderDao {
 			orderRunSheet.setModifiedTs(timeNow);
 			orderEn.addRunSheet(orderRunSheet);
 			logger.info("new run sheet added for the order "+orderId);
+			
+			PropertyInsight newPi = new PropertyInsight();
+			newPi.setLastName(orderRunSheet.getLastName());
+			newPi.setFirstName(orderRunSheet.getFirstName());
+			newPi.setCreatedBy("System");
+			newPi.setModifiedBy("System");
+			newPi.setCreatedTs(timeNow);
+			newPi.setModifiedTs(timeNow);
+			orderEn.addPropertyInsight(newPi);
+			
 		} else {
 			runSheetsEn.stream()
 			   .filter(runSheetEn -> runSheetEn.getId()== orderRunSheet.getId())
@@ -389,6 +425,8 @@ public class OrderDaoImpl implements OrderDao {
 		}
 		
 	}
+	
+	
 	
 	@Override
 	public void updateWorkSheet(Order order) {
@@ -1108,6 +1146,8 @@ public class OrderDaoImpl implements OrderDao {
 			ceDtls.setCreatedTs(timeNow);
 			ceDtls.setModifiedBy(loggedInUser);
 			ceDtls.setModifiedTs(timeNow);
+			ceDtls.setSendDt(timeNow);
+			ceDtls.setStatus("OPEN");
 			orderEn.addCEDtls(ceDtls);
 		} else {
 			ceEn.stream()
@@ -1115,15 +1155,6 @@ public class OrderDaoImpl implements OrderDao {
 					  .findFirst()
 					  .ifPresent(c -> {
 						  
-//						  if(ceDtls.isDeleted()) {
-//							   boolean deleted = orderEn.removeTaxAssessments(t);
-//							   if(deleted) {
-//								   logger.info("Deleted the Tax Assessment having the ID " +t.getId());
-//							   }
-//						  }
-						  c.setAddr1(ceDtls.getAddr1());
-						  c.setBorrowerName(ceDtls.getBorrowerName());
-						  c.setBuyerName(ceDtls.getClientOrderType());
 						  c.setClientOrderType(ceDtls.getClientOrderType());
 						  c.setLaName(ceDtls.getLaName());
 						  c.setLaOrderType(ceDtls.getLaOrderType());
@@ -1134,15 +1165,28 @@ public class OrderDaoImpl implements OrderDao {
 						  c.setProductType(ceDtls.getProductType());
 						  c.setQueryEmailId(ceDtls.getQueryEmailId());
 						  c.setRush(ceDtls.isRush());
-						  c.setSendTs(ceDtls.getSendTs());
 						  c.setTownShip(ceDtls.getTownShip());
-						  
+						  c.setSplRequirement(ceDtls.getSplRequirement());
+						  c.setRcvDt(ceDtls.getRcvDt());
+						  c.setAmt(ceDtls.getAmt());
+						  c.setStatus(ceDtls.getStatus());
 					  });
 		}
 		entityManager.merge(orderEn);
 	}
 
-	
+	@Override
+	public void deleteCEDtls(int orderId, OrderCEDtls ce) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		OrderCEDtls entity = entityManager.find(OrderCEDtls.class, ce.getId());
+		if(entity != null) {
+			boolean removed = orderEn.removeCEDtls(entity);
+			entityManager.merge(orderEn);
+			if(removed) {
+				logger.info("CE Dtls with the ID:"+ ce.getId() +" deleted successfully");
+			}
+		}
+	}
 
 	@Override
 	public void updateOrderSearchLink(int orderId, OrderSearchLinks link) {
@@ -1641,5 +1685,80 @@ public class OrderDaoImpl implements OrderDao {
 		entityManager.merge(orderEn);
 		logger.info("CLUD TAX details are updated successfully for order with the ID :: "+ orderId);
 	}
+	
+	@Override
+	public void updatePropertyInsight(int orderId, PropertyInsight propertyInsight) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		Date timeNow = new Date();
+		
+		List<PropertyInsight> propInsightEn = orderEn.getPropertyInsight();
 
+		if(propInsightEn.isEmpty() || propertyInsight.getId()==0) {
+			propertyInsight.setCreatedBy(loggedInUser);
+			propertyInsight.setCreatedTs(timeNow);
+			propertyInsight.setModifiedBy(loggedInUser);
+			propertyInsight.setModifiedTs(timeNow);
+			orderEn.addPropertyInsight(propertyInsight);
+			logger.info("new propety info added for the order "+orderId);
+		} else {
+			propInsightEn.stream()
+			   .filter(en -> en.getId()== propertyInsight.getId())
+			   .findFirst()
+			   .ifPresent(porpEn -> {
+				   porpEn.setFirstName(propertyInsight.getFirstName());
+				   porpEn.setLastName(propertyInsight.getLastName());
+				   porpEn.setComments(propertyInsight.getComments());
+				   porpEn.setModifiedBy(loggedInUser);
+				   porpEn.setModifiedTs(timeNow);
+				   
+				   logger.info("Property info got updated with the id:"+propertyInsight.getId());
+			   });
+		}
+		
+		entityManager.merge(orderEn);
+	}
+	
+	@Override
+	public void deletePropertyInsight(int orderId, PropertyInsight propertyInsight) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		PropertyInsight piEn = entityManager.find(PropertyInsight.class, propertyInsight.getId());
+		if(piEn != null) {
+			boolean removed = orderEn.removePropertyInsight(piEn);
+			entityManager.merge(orderEn);
+			if(removed) {
+				logger.info("Porperty Insight with the ID:"+ propertyInsight.getId() +" deleted successfully");
+			}
+		}
+		
+	}
+	
+	@Override
+	public void verifyPropertyInsight(int orderId, boolean verifyFlag) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String loggedInUser = authentication.getName();
+		List<PropertyInsight> propEn = orderEn.getPropertyInsight();
+		propEn.forEach(piEn -> {
+			piEn.setVerified(verifyFlag);
+			piEn.setVerifiedBy(loggedInUser);
+			piEn.setModifiedBy(loggedInUser);
+			piEn.setModifiedTs(new Date());
+		});
+		
+		entityManager.merge(orderEn);
+		logger.info("Property Insight verified successfully for order with the ID :: "+ orderId);
+	}
+
+	@Override
+	public void updateOrderPropInsightComments(int orderId, String comments) {
+		Order orderEn = entityManager.find(Order.class, orderId);
+		orderEn.setPiComments(comments);
+		
+		entityManager.merge(orderEn);
+		logger.info("Porperty Insight comments with the order ID:"+ orderId +" updated successfully");
+		
+	}
+	
 }

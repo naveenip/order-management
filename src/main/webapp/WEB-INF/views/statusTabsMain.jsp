@@ -24,7 +24,7 @@
 	                    role="tab"
 	                    aria-controls="${tab.id}" 
 	                    aria-selected="${loop.first}">
-	                ${tab.id}
+	                ${tab.title}
 	            </button>
 	        </li>
 	    </c:forEach>
@@ -86,7 +86,7 @@
 	        });
 	    });
 	    
-	    $('.state-select').each(function() {
+	    /* $('.state-select').each(function() {
 	        $(this).change(function() {
 	            var selectedState = $(this).val();
 	            var counties = ${stateCountyMap};
@@ -101,7 +101,70 @@
 	            }
 	            $countySelect.append('<option value="">Select</option>');
 	        });
-	    });
+	    }); */
+	    
+	    /* $('.state-select').change(function() {
+	        alert(1);
+	 	   selectedStateId   = $(this).val();
+	        selectedStateName = $(this).find('option:selected').data('name') || '';
+	        selectedCountyId  = null;
+	        selectedCountyName = '';
+	        var baseUrl = '${pageContext.request.contextPath}';
+	        var countyCd= '${county}';
+
+	        // Reset county
+	        $('.county-select')
+	            .html('<option value="">Select</option>')
+	            .prop('disabled', true);
+
+	        if (selectedStateId) { alert(1);
+	            // Load counties via AJAX
+	            $.ajax({
+	                url: baseUrl + '/state-county/counties/' + selectedStateId,
+	                type: 'GET',
+	                success: function (counties) {
+	                    $('#county').prop('disabled', false);
+	                    $.each(counties, function (i, c) {
+	                        $('#county').append(
+	                            $('<option></option>').val(c.id).text(c.name)
+	                        );
+	                    });
+	                },
+	                error: function () {
+	                    alert('Failed to load counties. Please try again.');
+	                }
+	            });
+	        }
+	     }); */
+	     
+	     $('.state-select').change(function() {
+			var $stateSelect = $(this);
+			var selectedStateId = $stateSelect.val();
+			var $form = $stateSelect.closest('form');
+			var $countySelect = $form.find('.county-select');
+			var baseUrl = '${pageContext.request.contextPath}';
+
+			// Reset only the county select within the same form/tab
+			$countySelect.html('<option value="">Select</option>').prop('disabled', true);
+
+			if (selectedStateId) {
+			// Load counties via AJAX scoped to this form
+				$.ajax({
+						url: baseUrl + '/state-county/counties/' + selectedStateId,
+						type: 'GET',
+						success: function (counties) {
+							$countySelect.prop('disabled', false);
+							$.each(counties, function (i, c) {
+								$countySelect.append($('<option></option>').val(c.id).text(c.name));
+							});
+						},
+						error: function () {
+							// Log or show a non-blocking message
+							console.error('Failed to load counties for state ' + selectedStateId);
+						}
+					});
+				}
+			});
 	    
 	});  
 	

@@ -101,10 +101,10 @@
                             <th width="3%"><i class="bi bi-grip-vertical"></i></th>
                             <th width="5%">Sl. No</th>
                             <th width="15%">Name</th>
-                            <th width="22%">URL/Link</th>
+                            <!-- <th width="22%">URL/Link</th> -->
+                            <th width="37%">Notes</th>
                             <th width="10%">User ID</th>
                             <th width="10%">Password</th>
-                            <th width="15%">Notes</th>
                             <th width="12%">Last Updated</th>
                             <th width="4%">Edit</th>
                             <th width="4%">Delete</th>
@@ -127,37 +127,17 @@
                                             <i class="bi bi-grip-vertical drag-handle"></i>
                                         </td>
                                         <td>${status.index + 1}</td>
-                                        <td><strong>${link.name}</strong></td>
-                                        <td>
+                                        <td><strong><a href="${link.url}">${link.name}</a></strong></td>
+                                        <%-- <td>
                                             <div class="link-url">
                                                 <a href="${link.url}" target="_blank" title="${link.url}">
                                                     <i class="bi bi-box-arrow-up-right me-1"></i>${link.url}
                                                 </a>
                                             </div>
-                                        </td>
-                                        <td>${not empty link.userId ? link.userId : '-'}</td>
-                                        <td>
-                                            <c:choose>
-                                                <c:when test="${not empty link.password}">
-                                                    <span class="password-field">${link.password}</span>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <span class="text-muted">-</span>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </td>
-                                        <td>
-                                            <c:choose>
-                                                <c:when test="${not empty link.notes}">
-                                                    <div class="notes-preview" title="${link.notes}">
-                                                        ${link.notes}
-                                                    </div>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <span class="text-muted">-</span>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </td>
+                                        </td> --%>
+                                         <td>${link.notes}</td>
+                                        <td>${link.userId}</td>
+                                        <td>${link.password}</td>
                                         <td>
                                             <c:choose>
                                                 <c:when test="${not empty link.modifiedBy}">
@@ -176,7 +156,7 @@
                                         </td>
                                         <td>
                                             <button type="button" 
-                                                    class="btn btn-xs btn-success" 
+                                                    class="btn btn-xs btn-outline-success" 
                                                     data-bs-toggle="modal" 
                                                     data-bs-target="#addEditLinkModal"
                                                     data-id="${link.id}"
@@ -190,7 +170,7 @@
                                         </td>
                                         <td>
                                             <button type="button" 
-                                                    class="btn btn-xs btn-danger" 
+                                                    class="btn btn-xs btn-outline-danger" 
                                                     data-bs-toggle="modal" 
                                                     data-bs-target="#deleteLinkModal"
                                                     data-id="${link.id}"

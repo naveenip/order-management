@@ -42,9 +42,13 @@ public class OrderModal {
     
     private String sentMode;
     
-    private String county;
+    private Long county;
     
-    private String state;
+    private Long state;
+    
+    private String stateName;
+    
+    private String countyName;
     
     private String city;
     
@@ -140,11 +144,11 @@ public class OrderModal {
 		return sentMode;
 	}
 
-	public String getCounty() {
+	public Long getCounty() {
 		return county;
 	}
 
-	public String getState() {
+	public Long getState() {
 		return state;
 	}
 
@@ -256,11 +260,11 @@ public class OrderModal {
 		this.sentMode = sentMode;
 	}
 
-	public void setCounty(String county) {
+	public void setCounty(Long county) {
 		this.county = county;
 	}
 
-	public void setState(String state) {
+	public void setState(Long state) {
 		this.state = state;
 	}
 
@@ -318,6 +322,22 @@ public class OrderModal {
 
 	public void setToDt(Date toDt) {
 		this.toDt = toDt;
+	}
+
+	public String getStateName() {
+		return stateName;
+	}
+
+	public String getCountyName() {
+		return countyName;
+	}
+
+	public void setStateName(String stateName) {
+		this.stateName = stateName;
+	}
+
+	public void setCountyName(String countyName) {
+		this.countyName = countyName;
 	}
     
 }

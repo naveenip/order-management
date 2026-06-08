@@ -4,10 +4,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -39,6 +42,7 @@ import org.springframework.stereotype.Service;
 import com.order.management.dao.OrderDao;
 import com.order.management.dao.SearchOrderDao;
 import com.order.management.dao.StateDao;
+import com.order.management.dto.CommentWrapper;
 import com.order.management.dto.OrderModal;
 import com.order.management.entity.ClosingUpdate;
 import com.order.management.entity.ClosingUpdateInstDtls;
@@ -66,6 +70,7 @@ import com.order.management.entity.OrderStatusHistory;
 import com.order.management.entity.OrderTaskDtls;
 import com.order.management.entity.OrderTaxAssesment;
 import com.order.management.entity.OrderUserActions;
+import com.order.management.entity.PropertyInsight;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.State;
 import com.order.management.entity.States;
@@ -92,34 +97,37 @@ public class OrderServiceImpl implements OrderService {
 	@Value("${gn.report.path}")
 	private String gnReportPath;
 	
+	@Value("${gn.template.path}")
+	private String gnTemplatePath;
+	
 	@Override
 	public Map<String, List<Order>> getOrders() {
 		Map<String, List<Order>>  ordersListMap = new HashMap<String, List<Order>>();
 		List<Order> orders =  orderDao.getAllOrders();
 		setQTime(orders);
 		
-		List<State> states = stateDao.findAll();
-
-		// Create lookup maps for fast access
-		Map<Long, State> stateMap = states.stream()
-		    .collect(Collectors.toMap(State::getId, state -> state));
-
-		Map<Long, County> countyMap = states.stream()
-		    .flatMap(state -> state.getCounties().stream())
-		    .collect(Collectors.toMap(County::getId, county -> county));
-
-		// Set state and county names in orders
-		orders.forEach(order -> {
-		    State state = stateMap.get(order.getState());
-		    if (state != null) {
-		        order.setStateName(state.getName());
-		    }
-		    
-		    County county = countyMap.get(order.getCounty());
-		    if (county != null) {
-		        order.setCountyName(county.getName());
-		    }
-		});
+//		List<State> states = stateDao.findAll();
+//
+//		// Create lookup maps for fast access
+//		Map<Long, State> stateMap = states.stream()
+//		    .collect(Collectors.toMap(State::getId, state -> state));
+//
+//		Map<Long, County> countyMap = states.stream()
+//		    .flatMap(state -> state.getCounties().stream())
+//		    .collect(Collectors.toMap(County::getId, county -> county));
+//
+//		// Set state and county names in orders
+//		orders.forEach(order -> {
+//		    State state = stateMap.get(order.getState());
+//		    if (state != null) {
+//		        order.setStateName(state.getName());
+//		    }
+//		    
+//		    County county = countyMap.get(order.getCounty());
+//		    if (county != null) {
+//		        order.setCountyName(county.getName());
+//		    }
+//		});
 		
     	List<Order> filteredOrders = orders.stream()
 			    .filter(order -> !"Completed".equalsIgnoreCase(order.getStatus()) 
@@ -215,7 +223,7 @@ public class OrderServiceImpl implements OrderService {
 	public Map<String, List<Order>> searchMatchingOrders(OrderModal order) {
 		// orderRefNo, custRefNo, address, state, country, borrowerName, parcelId, BuyerName
 		List<Order> orders =  searchOrderDao.searchMatchingOrders(order.getOrderRefNo(), order.getCustRefNo(),
-				order.getAddress(), order.getState(), order.getCounty(),
+				order.getAddress(), order.getStateName(), order.getCountyName(),
 				order.getBorrowerName(), order.getParcelId(), order.getBuyerName(), order.getCreatedTs(), order.getToDt());
 		setQTime(orders);
 
@@ -371,6 +379,11 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public void updateCEDtls(int orderId, OrderCEDtls ceDtls) {
 		orderDao.updateCEDtls(orderId, ceDtls);
+	}
+	
+	@Override
+	public void deleteCEDtls(int orderId, OrderCEDtls ceDtls) {
+		orderDao.deleteCEDtls(orderId, ceDtls);
 	}
 	
 //	@Override
@@ -1057,13 +1070,19 @@ public class OrderServiceImpl implements OrderService {
 		boolean isTax= order.getOrderTaxAssesments() == null
 				|| order.getOrderTaxAssesments().isEmpty() 
 				|| order.getOrderTaxAssesments().stream().anyMatch(OrderTaxAssesment::isVerified);
+		boolean isPorpInsight= order.getPropertyInsight() == null
+				|| order.getPropertyInsight().isEmpty()
+				|| order.getPropertyInsight().stream().anyMatch(PropertyInsight::isVerified);
 		boolean isAddlInfo= order.getOrderAddlInfo() == null || order.getOrderAddlInfo().isVerified();
 		boolean isPropInfo= order.getOrderPropertyInfo() == null || order.getOrderPropertyInfo().isVerified();
 		boolean isLegalInfo= order.getOrderLegalInfo() == null || order.getOrderLegalInfo().isVerified();
 		
 		logger.info("isRunSheet:"+ isRunSheet +" isPropInfo:"+isPropInfo+ " isDeedInfo:"+isDeedInfo+ " isMortgage:"+isMortgage+ " isLegalInfo:"+ isLegalInfo+
-				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCr:"+isCr+ " isAddlInfo:"+isAddlInfo + " isTax:"+ isTax ); 
+				" isTitle:"+isTitle+ " isJudgLiens:"+isJudgLiens +" isCr:"+isCr+ " isAddlInfo:"+isAddlInfo + " isTax:"+ isTax + " isPi:"+isPorpInsight ); 
 		isEligible = isRunSheet && isPropInfo && isDeedInfo && isMortgage && isLegalInfo && isTitle && isJudgLiens && isCr && isAddlInfo && isTax;
+		if(Long.valueOf(61L).equals(order.getState())) {
+			isEligible = isEligible && isPropInfo;
+		}
 		logger.info("Abstract verification:: "+ isEligible);
 		return isEligible;
 	}
@@ -1171,7 +1190,7 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
-	public List<Map<String, Object>> getStatusWiseOrders(String status, String state, String county) {
+	public List<Map<String, Object>> getStatusWiseOrders(String status, Long stateCd, Long countyCd) {
 		List<Order> orders =  orderDao.getAllOrders();
 		
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -1186,17 +1205,17 @@ public class OrderServiceImpl implements OrderService {
 
 		logger.info("Applying the filters if any for the status:"+ status);
 		List<Order> filteredOrders = ordersMap.get(status);
-//		It will be fixed later
-//        if (state != null && !state.isEmpty()) {
-//            filteredOrders = filteredOrders.stream()
-//                    .filter(o -> state.equalsIgnoreCase(o.getState()))
-//                    .collect(Collectors.toList());
-//        }
-//        if (county != null && !county.isEmpty()) {
-//            filteredOrders = filteredOrders.stream()
-//                    .filter(o -> county.equalsIgnoreCase(o.getCounty()))
-//                    .collect(Collectors.toList());
-//        }
+	
+        if (stateCd != null) {
+            filteredOrders = filteredOrders.stream()
+                    .filter(o -> Objects.equals(stateCd, o.getState()))
+                    .collect(Collectors.toList());
+        }
+        if (countyCd != null) {
+            filteredOrders = filteredOrders.stream()
+                    .filter(o -> Objects.equals(countyCd, o.getCounty()))
+                    .collect(Collectors.toList());
+        }
 
 		List<Map<String, Object>> tabs = new ArrayList<>();
 	    tabs.add(tab("Open", "Open Orders", "Open", ordersMap.get("Open")));
@@ -1293,12 +1312,9 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public String downloadClosingUpdateAbstract(int orderId) {
 		Order order = getOrderDetails(orderId);
-//		LocalDateTime now = LocalDateTime.now();
-//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
-//		String formattedDate = now.format(formatter);
 		logger.info("gnReportPath: "+ gnReportPath);
 		
-		String fileName="/opt/reports/"+ order.getCustRefNo() +"_closing_update.docx";
+		String fileName=gnReportPath+ order.getCustRefNo() +"_closing_update.docx";
 		try {
 			OrderManagementUtils.generateClosingUpdateReport(order, fileName);
 		} catch (Exception e) {
@@ -1311,16 +1327,53 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public String downloadGeneralOrderAbstract(int orderId) {
 		Order order = getOrderDetails(orderId);
-//		LocalDateTime now = LocalDateTime.now();
-//		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMddyyyyHHmmss");
-//		String formattedDate = now.format(formatter);
-		String fileName="/opt/reports/"+ order.getCustRefNo() +"_abstract_report.docx";
+		String fileName=gnReportPath+ order.getCustRefNo() +"_abstract_report.docx";
 		try {
 			OrderManagementUtils.generateAbstractReport(order, fileName);
 		} catch (Exception e) {
 			logger.error("Exception while generating the general report: ", e);
 		}
 		return fileName;
+	}
+	
+	@Override
+	public String downloadOrderCe(int orderId, int ceId) {
+		Order order = getOrderDetails(orderId);
+		OrderCEDtls ce = order.getOrderCeDtls()
+		        .stream()
+		        .filter(c -> c.getId() == ceId)
+		        .findFirst()
+		        .orElse(null);
+		
+		String fileName= gnReportPath + order.getOrderRefNo() +"_ce.docx";
+		String template = gnTemplatePath + buildTemplateName(ce.getProductType());
+		try {
+			OrderManagementUtils.generateOrderCe(order, ce, fileName, template);
+		} catch (Exception e) {
+			logger.error("Exception while generating the ce document: ", e);
+		}
+		
+		return fileName;
+	}
+	
+	public static String buildTemplateName(String input) {
+
+	    List<String> validValues = Arrays.asList(
+	            "Current Owner Search",
+	            "Two Owner Search",
+	            "Fore Closure Search",
+	            "Document Retrieval",
+	            "Full Search"
+	    );
+
+	    if (input == null || !validValues.contains(input)) {
+	        return "current_owner_search_ce.docx";
+	    }
+
+	    return input.trim()
+	            .toLowerCase()
+	            .replaceAll("\\s+", "_")
+	            + "_ce.docx";
 	}
 
 	@Override
@@ -1333,6 +1386,79 @@ public class OrderServiceImpl implements OrderService {
 		}
 	}
 
-	
+	@Override
+	public List<CommentWrapper> mergeAndSortComments(Order order) {
+		List<CommentWrapper> allComments = new ArrayList<>();
+        
+        // Add PIP comments (msgFromClient and closingComments)
+        if (order.getOrderPIPDtls() != null) {
+            for (OrderPIPDtls pip : order.getOrderPIPDtls()) {
+                // Add client message
+                if (pip.getMsgFromClient() != null && !pip.getMsgFromClient().trim().isEmpty()) {
+                    allComments.add(new CommentWrapper(
+                        pip.getId(),
+                        pip.getMsgFromClient(),
+                        pip.getCreatedBy(),
+                        pip.getCreatedTs(),
+                        "PIP_CLIENT"
+                    ));
+                }
+                
+                // Add closing comments
+                if (pip.getClosingComments() != null && !pip.getClosingComments().trim().isEmpty()) {
+                    allComments.add(new CommentWrapper(
+                        pip.getId(),
+                        pip.getClosingComments(),
+                        pip.getCreatedBy(),
+                        pip.getCreatedTs(),
+                        "PIP_CLOSING"
+                    ));
+                }
+            }
+        }
+        
+        // Add Order Comments
+        if (order.getOrderComments() != null) {
+            for (OrderComments comment : order.getOrderComments()) {
+                allComments.add(new CommentWrapper(
+                    comment.getId(),
+                    comment.getComments(),
+                    comment.getCreatedBy(),
+                    comment.getCreatedTs(),
+                    "ORDER_COMMENT",
+                    comment.getActionType()
+                ));
+            }
+        }
+        
+        // Sort by date (oldest first)
+        Collections.sort(allComments);
+        
+        return allComments;
+	}
+
+	@Override
+	public void verifyPropertyInsight(int orderId, boolean verifyFlag) {
+		orderDao.verifyPropertyInsight(orderId, verifyFlag);
+		
+	}
+
+	@Override
+	public void deletePropertyInsight(int orderId, PropertyInsight propertyInsight) {
+		orderDao.deletePropertyInsight(orderId, propertyInsight);
+		
+	}
+
+	@Override
+	public void updatePropertyInsight(int orderId, PropertyInsight propertyInsight) {
+		orderDao.updatePropertyInsight(orderId, propertyInsight);
+	}
+
+	@Override
+	public void updateOrderPropInsightComments(int orderId, PropertyInsight propertyInsight) {
+		orderDao.updateOrderPropInsightComments(orderId, propertyInsight.getComments());
+		
+	}
+
 	
 }

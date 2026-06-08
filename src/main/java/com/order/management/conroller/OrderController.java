@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.google.gson.Gson;
+import com.order.management.dto.CommentWrapper;
 import com.order.management.dto.CountyDto;
 import com.order.management.dto.OrderModal;
 import com.order.management.entity.InvoiceComments;
@@ -51,9 +52,11 @@ import com.order.management.entity.OrderTaxChk;
 import com.order.management.entity.OrderUserActions;
 import com.order.management.entity.SpecialRequirement;
 import com.order.management.entity.State;
+import com.order.management.entity.StateCountyCE;
 import com.order.management.entity.StateCountyRequirement;
 import com.order.management.entity.StateCountySearchLink;
 import com.order.management.service.OrderService;
+import com.order.management.service.StateCountyCEService;
 import com.order.management.service.StateCountyRequirementService;
 import com.order.management.service.StateCountySearchLinkService;
 import com.order.management.service.StateCountyService;
@@ -78,6 +81,9 @@ public class OrderController {
 	
 	@Autowired
     private StateCountyRequirementService requirementService;
+	
+	@Autowired
+	private StateCountyCEService ceService;
 
 	
 	@GetMapping("/dashboard")
@@ -169,15 +175,6 @@ public class OrderController {
 			order.setOrderRequirements(req);
 		}
 		
-//        Gson gson = new Gson();
-//        String stateCountyMapJson = gson.toJson(stateCountyMap);
-//        List<String> allCounties = stateCountyMap.values()
-//								                .stream()
-//								                .flatMap(List::stream)
-//								                .collect(Collectors.toList());
-//		
-//		List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
-//		model.addAttribute("stateCountyMap", stateCountyMapJson);
 		List<State> states = stateCountyService.getAllStates();
 		List<CountyDto> counties = stateCountyService.getCountiesDtoByStateId(order.getState());
 		model.addAttribute("states", states);
@@ -224,21 +221,27 @@ public class OrderController {
 		}
 		model.addAttribute("userActions", new Gson().toJson(actionsMapList));
 		logger.info("User Action Type:"+ userActionType);
+		model.addAttribute("actionType", userActionType);
 		model.addAttribute("userActionType", actionDescMap.get(userActionType));
 		
 		Long stateId = order.getState();
 		Long countyId = order.getCounty();
-		List<StateCountySearchLink> searchLinks = 
-                searchLinkService.getSearchLinksByStateAndCounty(stateId, countyId);
+		List<StateCountySearchLink> searchLinks = searchLinkService.getSearchLinksByStateAndCounty(stateId, countyId);
         model.addAttribute("searchLinks", searchLinks);
 		
-		List<StateCountyRequirement> requirements = 
-				requirementService.getRequirementsByStateAndCounty(stateId, countyId);
+		List<StateCountyRequirement> requirements = requirementService.getRequirementsByStateAndCounty(stateId, countyId);
 	    Map<String, String> requirementMap = new HashMap<>();
 	    for (StateCountyRequirement r : requirements) {
 	        requirementMap.put(r.getRequirementType(), r.getContent());
 	    }
 	    model.addAttribute("requirementMap", requirementMap);
+	    
+	    List<StateCountyCE> ceList = ceService.getCEsByStateAndCounty(stateId, countyId);
+	    model.addAttribute("ceList", ceList);
+	    
+	    // Merge and sort all comments chronologically
+        List<CommentWrapper> allComments = orderService.mergeAndSortComments(order);
+        model.addAttribute("allComments", allComments);
 		
 		return "viewOrderAndUpdate";
 	}
@@ -267,12 +270,20 @@ public class OrderController {
 	}
 	
 	@PostMapping("/{orderId}/saveCEDtls")
-	public String updateOrderCEDtls(@PathVariable("orderId") int orderId, @ModelAttribute("ceDtls") OrderCEDtls ceDtls) {
+	public String updateOrderCEDtls(@PathVariable("orderId") int orderId,
+			@ModelAttribute("ceDtls") OrderCEDtls ceDtls) {
 		
 		orderService.updateCEDtls(orderId, ceDtls);
-		return "redirect:/orders/list";
+		return "redirect:/orders/"+orderId;
 	}
 	
+	@PostMapping("/{orderId}/deleteCEDtls")
+	public String deleteOrderCEDtls(@PathVariable("orderId") int orderId,
+			@ModelAttribute("ceDtls") OrderCEDtls ceDtls) {
+		
+		orderService.deleteCEDtls(orderId, ceDtls);
+		return "redirect:/orders/"+orderId;
+	}
 	
 	
 	@GetMapping("/assigned")
@@ -379,13 +390,19 @@ public class OrderController {
 //	}
 	
 	@GetMapping("/statusTab")
-	public String showStatusTab(Model model, @ModelAttribute("userAction") OrderModal orderModal) {
+	public String showStatusTab(Model model, @ModelAttribute("order") OrderModal orderModal) {
 		
 		String selectedStatus = orderModal.getStatus()!=null? orderModal.getStatus(): "Open";
-		String state = orderModal.getState();
-		String county = orderModal.getCounty();
+		Long state = orderModal.getState();
+		Long county = orderModal.getCounty();
 	    Date rcvdDt = orderModal.getReceivedDt();
 	    Date createdTs = orderModal.getCreatedTs();
+	    
+	    List<State> states = stateCountyService.getAllStates();
+	    List<CountyDto> counties = stateCountyService.getCountiesDtoByStateId(orderModal.getState());
+		model.addAttribute("states", states);
+		model.addAttribute("counties",counties);
+		
 		List<Map<String, Object>> tabs = orderService.getStatusWiseOrders(selectedStatus,
 				state, county);
 
@@ -396,22 +413,30 @@ public class OrderController {
 			}
 		}
 		
-		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
-        Gson gson = new Gson();
-        String stateCountyMapJson = gson.toJson(stateCountyMap);
-        List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
-		model.addAttribute("stateCountyMap", stateCountyMapJson);
-		model.addAttribute("states", states);
-		
 	    model.addAttribute("tabs", tabs);
         model.addAttribute("activeTab", activeTabId);
-//        model.addAttribute("state", state);
-//        model.addAttribute("county", county);
-        model.addAttribute("order", new OrderModal());
+        model.addAttribute("order", orderModal);
 	    return "statusTabsMain";
 	}
 	
-	
+	@GetMapping("/{orderId}/ce/{ceId}/download")
+	public void downloadAbstractInfo(@PathVariable("orderId") int orderId, @PathVariable("ceId") int ceId,
+			HttpServletResponse response) throws IOException {
+		
+		String fileName = orderService.downloadOrderCe(orderId, ceId);
+		Path filePath = Paths.get(fileName);
+
+		if (Files.exists(filePath)) {
+			response.setContentType("application/octet-stream");
+			response.setHeader("Content-Disposition", "attachment; filename=\"" + filePath.getFileName() + "\"");
+
+			Files.copy(filePath, response.getOutputStream());
+			response.getOutputStream().flush();
+		} else {
+			response.sendError(HttpServletResponse.SC_NOT_FOUND, "File not found");
+		}
+
+	}
 	
 
 }

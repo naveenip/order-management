@@ -16,10 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.google.gson.Gson;
 import com.order.management.dto.OrderModal;
+import com.order.management.entity.County;
 import com.order.management.entity.Order;
 import com.order.management.entity.OrderPIPDtls;
 import com.order.management.entity.SpecialRequirement;
+import com.order.management.entity.State;
 import com.order.management.service.OrderService;
+import com.order.management.service.StateCountyService;
 
 @Controller
 @RequestMapping("/orders")
@@ -29,17 +32,17 @@ public class SearchOrderController {
 	
 	@Autowired
 	private OrderService orderService;
+	
+	@Autowired
+	private StateCountyService stateCountyService;
 
 	@GetMapping("/search")
 	public String showSearchOrder(Model model) {
 		OrderModal toBeSearched = new OrderModal();
 		
-		Map<String, List<String>> stateCountyMap = orderService.loadStatesAndCounty();
-        Gson gson = new Gson();
-        List<String> states = stateCountyMap.keySet().stream().sorted().collect(Collectors.toList());
-        String stateCountyMapJson = gson.toJson(stateCountyMap);
-		model.addAttribute("stateCountyMap", stateCountyMapJson);
+		List<State> states = stateCountyService.getAllStates();
 		model.addAttribute("states", states);
+//		model.addAttribute("counties", counties);
 		
 		model.addAttribute("order", toBeSearched);
 		return "orderSearch";

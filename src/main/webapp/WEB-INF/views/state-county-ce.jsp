@@ -473,19 +473,19 @@
             <c:forEach var="ce" items="${ceList}" varStatus="status">
             {
                 id: ${ce.id},
-                ceName: "${ce.ceName}",
-                emailId: "${ce.emailId}",
-                address: "${ce.address}",
-                contactNo: "${ce.contactNo}",
-                costCurrentOwner: "${ce.costCurrentOwner}",
-                costTwoOwner: "${ce.costTwoOwner}",
-                costFcReport: "${ce.costFcReport}",
-                cost20Yrs: "${ce.cost20Yrs}",
-                cost30Yrs: "${ce.cost30Yrs}",
-                cost40YrsFs: "${ce.cost40YrsFs}",
-                cost50Yrs: "${ce.cost50Yrs}",
-                cost60Yrs: "${ce.cost60Yrs}",
-                costFull: "${ce.costFull}",
+                ceName: "${fn:escapeXml(ce.ceName != null ? ce.ceName : '')}",
+                emailId: "${fn:escapeXml(ce.emailId != null ? ce.emailId : '')}",
+                address: "${fn:escapeXml(ce.address != null ? ce.address : '')}",
+                contactNo: "${fn:escapeXml(ce.contactNo != null ? ce.contactNo : '')}",
+                costCurrentOwner: "${fn:escapeXml(ce.costCurrentOwner != null ? ce.costCurrentOwner : '')}",
+                costTwoOwner: "${fn:escapeXml(ce.costTwoOwner != null ? ce.costTwoOwner : '')}",
+                costFcReport: "${fn:escapeXml(ce.costFcReport != null ? ce.costFcReport : '')}",
+                cost20Yrs: "${fn:escapeXml(ce.cost20Yrs != null ? ce.cost20Yrs : '')}",
+                cost30Yrs: "${fn:escapeXml(ce.cost30Yrs != null ? ce.cost30Yrs : '')}",
+                cost40YrsFs: "${fn:escapeXml(ce.cost40YrsFs != null ? ce.cost40YrsFs : '')}",
+                cost50Yrs: "${fn:escapeXml(ce.cost50Yrs != null ? ce.cost50Yrs : '')}",
+                cost60Yrs: "${fn:escapeXml(ce.cost60Yrs != null ? ce.cost60Yrs : '')}",
+                costFull: "${fn:escapeXml(ce.costFull != null ? ce.costFull : '')}",
                 costClosingUpdate: "${ce.costClosingUpdate}",
                 costTaxes: "${ce.costTaxes}",
                 costJudgmentProbate: "${ce.costJudgmentProbate}",
@@ -498,7 +498,7 @@
             </c:forEach>
         ];
 
-        function editCE(ceId) {
+        function editCE(ceId) { 
             const ce = ceData.find(c => c.id === ceId);
             if (!ce) return;
 
@@ -527,8 +527,9 @@
             $('#priority').val(ce.priority);
         }
 
-        function viewCEDetails(ceId) {
+        function viewCEDetails(ceId) { 
             const ce = ceData.find(c => c.id === ceId);
+            
             if (!ce) return;
 
             let html = `
